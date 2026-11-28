@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "eden_realm:block/plant/vine/fallen_blossom_vine"
+    },
+    "tip=true": {
+      "model": "eden_realm:block/plant/vine/fallen_blossom_vine_tip"
+    }
+  }
+}

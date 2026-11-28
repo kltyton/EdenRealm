@@ -16,7 +16,7 @@ import net.minecraft.util.Util;
 
 /** Streams native generation regions into a complete block-resolved surface without retaining every ProtoChunk. */
 public final class TerrainBlockSurface {
-    private static final int REGION_BLOCKS = 256;
+    private static final int REGION_BLOCKS = 288;
     private TerrainBlockSurface() { }
 
     public static final class Job {
@@ -40,8 +40,9 @@ public final class TerrainBlockSurface {
             var coordinates = new ArrayList<BlockPos>();
             for (int dz = 0; dz < width; dz += REGION_BLOCKS) for (int dx = 0; dx < width; dx += REGION_BLOCKS)
                 coordinates.add(new BlockPos(x + dx, 0, z + dz));
-            coordinates.sort(Comparator.comparingDouble(p -> Math.hypot(p.getX() + REGION_BLOCKS / 2.0 - center.getX(),
-                    p.getZ() + REGION_BLOCKS / 2.0 - center.getZ())));
+            coordinates.sort(Comparator.comparingDouble(p -> Math.hypot(
+                    p.getX() + Math.min(REGION_BLOCKS, x + width - p.getX()) / 2.0 - center.getX(),
+                    p.getZ() + Math.min(REGION_BLOCKS, z + width - p.getZ()) / 2.0 - center.getZ())));
             regions = List.copyOf(coordinates);
             CompletableFuture<Void> generated;
             if (chunks <= TerrainPreviewChunks.MAX_DETAIL_CHUNKS) {
@@ -76,8 +77,9 @@ public final class TerrainBlockSurface {
             BlockPos origin = regions.get(index);
             int tileWidth = Math.min(REGION_BLOCKS, x + width - origin.getX());
             int tileDepth = Math.min(REGION_BLOCKS, z + width - origin.getZ());
-            var request = TerrainPreviewChunks.generate(registries, biome, pack, 20,
-                    new BlockPos(origin.getX() + 128, 96, origin.getZ() + 128), cancelled);
+            int requestChunks = Math.max(tileWidth, tileDepth) / 16 + 4;
+            var request = TerrainPreviewChunks.generate(registries, biome, pack, requestChunks,
+                    new BlockPos(origin.getX() + tileWidth / 2, 96, origin.getZ() + tileDepth / 2), cancelled);
             return request.complete().thenAcceptAsync(snapshot -> {
                 if (cancelled.get()) throw new CancellationException();
                 tiles.add(capture.encode(snapshot, origin.getX(), origin.getZ(), tileWidth, tileDepth, cancelled::get));
@@ -87,6 +89,7 @@ public final class TerrainBlockSurface {
         public CompletableFuture<BlockSurfaceRenderer.Surface> result() { return result; }
         public int completedRegions() { return completed.get(); }
         public int totalRegions() { return regions.size(); }
+        public boolean resourcesCurrent() { return capture.resourcesCurrent(); }
         public void cancel() { cancelled.set(true); }
     }
 }

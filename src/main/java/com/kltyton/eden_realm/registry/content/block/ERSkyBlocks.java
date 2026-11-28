@@ -1,13 +1,11 @@
 package com.kltyton.eden_realm.registry.content.block;
 
-import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.building.ERConnectedPillarBlock;
 import com.kltyton.eden_realm.common.block.plant.ERGrowableGrassBlock;
 import com.kltyton.eden_realm.common.block.plant.ERHangingPlantBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedBushBlock;
 import com.kltyton.eden_realm.common.block.plant.ERTallGrassBlock;
 import com.kltyton.eden_realm.common.block.cloud.ERSinkingCloudBlock;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -17,11 +15,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ERSkyBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ERConstants.MOD_ID);
-    private static final List<ERBlockEntry> ENTRIES = new ArrayList<>();
+    private static final ERBlockCatalog CATALOG = new ERBlockCatalog();
 
     public static final DeferredBlock<Block> CLOUD_COURT_STONE = simple(
             "cloud_court_stone", "Cloud Court Stone", "云庭石板", Blocks.SMOOTH_STONE);
@@ -80,22 +76,18 @@ public final class ERSkyBlocks {
             "cloud_fleece_vine",
             "Cloud Fleece Vine",
             "云绒藤",
-            properties -> new ERHangingPlantBlock(15.0, 1.0, 16.0, properties),
+            properties -> new ERHangingPlantBlock(14.0, 0.0, 16.0, 15.0, 1.0, 16.0, properties),
             copyOf(Blocks.HANGING_ROOTS));
 
     private ERSkyBlocks() {
     }
 
     public static void register(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
+        CATALOG.register(modEventBus);
     }
 
     public static List<ERBlockEntry> entries() {
-        return List.copyOf(ENTRIES);
-    }
-
-    public static List<Block> blocks() {
-        return BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+        return CATALOG.entries();
     }
 
     private static DeferredBlock<Block> simple(String id, String englishName, String chineseName, Block source) {
@@ -138,9 +130,7 @@ public final class ERSkyBlocks {
             Function<BlockBehaviour.Properties, ? extends T> factory,
             Supplier<BlockBehaviour.Properties> properties,
             boolean hasItem) {
-        DeferredBlock<T> block = BLOCKS.registerBlock(id, factory, properties);
-        ENTRIES.add(new ERBlockEntry(id, englishName, chineseName, block, hasItem));
-        return block;
+        return CATALOG.register(id, englishName, chineseName, factory, properties, hasItem);
     }
 
     private static BlockState skyWindGrassState() {

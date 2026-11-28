@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "eden_realm:block/plant/tall_pale_pink_cloud_flower_bottom"
+    },
+    "half=upper": {
+      "model": "eden_realm:block/plant/tall_pale_pink_cloud_flower_top"
+    }
+  }
+}

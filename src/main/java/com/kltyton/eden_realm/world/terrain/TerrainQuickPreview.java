@@ -34,7 +34,7 @@ public final class TerrainQuickPreview {
     public static CompletableFuture<Sample> sample(TerrainPreviewField session, String biomeId,
                                                   TerrainPack pack, int chunks, BlockPos knownCenter, int resolution,
                                                   BooleanSupplier cancelled) {
-        if (SkyLandformDensity.BIOMES.contains(biomeId)) return session.prepareSky(pack)
+        if (SkyLandformDensity.isSkyBiome(biomeId)) return session.prepareSky(pack)
                 .thenApplyAsync(field -> SkyTerrainPreview.create(session, field, biomeId, pack, chunks,
                         knownCenter, resolution, cancelled));
         return session.prepare(pack).thenApplyAsync(field -> create(session, field, biomeId, pack,
@@ -43,7 +43,7 @@ public final class TerrainQuickPreview {
 
     public static Sample sampleReady(TerrainPreviewField session, String biomeId, TerrainPack pack,
                                      int chunks, BlockPos center, int resolution) {
-        if (SkyLandformDensity.BIOMES.contains(biomeId)) {
+        if (SkyLandformDensity.isSkyBiome(biomeId)) {
             SkyLandformDensity field = session.readySky(pack);
             return field == null ? null : SkyTerrainPreview.create(session, field, biomeId, pack, chunks,
                     center, resolution, () -> false);
@@ -138,7 +138,7 @@ public final class TerrainQuickPreview {
             for (int x = 0; x < side; x++) {
                 int top = heights[z * side + x];
                 int water = waterLevels[z * side + x];
-                snapshot.addRun(x, z, bottom, top - 1, Blocks.STONE.defaultBlockState());
+                snapshot.addRun(x, z, bottom, top - 1, ERTerrainBlocks.RAW_ROCK.get().defaultBlockState());
                 snapshot.addRun(x, z, top - 1, top, top >= water ? grass : Blocks.GRAVEL.defaultBlockState());
                 if (top < water) {
                     int worldX = coordinate(originX + x, scale);

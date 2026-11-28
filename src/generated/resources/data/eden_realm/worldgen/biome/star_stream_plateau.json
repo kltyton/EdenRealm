@@ -1,6 +1,6 @@
 {
   "attributes": {
-    "minecraft:visual/cloud_height": 112.33,
+    "minecraft:visual/cloud_height": 192.33,
     "minecraft:visual/sky_color": "#93c8f3"
   },
   "carvers": [],
@@ -13,6 +13,15 @@
     [],
     [
       "eden_realm:sky_surface_water"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "eden_realm:starshine"
     ]
   ],
   "has_precipitation": true,
@@ -20,7 +29,14 @@
   "spawners": {
     "ambient": [],
     "axolotls": [],
-    "creature": [],
+    "creature": [
+      {
+        "type": "eden_realm:ice_crystal_pegasus",
+        "maxCount": 6,
+        "minCount": 2,
+        "weight": 5
+      }
+    ],
     "misc": [],
     "monster": [],
     "underground_water_creature": [],

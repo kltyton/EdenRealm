@@ -2,6 +2,7 @@ package com.kltyton.eden_realm.registry.content.block;
 
 import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.plant.ERHangingPlantBlock;
+import com.kltyton.eden_realm.common.block.plant.ERColdTolerantBushBlock;
 import com.kltyton.eden_realm.common.block.plant.aquatic.ERSeagrassBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedBushBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedDryVegetationBlock;
@@ -11,7 +12,6 @@ import com.kltyton.eden_realm.common.block.plant.ERPlantShapes;
 import com.kltyton.eden_realm.common.block.plant.ERShapedDoublePlantBlock;
 import com.kltyton.eden_realm.common.block.plant.aquatic.ERTallWaterPlantBlock;
 import com.kltyton.eden_realm.common.block.plant.aquatic.ERWaterFernBlock;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -29,11 +29,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ERPlantBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ERConstants.MOD_ID);
-    private static final List<ERBlockEntry> ENTRIES = new ArrayList<>();
+    private static final ERBlockCatalog CATALOG = new ERBlockCatalog();
     public static final DeferredBlock<ERHangingPlantBlock> ANCIENT_SPIRIT_VINE = register(
             "ancient_spirit_vine", "Ancient Spirit Vine", "古灵树藤",
             properties -> new ERHangingPlantBlock(14.0, 0.0, 16.0, 12.0, 2.0, 16.0, properties),
@@ -42,18 +40,22 @@ public final class ERPlantBlocks {
             "mistwood_vine", "Mistwood Vine", "雾藤树藤",
             properties -> new ERHangingPlantBlock(14.0, 0.0, 16.0, 14.0, 2.0, 16.0, properties),
             copyOf(Blocks.HANGING_ROOTS));
+    public static final DeferredBlock<ERHangingPlantBlock> FALLEN_BLOSSOM_VINE = register(
+            "fallen_blossom_vine", "Fallen Blossom Vine", "落英树藤",
+            properties -> new ERHangingPlantBlock(14.0, 0.0, 16.0, 9.0, 3.0, 16.0, properties),
+            copyOf(Blocks.HANGING_ROOTS));
 
-    public static final DeferredBlock<ERShapedBushBlock> FROST_CRYSTAL_GRASS = register(
+    public static final DeferredBlock<ERColdTolerantBushBlock> FROST_CRYSTAL_GRASS = register(
             "frost_crystal_grass",
             "Frost Crystal Grass",
             "寒晶草",
-            properties -> new ERShapedBushBlock(12.0, 13.0, properties),
+            properties -> new ERColdTolerantBushBlock(12.0, 13.0, properties),
             copyOf(Blocks.SHORT_GRASS));
-    public static final DeferredBlock<ERShapedBushBlock> FROST_DOWN_FLOWER = register(
+    public static final DeferredBlock<ERColdTolerantBushBlock> FROST_DOWN_FLOWER = register(
             "frost_down_flower",
             "Frost Down Flower",
             "霜绒花",
-            properties -> new ERShapedBushBlock(9.0, 12.0, properties),
+            properties -> new ERColdTolerantBushBlock(9.0, 12.0, properties),
             copyOf(Blocks.DANDELION));
     public static final DeferredBlock<LilyPadBlock> DUCKWEED = register(
             "duckweed", "Duckweed", "浮萍", LilyPadBlock::new, copyOf(Blocks.LILY_PAD));
@@ -225,15 +227,11 @@ public final class ERPlantBlocks {
     }
 
     public static void register(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
+        CATALOG.register(modEventBus);
     }
 
     public static List<ERBlockEntry> entries() {
-        return List.copyOf(ENTRIES);
-    }
-
-    public static List<Block> blocks() {
-        return BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+        return CATALOG.entries();
     }
 
     private static Supplier<BlockBehaviour.Properties> copyOf(Block source) {
@@ -280,9 +278,7 @@ public final class ERPlantBlocks {
             Function<BlockBehaviour.Properties, ? extends T> factory,
             Supplier<BlockBehaviour.Properties> properties,
             boolean hasItem) {
-        DeferredBlock<T> block = BLOCKS.registerBlock(id, factory, properties);
-        ENTRIES.add(new ERBlockEntry(id, englishName, chineseName, block, hasItem));
-        return block;
+        return CATALOG.register(id, englishName, chineseName, factory, properties, hasItem);
     }
 
     private static BlockState blueCourtSeagrassState() {

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "experience": 0.7,
+  "group": "rock_steel",
+  "ingredient": "eden_realm:raw_rock_steel",
+  "result": {
+    "id": "eden_realm:rock_steel_ingot"
+  }
+}

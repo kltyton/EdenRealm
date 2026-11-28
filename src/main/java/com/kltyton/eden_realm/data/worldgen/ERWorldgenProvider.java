@@ -7,12 +7,16 @@ public final class ERWorldgenProvider {
     public static final RegistrySetBuilder REGISTRIES = new RegistrySetBuilder()
             .add(Registries.DIMENSION_TYPE, SkyBiomeWorldgen::dimensionTypes)
             .add(Registries.CONFIGURED_FEATURE, context -> {
+                MainlandSubsurfaceWorldgen.configuredFeatures(context);
                 IcyBiomeWorldgen.configuredFeatures(context);
                 SkyBiomeWorldgen.configuredFeatures(context);
+                TreeWorldgen.configuredFeatures(context);
             })
             .add(Registries.PLACED_FEATURE, context -> {
+                MainlandSubsurfaceWorldgen.placedFeatures(context);
                 IcyBiomeWorldgen.placedFeatures(context);
                 SkyBiomeWorldgen.placedFeatures(context);
+                TreeWorldgen.placedFeatures(context);
             })
             .add(Registries.BIOME, context -> {
                 IcyBiomeWorldgen.biomes(context);

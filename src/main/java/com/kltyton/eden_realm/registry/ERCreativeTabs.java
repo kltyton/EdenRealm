@@ -48,10 +48,14 @@ public final class ERCreativeTabs {
                         }
                         ERItems.contentEntries().forEach(item -> output.accept(item.get()));
                         ERItems.harvestEntries().forEach(item -> output.accept(item.get()));
+                        com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries().forEach(entry -> output.accept(entry.item().get()));
                         com.kltyton.eden_realm.registry.content.item.ERToolItems.entries().forEach(entry -> output.accept(entry.item().get()));
+                        com.kltyton.eden_realm.registry.content.item.ERMaterialItems.entries().forEach(entry -> output.accept(entry.item().get()));
                         output.accept(ERItems.DEWSPIKE_GRAIN_SEEDS.get());
                         output.accept(ERItems.MOSS_STONE_COLOSSUS_SPAWN_EGG.get());
                         output.accept(ERItems.PLAINS_VILLAGER_SPAWN_EGG.get());
+                        output.accept(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG.get());
+                        output.accept(ERItems.DOUBLE_SADDLE.get());
                     })
                     .build());
 
@@ -62,3 +66,4 @@ public final class ERCreativeTabs {
         TABS.register(modEventBus);
     }
 }
+

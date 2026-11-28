@@ -5,6 +5,10 @@ import com.kltyton.eden_realm.common.block.building.ERButtonBlock;
 import com.kltyton.eden_realm.common.block.building.ERPressurePlateBlock;
 import com.kltyton.eden_realm.common.block.building.ERStairBlock;
 import com.kltyton.eden_realm.common.block.tree.ERWoodSet;
+import com.kltyton.eden_realm.common.block.tree.ERColdSaplingBlock;
+import com.kltyton.eden_realm.common.block.tree.ERMultiTreeSaplingBlock;
+import com.kltyton.eden_realm.world.tree.EdenTrees;
+import com.kltyton.eden_realm.world.tree.TreeSpecies;
 import com.kltyton.eden_realm.common.block.tree.ERParticleLeavesBlock;
 import com.kltyton.eden_realm.registry.content.block.ERHarvestBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERBlockEntry;
@@ -12,6 +16,10 @@ import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMeadowBlocks;
+import com.kltyton.eden_realm.registry.content.block.EROceanBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERSucculentBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMineralBlocks;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -72,16 +80,16 @@ public final class ERBlocks {
         ERPlantBlocks.register(modEventBus);
         ERCoralBlocks.register(modEventBus);
         ERHarvestBlocks.register(modEventBus);
+        ERMeadowBlocks.register(modEventBus);
+        EROceanBlocks.register(modEventBus);
+        ERSucculentBlocks.register(modEventBus);
+        ERMineralBlocks.register(modEventBus);
     }
 
     public static List<Block> entries() {
         List<Block> entries = new ArrayList<>();
         BLOCKS.getEntries().forEach(holder -> entries.add((Block) holder.get()));
-        entries.addAll(ERTerrainBlocks.blocks());
-        entries.addAll(ERSkyBlocks.blocks());
-        entries.addAll(ERPlantBlocks.blocks());
-        entries.addAll(ERCoralBlocks.blocks());
-        entries.addAll(ERHarvestBlocks.blocks());
+        contentEntries().forEach(entry -> entries.add(entry.block().get()));
         return List.copyOf(entries);
     }
 
@@ -92,6 +100,10 @@ public final class ERBlocks {
         entries.addAll(ERPlantBlocks.entries());
         entries.addAll(ERCoralBlocks.entries());
         entries.addAll(ERHarvestBlocks.entries());
+        entries.addAll(ERMeadowBlocks.entries());
+        entries.addAll(EROceanBlocks.entries());
+        entries.addAll(ERSucculentBlocks.entries());
+        entries.addAll(ERMineralBlocks.entries());
         return List.copyOf(entries);
     }
 
@@ -204,7 +216,12 @@ public final class ERBlocks {
                 wood.saplingName(),
                 properties -> wood == ERWoodSet.ICE_CRYSTAL_PINE
                         ? new ERIceCrystalPineSaplingBlock(properties)
-                        : new SaplingBlock(new TreeGrower(wood.registryName(), Optional.empty(), Optional.empty(), Optional.empty()), properties),
+                        : wood == ERWoodSet.SILVER_FROST_FIR
+                                ? new ERColdSaplingBlock(new TreeGrower(wood.registryName(), Optional.empty(),
+                                        Optional.of(EdenTrees.configured(wood)), Optional.empty()), properties)
+                        : TreeSpecies.variantCount(wood) > 1
+                                ? new ERMultiTreeSaplingBlock(wood, properties)
+                                : new SaplingBlock(new TreeGrower(wood.registryName(), Optional.empty(), Optional.of(EdenTrees.configured(wood)), Optional.empty()), properties),
                 properties -> properties
                         .mapColor(MapColor.PLANT)
                         .noCollision()

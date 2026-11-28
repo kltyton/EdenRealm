@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "eden_realm:block/ore/storage/sinking_star_block"
+    }
+  }
+}

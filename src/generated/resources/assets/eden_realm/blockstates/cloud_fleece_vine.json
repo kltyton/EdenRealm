@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "eden_realm:block/plant/cloud_fleece_vine"
+    "tip=false": {
+      "model": "eden_realm:block/sky/cloud_fleece_vine"
+    },
+    "tip=true": {
+      "model": "eden_realm:block/sky/cloud_fleece_vine_tip"
     }
   }
 }

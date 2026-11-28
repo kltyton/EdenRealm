@@ -1,7 +1,10 @@
 {
   "values": [
+    "eden_realm:seaweed_sand",
+    "eden_realm:eroded_sand",
     "eden_realm:coast_sand",
     "eden_realm:amber_sand",
-    "eden_realm:oasis_sand"
+    "eden_realm:oasis_sand",
+    "eden_realm:star_sand"
   ]
 }

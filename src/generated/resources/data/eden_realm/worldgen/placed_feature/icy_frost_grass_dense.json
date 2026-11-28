@@ -23,7 +23,10 @@
           },
           {
             "type": "minecraft:matching_blocks",
-            "blocks": "eden_realm:eden_grass_block",
+            "blocks": [
+              "eden_realm:eden_grass_block",
+              "minecraft:snow_block"
+            ],
             "offset": [
               0,
               -1,

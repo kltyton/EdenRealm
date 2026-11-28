@@ -1,7 +1,5 @@
 package com.kltyton.eden_realm.registry.content.block;
 
-import com.kltyton.eden_realm.ERConstants;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.function.Function;
@@ -18,11 +16,9 @@ import net.minecraft.world.level.block.CoralWallFanBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ERCoralBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ERConstants.MOD_ID);
-    private static final List<ERBlockEntry> ENTRIES = new ArrayList<>();
+    private static final ERBlockCatalog CATALOG = new ERBlockCatalog();
     private static final EnumMap<CoralSpecies, CoralFamily> FAMILIES = new EnumMap<>(CoralSpecies.class);
 
     static {
@@ -35,15 +31,11 @@ public final class ERCoralBlocks {
     }
 
     public static void register(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
+        CATALOG.register(modEventBus);
     }
 
     public static List<ERBlockEntry> entries() {
-        return List.copyOf(ENTRIES);
-    }
-
-    public static List<Block> blocks() {
-        return BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+        return CATALOG.entries();
     }
 
     public static CoralFamily family(CoralSpecies species) {
@@ -136,9 +128,7 @@ public final class ERCoralBlocks {
             Function<BlockBehaviour.Properties, ? extends T> factory,
             Supplier<BlockBehaviour.Properties> properties,
             boolean hasItem) {
-        DeferredBlock<T> block = BLOCKS.registerBlock(id, factory, properties);
-        ENTRIES.add(new ERBlockEntry(id, englishName, chineseName, block, hasItem));
-        return block;
+        return CATALOG.register(id, englishName, chineseName, factory, properties, hasItem);
     }
 
     public enum CoralSpecies {

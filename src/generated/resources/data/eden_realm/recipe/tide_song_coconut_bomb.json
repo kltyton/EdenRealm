@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "eden_realm:tide_song_coconut_shell",
+    "eden_realm:tide_song_coconut_shell",
+    "eden_realm:tide_song_coconut_shell",
+    "eden_realm:tide_song_coconut_shell",
+    "minecraft:tnt"
+  ],
+  "result": {
+    "id": "eden_realm:tide_song_coconut_bomb"
+  }
+}

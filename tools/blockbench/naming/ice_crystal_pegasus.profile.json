@@ -1,0 +1,742 @@
+{
+  "format": 1,
+  "entity": "ice_crystal_pegasus",
+  "groups": {
+    "13d3824e-d23c-ebd4-d46a-ea23bcad1f83": {
+      "runtime": "hoof_particle_origin",
+      "artist": "马蹄粒子原点"
+    },
+    "4df2e2df-6ceb-d143-79b9-f2902384a321": {
+      "runtime": "body",
+      "artist": "Body"
+    },
+    "c56264aa-7c6f-1d91-8527-015ea76bffc4": {
+      "runtime": "tail",
+      "artist": "TailA"
+    },
+    "1f9f7343-8f6a-3b23-d3da-c1a52ca837ae": {
+      "runtime": "foreleg_left_upper",
+      "artist": "LeftArm"
+    },
+    "7e547ef3-eef1-7296-093f-490a6e1b24e1": {
+      "runtime": "head",
+      "artist": "Head"
+    },
+    "b9fac97c-39e5-4923-610e-6c889e68f8ec": {
+      "runtime": "ear_left",
+      "artist": "Ear"
+    },
+    "7d75575c-a3d9-93b0-bc1c-1261e0c03f5c": {
+      "runtime": "neck",
+      "artist": "Neck"
+    },
+    "4641f73d-edb1-d0a5-9320-0dd196bcb672": {
+      "runtime": "ear_right",
+      "artist": "Ear2"
+    },
+    "bde6fb81-e458-2f83-e620-52526ea08716": {
+      "runtime": "lower_jaw",
+      "artist": "Mouth"
+    },
+    "ce11d083-bb42-0fb0-977c-d3a7630710f6": {
+      "runtime": "foreleg_left_lower",
+      "artist": "LeftForeArm"
+    },
+    "97c94118-5ffa-2b91-d174-044543919b75": {
+      "runtime": "forehoof_left",
+      "artist": "LeftHand"
+    },
+    "39718263-9966-c543-8c1a-6c43c4c9152c": {
+      "runtime": "hindleg_left_upper",
+      "artist": "LeftLeg"
+    },
+    "1d264980-0423-6ed8-05f7-59936d31a90b": {
+      "runtime": "hindleg_left_lower",
+      "artist": "LeftLowerLeg"
+    },
+    "79d63e8c-b102-708e-adc1-57bf98242d77": {
+      "runtime": "hindhoof_left",
+      "artist": "LeftFoot"
+    },
+    "e30ec22a-6c06-8335-ed61-d414e798bc07": {
+      "runtime": "hindleg_right_upper",
+      "artist": "RightLeg"
+    },
+    "b0b403fa-4a5a-facf-a313-eefc23edae3a": {
+      "runtime": "hindleg_right_lower",
+      "artist": "RightLowerLeg"
+    },
+    "06b8bd08-a1ca-fae3-3e28-5cd23cb097ee": {
+      "runtime": "hindhoof_right",
+      "artist": "RightFoot"
+    },
+    "03835515-29af-1f46-0146-ef3fc0057f53": {
+      "runtime": "foreleg_right_upper",
+      "artist": "RightArm"
+    },
+    "1893bb66-e52f-dbfe-82a3-f0121fd1e92b": {
+      "runtime": "foreleg_right_lower",
+      "artist": "RightForeArm"
+    },
+    "bb23dd1e-a469-6a02-22ea-2ebdca38b388": {
+      "runtime": "forehoof_right",
+      "artist": "RightHand"
+    },
+    "441b57d2-cff4-670a-c8e5-1b97d7f223cd": {
+      "runtime": "wing_left_upper",
+      "artist": "Left_Wing"
+    },
+    "78a2c9c3-a343-8729-7aaa-49b0f5ff5654": {
+      "runtime": "wing_left_tip",
+      "artist": "Left_Wing2"
+    },
+    "24b5d4a4-a31d-5ad6-4254-8ff5b9841a30": {
+      "runtime": "wing_left_lower",
+      "artist": "Left_Wing3"
+    },
+    "1246823e-437c-ff36-8ab1-9c4225b1f38a": {
+      "runtime": "wing_right_upper",
+      "artist": "Right_Wing"
+    },
+    "23d1ca30-bde7-6d8a-6359-a274e668aa3f": {
+      "runtime": "wing_right_tip",
+      "artist": "Right_Wing2"
+    },
+    "6a7e6a0d-a44b-1cbd-bdf0-1a256ad890c8": {
+      "runtime": "wing_right_lower",
+      "artist": "Right_Wing3"
+    },
+    "3c2570f9-fc42-42cd-adde-c682fb93b1f5": {
+      "runtime": "root",
+      "artist": "Root"
+    },
+    "c4685e77-4b1f-060b-4d3d-e616b88f59e8": {
+      "runtime": "brow_left",
+      "artist": "Eyebrows"
+    },
+    "11bf355e-a52d-f572-d629-8f9d0263da41": {
+      "runtime": "pupil_left",
+      "artist": "Eyes"
+    },
+    "b7ecf569-50f6-02dc-f535-ca0575d8f553": {
+      "runtime": "wing_left_feathers_outer",
+      "artist": "yep"
+    },
+    "9e4cfd0e-1fa3-e5d2-5ed9-333e335bc80a": {
+      "runtime": "wing_right_feathers_outer",
+      "artist": "yep2"
+    },
+    "4b4e890c-3e1d-a539-4bcf-77aafe8851c2": {
+      "runtime": "wing_left_feathers_middle",
+      "artist": "yep3"
+    },
+    "8252c47d-38e1-1138-13b0-a01503d55e58": {
+      "runtime": "wing_right_feathers_middle",
+      "artist": "yep4"
+    },
+    "4a84b442-8f22-36eb-83cc-01097dbf46eb": {
+      "runtime": "wing_left_feathers_inner",
+      "artist": "yep5"
+    },
+    "df06e9bb-9fa2-8d78-728a-3030764ccdf5": {
+      "runtime": "wing_right_feathers_inner",
+      "artist": "yep6"
+    },
+    "465e9f93-2474-f3b0-ff69-87f6ce854844": {
+      "runtime": "look_eye_left",
+      "artist": "alive_eye_l"
+    },
+    "f5c52e7f-b9e4-7a33-f29e-88ace6398b5e": {
+      "runtime": "look_eye_right",
+      "artist": "alive_eye_r"
+    },
+    "e93055d7-205c-52ae-ff8b-67cfa05478ef": {
+      "runtime": "pupil_right",
+      "artist": "Eyes2"
+    },
+    "9f4ef0ca-4b76-f80c-a94b-536f0afa3bc7": {
+      "runtime": "brow_right",
+      "artist": "Eyebrows2"
+    },
+    "26d4cb16-93c3-84e6-66e7-80c1edc6272d": {
+      "runtime": "eyelid_left",
+      "artist": "Eyelid"
+    },
+    "aba0ad25-1885-c942-22d7-f7e43deb15b5": {
+      "runtime": "eyelid_right",
+      "artist": "Eyelid2"
+    },
+    "996d2dde-54a6-f26d-a63d-dcd1d679fbbb": {
+      "runtime": "look_neck",
+      "artist": "颈部视线控制"
+    },
+    "7928a5c2-d012-88a0-45a7-23094b8c7847": {
+      "runtime": "look_head",
+      "artist": "头部视线控制"
+    }
+  },
+  "elements": {
+    "20b29cba-3310-1aed-cfa1-3f7415b0b8d0": {
+      "runtime": "hoof_fx_front_left",
+      "artist": "hoof_fx_front_left"
+    },
+    "e7e5162e-5e5b-8817-7c68-3d731f2aa950": {
+      "runtime": "hoof_fx_front_right",
+      "artist": "hoof_fx_front_right"
+    },
+    "2f32650f-9f61-e7cd-e334-8f2154ebe5b5": {
+      "runtime": "hoof_fx_rear_left",
+      "artist": "hoof_fx_rear_left"
+    },
+    "da4e0dc0-6825-3284-6f27-b6e67423e16d": {
+      "runtime": "hoof_fx_rear_right",
+      "artist": "hoof_fx_rear_right"
+    },
+    "2f678505-c92d-884e-a93a-c57e5f589b0f": {
+      "runtime": "hoof_fx_idle_base",
+      "artist": "hoof_fx_idle_base"
+    },
+    "989783a5-4138-fa44-a2b6-32d3f4a3d8bf": {
+      "runtime": "body_part_1",
+      "artist": "Body"
+    },
+    "2ef69a4b-a05b-852d-754e-659491ff0845": {
+      "runtime": "tail_part_1",
+      "artist": "TailA"
+    },
+    "f7629697-a6e5-a2d3-89c9-023a8217b726": {
+      "runtime": "foreleg_left_upper_part_1",
+      "artist": "Leg4A"
+    },
+    "df8619f6-477b-660a-f142-bc1be9c2f549": {
+      "runtime": "head_part_1",
+      "artist": "Head"
+    },
+    "ebacab0f-014a-fc12-cab7-35578a7881ce": {
+      "runtime": "head_part_22",
+      "artist": "UMouth"
+    },
+    "782c0d8a-5818-b8db-cb52-800ff0632b5d": {
+      "runtime": "ear_left_part_1",
+      "artist": "Ear2"
+    },
+    "780f2861-efe6-f7a8-4506-91a2d600e3b7": {
+      "runtime": "neck_part_1",
+      "artist": "Neck"
+    },
+    "64d9788e-9f59-9ee6-8da3-d7d524ff0786": {
+      "runtime": "head_part_11",
+      "artist": "Head"
+    },
+    "1955371f-1713-0597-98d2-5e188c02bdb3": {
+      "runtime": "head_part_24",
+      "artist": "UMouth"
+    },
+    "62032838-c334-24ad-70df-8ee687a009ef": {
+      "runtime": "lower_jaw_part_1",
+      "artist": "UMouth"
+    },
+    "a8378515-51f7-7e00-62df-2a28f5ee2355": {
+      "runtime": "head_part_23",
+      "artist": "UMouth"
+    },
+    "7d5fe173-1bc3-1a18-b9e8-83c6b3644ecb": {
+      "runtime": "head_part_14",
+      "artist": "Head"
+    },
+    "0ce750e9-baf6-900d-e93a-84fd76d161ed": {
+      "runtime": "head_part_15",
+      "artist": "Head"
+    },
+    "1bba8626-7a71-eba1-7509-2b17d1a53e5c": {
+      "runtime": "head_part_16",
+      "artist": "Head"
+    },
+    "a55ebafa-01c6-155c-6c67-7e990c51357d": {
+      "runtime": "head_part_17",
+      "artist": "Head"
+    },
+    "9afedb6c-5a37-fa21-62e0-6b3865a51d54": {
+      "runtime": "head_part_18",
+      "artist": "Head"
+    },
+    "fe938288-3e1a-84ef-9587-7a1067cab95d": {
+      "runtime": "head_part_8",
+      "artist": "Head"
+    },
+    "539c194a-bc30-3e65-a628-e8a7679cee09": {
+      "runtime": "ear_right_part_1",
+      "artist": "Ear3"
+    },
+    "471c0268-832a-c68c-7d2d-53f10f2e5367": {
+      "runtime": "head_part_4",
+      "artist": "Head"
+    },
+    "d7884eba-4b70-ef5b-43a1-6beabff1b1e0": {
+      "runtime": "head_part_7",
+      "artist": "Head"
+    },
+    "698505c6-1dab-a2cf-488a-c9066ed8ca49": {
+      "runtime": "head_part_5",
+      "artist": "Head"
+    },
+    "81058ffa-d269-f04c-1c7d-e41df8fa45a2": {
+      "runtime": "head_part_6",
+      "artist": "Head"
+    },
+    "ab6c89cd-312c-ddb2-a513-33f9c042105c": {
+      "runtime": "pupil_left_part_6",
+      "artist": "Head"
+    },
+    "ad90193b-9950-1054-3a31-ddaec1afebcc": {
+      "runtime": "pupil_left_part_3",
+      "artist": "Head"
+    },
+    "5b3e2c38-5f21-2f47-da9b-62d2b5d1a648": {
+      "runtime": "pupil_left_part_4",
+      "artist": "Head"
+    },
+    "402bd1e3-0b91-cf0b-c24f-cb7fc0a94cb6": {
+      "runtime": "pupil_left_part_5",
+      "artist": "Head"
+    },
+    "d7e151fc-d5da-da0a-a21e-549d1edbe8b8": {
+      "runtime": "pupil_left_part_2",
+      "artist": "Head"
+    },
+    "74c18f49-3717-2c3e-79aa-19e668a9567e": {
+      "runtime": "brow_left_part_1",
+      "artist": "Head"
+    },
+    "4df4b7db-0fd0-b11e-5f92-1978ab6b2d10": {
+      "runtime": "brow_left_part_2",
+      "artist": "Head"
+    },
+    "42acbb67-8fa2-b91e-d51d-70d021908503": {
+      "runtime": "head_part_20",
+      "artist": "Head"
+    },
+    "d09c182f-7fae-21d1-f5a4-ea6d8aec9535": {
+      "runtime": "head_part_21",
+      "artist": "Head"
+    },
+    "c963fd54-c660-b181-5346-2d60e0d043df": {
+      "runtime": "head_part_13",
+      "artist": "Head"
+    },
+    "9671132c-33a9-1277-f44c-31f11f46600e": {
+      "runtime": "pupil_left_part_1",
+      "artist": "Head"
+    },
+    "f5c898b4-f78b-1597-e75a-6889a9176cea": {
+      "runtime": "head_part_9",
+      "artist": "Head"
+    },
+    "697af63e-d0a9-37ef-25b3-60e941de110f": {
+      "runtime": "head_part_10",
+      "artist": "Head"
+    },
+    "f1d7af79-0176-b2c5-f921-7e1d4f9fc4bb": {
+      "runtime": "neck_part_2",
+      "artist": "Mane"
+    },
+    "4376a7da-6645-e432-957f-5adc9aa5c41a": {
+      "runtime": "head_part_19",
+      "artist": "Head"
+    },
+    "d7f206c7-92e1-d3c2-e3b9-00a74bf830e0": {
+      "runtime": "foreleg_left_upper_part_3",
+      "artist": "Leg4A"
+    },
+    "92ead58e-1d70-8c3e-c378-95daf35cc1ee": {
+      "runtime": "forehoof_left_part_1",
+      "artist": "Leg4A"
+    },
+    "e9765750-a065-9276-7462-d3bf971722f6": {
+      "runtime": "foreleg_left_upper_part_2",
+      "artist": "Leg4A"
+    },
+    "3a3f9ef9-1242-8bf2-74cf-897a933f49a4": {
+      "runtime": "foreleg_left_lower_part_2",
+      "artist": "Leg4A"
+    },
+    "610edacf-3ae4-29c4-ca9e-2957438c8668": {
+      "runtime": "foreleg_left_lower_part_1",
+      "artist": "Leg4A"
+    },
+    "1558d865-7d0a-cb31-a152-18772b119705": {
+      "runtime": "hindleg_left_upper_part_1",
+      "artist": "Leg4A"
+    },
+    "ed92c07c-d404-c343-d648-878ba4952d5f": {
+      "runtime": "hindleg_left_upper_part_2",
+      "artist": "Leg4A"
+    },
+    "fc2212cb-50b7-94c7-65bb-23d27c385836": {
+      "runtime": "hindleg_left_lower_part_1",
+      "artist": "Leg4A"
+    },
+    "a55e3035-c655-6936-c89d-1ee064c819ef": {
+      "runtime": "hindleg_left_lower_part_2",
+      "artist": "Leg4A"
+    },
+    "5fa11df8-1c88-3064-0cfe-8ca878f25b9a": {
+      "runtime": "hindhoof_left_part_1",
+      "artist": "Leg4A"
+    },
+    "e83ae7bc-fc38-8320-0b22-863856ed22e1": {
+      "runtime": "hindleg_left_upper_part_3",
+      "artist": "Leg4A"
+    },
+    "57c4656d-4ddf-1d1f-418c-957cf8aa385b": {
+      "runtime": "neck_part_4",
+      "artist": "Mane"
+    },
+    "712ab2e5-c6a5-9ac4-3cf1-20f884093362": {
+      "runtime": "neck_part_3",
+      "artist": "Mane"
+    },
+    "3b237b3e-ca25-bd75-6624-5765267c5815": {
+      "runtime": "head_part_2",
+      "artist": "Head"
+    },
+    "12535f01-f587-fb86-ebe9-a776d86345fc": {
+      "runtime": "head_part_3",
+      "artist": "Head"
+    },
+    "1d085050-adef-6e7c-113c-d1931deeb331": {
+      "runtime": "hindleg_right_upper_part_1",
+      "artist": "Leg4A"
+    },
+    "0368d318-38c2-eaa1-0670-9f063caa15a2": {
+      "runtime": "hindleg_right_upper_part_2",
+      "artist": "Leg4A"
+    },
+    "48657c6c-9a15-2c93-0a49-878fffe6e4b5": {
+      "runtime": "hindleg_right_lower_part_1",
+      "artist": "Leg4A"
+    },
+    "ace3c434-9d8b-56c2-d07d-ae6f0618aae7": {
+      "runtime": "hindleg_right_lower_part_2",
+      "artist": "Leg4A"
+    },
+    "c4ef684e-65b6-f94a-d4a6-c728cdb54198": {
+      "runtime": "hindhoof_right_part_1",
+      "artist": "Leg4A"
+    },
+    "4cf49dc7-dae5-b8cc-be8b-d4113c3f4423": {
+      "runtime": "hindleg_right_upper_part_3",
+      "artist": "Leg4A"
+    },
+    "fe954998-d39c-5f8c-b7ac-c88b918209c1": {
+      "runtime": "foreleg_right_upper_part_1",
+      "artist": "Leg4A"
+    },
+    "8901261d-fdc5-27ae-6785-3f5988328403": {
+      "runtime": "foreleg_right_upper_part_2",
+      "artist": "Leg4A"
+    },
+    "8204842e-f135-7f08-92a1-83909e744b7d": {
+      "runtime": "foreleg_right_lower_part_1",
+      "artist": "Leg4A"
+    },
+    "a9b93899-efeb-45dd-05be-4864304d7ce8": {
+      "runtime": "foreleg_right_lower_part_2",
+      "artist": "Leg4A"
+    },
+    "7c951458-4bd3-942d-ab5c-b09ce73e8e02": {
+      "runtime": "forehoof_right_part_1",
+      "artist": "Leg4A"
+    },
+    "02986c82-f0bb-3434-31ca-d36765dad115": {
+      "runtime": "foreleg_right_upper_part_3",
+      "artist": "Leg4A"
+    },
+    "40fe099a-9e30-049b-efe4-1547a93d5178": {
+      "runtime": "tail_part_2",
+      "artist": "TailA"
+    },
+    "2188ed1c-9066-7141-3290-82c4e1a76bac": {
+      "runtime": "body_part_2",
+      "artist": "Body"
+    },
+    "6ae43232-b67d-0726-7d85-7ee083b39ec1": {
+      "runtime": "head_part_12",
+      "artist": "Body"
+    },
+    "32f87f39-d8b3-7c9f-2c23-30aa32bbba75": {
+      "runtime": "wing_left_upper_part_1",
+      "artist": "cube"
+    },
+    "0eb3b7be-7069-2c57-2979-ecb0456c2f50": {
+      "runtime": "wing_left_upper_part_2",
+      "artist": "cube"
+    },
+    "4788dbca-3fd3-e13c-7435-6ad120ff978d": {
+      "runtime": "wing_left_upper_part_3",
+      "artist": "cube"
+    },
+    "9e12eabf-7374-39f6-573b-d64dc4725e9e": {
+      "runtime": "wing_left_upper_part_4",
+      "artist": "cube"
+    },
+    "77e2e27f-7d79-e590-00f5-dec404f7208c": {
+      "runtime": "wing_left_tip_part_1",
+      "artist": "cube"
+    },
+    "c604faf1-67a0-5f77-df37-52f6b55c7965": {
+      "runtime": "wing_left_tip_part_2",
+      "artist": "cube"
+    },
+    "b023f566-e2b6-9cc3-dfa4-73203e02cfb1": {
+      "runtime": "wing_left_feathers_middle_part_1",
+      "artist": "cube"
+    },
+    "d1d0f63c-03da-615d-8d0b-f1bccd3a5d92": {
+      "runtime": "wing_left_feathers_middle_part_2",
+      "artist": "cube"
+    },
+    "8839b7ba-eb25-2ae6-3e93-45cbcbffd24f": {
+      "runtime": "wing_left_feathers_middle_part_3",
+      "artist": "cube"
+    },
+    "bfd7393d-044b-f82d-e564-d06863f91c9c": {
+      "runtime": "wing_left_feathers_middle_part_4",
+      "artist": "cube"
+    },
+    "3b6f42bc-8a20-0713-bdf1-cc61d6a31538": {
+      "runtime": "wing_left_feathers_inner_part_3",
+      "artist": "cube"
+    },
+    "102d2131-5f87-6327-97d5-1d1984a5246a": {
+      "runtime": "wing_left_lower_part_1",
+      "artist": "cube"
+    },
+    "6a291cc4-42f7-84be-abd7-b306c839c788": {
+      "runtime": "wing_left_feathers_inner_part_1",
+      "artist": "cube"
+    },
+    "1c88883a-d293-452a-73bf-a4df3fb28222": {
+      "runtime": "wing_left_feathers_inner_part_2",
+      "artist": "cube"
+    },
+    "73a5b077-058f-71f6-3346-c99616548800": {
+      "runtime": "wing_left_lower_part_2",
+      "artist": "cube"
+    },
+    "b4cab73a-60e9-1129-5868-32a9682ade96": {
+      "runtime": "wing_left_lower_part_3",
+      "artist": "cube"
+    },
+    "ce42e9aa-25a1-2baa-4e35-e9ed8a1311b1": {
+      "runtime": "wing_left_feathers_outer_part_3",
+      "artist": "cube"
+    },
+    "3eeb50ad-6c44-2aa7-38bf-c8d258ebc4fe": {
+      "runtime": "wing_left_feathers_outer_part_2",
+      "artist": "cube"
+    },
+    "fed0f6eb-7c08-cb38-942d-0d229e07a232": {
+      "runtime": "wing_left_feathers_outer_part_4",
+      "artist": "cube"
+    },
+    "14d23d6e-8dcb-aaa3-b813-0f4bfed6dcc8": {
+      "runtime": "wing_left_feathers_outer_part_1",
+      "artist": "cube"
+    },
+    "5a13f069-d499-df45-fa1d-a9dd4bdcf777": {
+      "runtime": "wing_right_upper_part_1",
+      "artist": "cube"
+    },
+    "bdddf58b-feef-94dd-ab16-045252f8c50c": {
+      "runtime": "wing_right_upper_part_2",
+      "artist": "cube"
+    },
+    "a6424d07-f2a7-b562-eb28-3e245a8dcddf": {
+      "runtime": "wing_right_upper_part_3",
+      "artist": "cube"
+    },
+    "b3e9c344-c67e-d572-dc31-7dc11e7a6668": {
+      "runtime": "wing_right_upper_part_4",
+      "artist": "cube"
+    },
+    "f86c9dbf-48cf-ed79-7df1-323a779cad88": {
+      "runtime": "wing_right_tip_part_1",
+      "artist": "cube"
+    },
+    "3d85479f-176b-5fb6-a815-34157e2791a0": {
+      "runtime": "wing_right_tip_part_2",
+      "artist": "cube"
+    },
+    "19624512-be62-b716-2513-a78d19841c36": {
+      "runtime": "wing_right_feathers_middle_part_1",
+      "artist": "cube"
+    },
+    "052858bb-eeb2-eacc-b9fb-c192e5342bc2": {
+      "runtime": "wing_right_feathers_middle_part_2",
+      "artist": "cube"
+    },
+    "c1bee67b-09cb-5c62-ff72-b84730fad674": {
+      "runtime": "wing_right_feathers_middle_part_3",
+      "artist": "cube"
+    },
+    "3620da34-60f5-3406-598e-b014c1aa660b": {
+      "runtime": "wing_right_feathers_middle_part_4",
+      "artist": "cube"
+    },
+    "ffbbbaf9-1933-c7ee-486f-bb8de13da22b": {
+      "runtime": "wing_right_feathers_inner_part_3",
+      "artist": "cube"
+    },
+    "96028833-312b-bd92-f0ef-dadc5111af1c": {
+      "runtime": "wing_right_lower_part_1",
+      "artist": "cube"
+    },
+    "e04abf1b-ff0e-a742-7303-ac9b181de887": {
+      "runtime": "wing_right_feathers_inner_part_1",
+      "artist": "cube"
+    },
+    "9e2134bb-5560-3e98-f686-ba49e31497f3": {
+      "runtime": "wing_right_feathers_inner_part_2",
+      "artist": "cube"
+    },
+    "207068b3-f302-6541-2905-368e97db28d6": {
+      "runtime": "wing_right_lower_part_2",
+      "artist": "cube"
+    },
+    "b2323dfc-1dd1-021d-6b0e-31cc38e102c0": {
+      "runtime": "wing_right_lower_part_3",
+      "artist": "cube"
+    },
+    "56e221a2-660b-0254-71cc-7723887bf477": {
+      "runtime": "wing_right_feathers_outer_part_3",
+      "artist": "cube"
+    },
+    "c4e59ba9-4721-b556-d5a2-c4a90f7e6c10": {
+      "runtime": "wing_right_feathers_outer_part_2",
+      "artist": "cube"
+    },
+    "910c211d-c429-8f8c-9ca2-1c1c8b08c1f6": {
+      "runtime": "wing_right_feathers_outer_part_4",
+      "artist": "cube"
+    },
+    "8132aab8-c5de-ec86-4113-f0a3ba285fed": {
+      "runtime": "wing_right_feathers_outer_part_1",
+      "artist": "cube"
+    },
+    "5134bb52-8962-8621-9555-71db1fa6bede": {
+      "runtime": "pupil_right_part_1",
+      "artist": "Head"
+    },
+    "956ade34-9bc0-3c9f-7632-10d9139aa3f4": {
+      "runtime": "pupil_right_part_2",
+      "artist": "Head"
+    },
+    "9d23f4bf-931c-4cd2-1ec1-b23e94061d56": {
+      "runtime": "pupil_right_part_3",
+      "artist": "Head"
+    },
+    "30814a6a-7a7e-424f-8b50-a38ffa2eee29": {
+      "runtime": "pupil_right_part_4",
+      "artist": "Head"
+    },
+    "3b0b4607-ffc9-4c6d-39cf-61a46d988c7d": {
+      "runtime": "pupil_right_part_5",
+      "artist": "Head"
+    },
+    "5d063910-cc16-1751-64f5-2299c2967357": {
+      "runtime": "pupil_right_part_6",
+      "artist": "Head"
+    },
+    "bce578b6-f0dd-c636-045f-e8461a8aeb3e": {
+      "runtime": "brow_right_part_1",
+      "artist": "Head"
+    },
+    "16bd3d1f-40b6-6cb8-3f43-5721257f679d": {
+      "runtime": "brow_right_part_2",
+      "artist": "Head"
+    },
+    "bf0b4457-1dbc-0185-a6cd-7a9663ec4d8f": {
+      "runtime": "eyelid_left_part_1",
+      "artist": "Head"
+    },
+    "52aa6f4c-08cc-eede-e42a-64e2bf3173ff": {
+      "runtime": "eyelid_right_part_1",
+      "artist": "Head"
+    }
+  },
+  "animations": {
+    "bae5a921-0485-e208-a03b-92d3b4026218": {
+      "runtime": "animation.ice_crystal_pegasus.gallop",
+      "artist": "疾驰"
+    },
+    "f6d7fc19-e4f1-281f-07f6-5845e3f3f6eb": {
+      "runtime": "animation.ice_crystal_pegasus.run",
+      "artist": "奔跑"
+    },
+    "a89a285c-8776-6376-997b-e24f25a37472": {
+      "runtime": "animation.ice_crystal_pegasus.idle",
+      "artist": "空闲"
+    },
+    "1c376bfd-cf68-81f9-1fc2-f46b342704c4": {
+      "runtime": "animation.ice_crystal_pegasus.eat",
+      "artist": "进食"
+    },
+    "4ef47c7b-de07-6403-5d86-f77c53a7f19f": {
+      "runtime": "animation.ice_crystal_pegasus.walk",
+      "artist": "行走"
+    },
+    "a2ede382-1839-abce-68ac-61857343061b": {
+      "runtime": "animation.ice_crystal_pegasus.swim",
+      "artist": "游泳"
+    },
+    "a2557468-a9de-4738-5e25-65c8dc75e132": {
+      "runtime": "animation.ice_crystal_pegasus.tame_failed",
+      "artist": "驯服-失败"
+    },
+    "5041da34-bedf-6e66-2e44-2a47d9385f29": {
+      "runtime": "animation.ice_crystal_pegasus.jump_idle",
+      "artist": "空闲-跳跃"
+    },
+    "68578680-9b34-adba-c850-9a199c175c42": {
+      "runtime": "animation.ice_crystal_pegasus.jump_run",
+      "artist": "奔跑-跳跃"
+    },
+    "6bab1073-f392-e4c1-691b-98bede3d7788": {
+      "runtime": "animation.ice_crystal_pegasus.fold_wings",
+      "artist": "奔跑-收翅惯性"
+    },
+    "ab094589-4837-f14f-b8e5-614b5322be09": {
+      "runtime": "animation.ice_crystal_pegasus.gallop_stop",
+      "artist": "疾驰到停止"
+    },
+    "bc68039c-9106-938d-5562-d345e0a011c0": {
+      "runtime": "animation.ice_crystal_pegasus.run_stop",
+      "artist": "奔跑到停止"
+    },
+    "e501e88a-3af0-cad5-4a9b-fd260091fecb": {
+      "runtime": "animation.ice_crystal_pegasus.hover",
+      "artist": "飞行待机"
+    },
+    "a727a019-b604-dc0e-195e-0ef3f82ac802": {
+      "runtime": "animation.ice_crystal_pegasus.fly",
+      "artist": "匀速飞行"
+    },
+    "e57bfcc7-395c-358c-556a-d97ca5efc455": {
+      "runtime": "animation.ice_crystal_pegasus.fly_fast",
+      "artist": "加速飞行"
+    },
+    "9eeccbb4-3e57-bcb9-9969-8a4252641654": {
+      "runtime": "animation.ice_crystal_pegasus.glide",
+      "artist": "空中滑翔"
+    },
+    "95d83f34-cf3e-2b28-fe9a-f0974e557a9c": {
+      "runtime": "animation.ice_crystal_pegasus.dive",
+      "artist": "向下俯冲"
+    },
+    "7af5d7d2-9e78-b9ce-2f4e-c6e9b955110f": {
+      "runtime": "animation.ice_crystal_pegasus.blink",
+      "artist": "眨眼"
+    }
+  }
+}

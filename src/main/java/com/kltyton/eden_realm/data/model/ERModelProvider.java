@@ -70,11 +70,23 @@ public final class ERModelProvider extends ModelProvider {
         createCubeWithItem(blockModels, ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(), TexturedModel.LEAVES);
         itemModels.generateFlatItem(ERItems.MOSS_STONE_COLOSSUS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ERItems.PLAINS_VILLAGER_SPAWN_EGG.get(), net.minecraft.world.item.Items.VILLAGER_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.DOUBLE_SADDLE.get(), ModelTemplates.FLAT_ITEM);
 
         ERContentModelGenerators.generate(blockModels);
         ERHarvestModelGenerator.generate(blockModels, itemModels);
         for (var entry : com.kltyton.eden_realm.registry.content.item.ERToolItems.entries()) {
-            itemModels.generateFlatItem(entry.item().get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+            if (entry.tag().equals(net.minecraft.tags.ItemTags.SPEARS)) {
+                itemModels.generateSpear(entry.item().get());
+            } else {
+                itemModels.generateFlatItem(entry.item().get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+            }
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERMaterialItems.entries()) {
+            itemModels.generateFlatItem(entry.item().get(), ModelTemplates.FLAT_ITEM);
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries()) {
+            itemModels.generateFlatItem(entry.item().get(), ModelTemplates.FLAT_ITEM);
         }
     }
 

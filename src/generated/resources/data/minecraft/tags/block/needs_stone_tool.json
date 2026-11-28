@@ -1,5 +1,7 @@
 {
   "values": [
+    "eden_realm:primal_radiance_block",
+    "eden_realm:raw_primal_radiance_block",
     "eden_realm:primal_radiance_ore"
   ]
 }

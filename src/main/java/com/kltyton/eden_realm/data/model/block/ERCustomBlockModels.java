@@ -62,6 +62,17 @@ final class ERCustomBlockModels {
         return model;
     }
 
+    static JsonObject seaweedSand() {
+        JsonObject model = grass("seaweed_sand", "seaweed_sand_top", null);
+        model.getAsJsonObject("textures").addProperty("overlay", texture("seaweed_sand_overlay"));
+        for (var element : model.getAsJsonArray("elements")) {
+            for (var face : element.getAsJsonObject().getAsJsonObject("faces").entrySet()) {
+                face.getValue().getAsJsonObject().remove("tintindex");
+            }
+        }
+        return model;
+    }
+
     static JsonObject duckweed() {
         JsonObject model = new JsonObject();
         model.addProperty("ambientocclusion", false);

@@ -78,6 +78,7 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         add("biome.eden_realm.silver_frost_basin", "银霜盆地");
         add("biome.eden_realm.cloud_sea_flatlands", "云海平顶");
         add("biome.eden_realm.sky_airspace", "天穹空域");
+        add("biome.eden_realm.scattered_islets", "零星浮屿");
         add("biome.eden_realm.star_stream_plateau", "星溪台地");
         add("biome.eden_realm.sky_mirror_lake", "天镜湖台");
         add("biome.eden_realm.cloud_island_chain", "云间岛群");
@@ -94,10 +95,17 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         add("feature.eden_realm.crystal_lake_island", "晶湖小岛");
         add("entity.eden_realm.moss_stone_colossus", "苔石巨像");
         add("entity.eden_realm.plains_villager", "平原村民");
+        add("entity.eden_realm.ice_crystal_pegasus", "冰晶独角天马");
+        addItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG, "冰晶独角天马刷怪蛋");
+        addItem(ERItems.DOUBLE_SADDLE, "双骑马鞍");
+        add("key.category.eden_realm.mounts", "伊甸之境坐骑");
+        add("key.eden_realm.mount_takeoff", "坐骑起飞");
+        add("key.eden_realm.mount_descend", "坐骑下降");
         addItem(ERItems.PLAINS_VILLAGER_SPAWN_EGG, "平原村民刷怪蛋");
         add("dialogue.eden_realm.plains_villager.reunion", "我们又见面了。你的旅途怎么样");
         add("dialogue.eden_realm.plains_villager.relief", "哦，是你啊，我还以为又有活儿了");
         add("entity.eden_realm.falling_fruit", "下落的果实");
+        add("entity.eden_realm.tide_song_coconut_bomb", "潮歌椰炸弹");
         addItem(ERItems.MOSS_STONE_COLOSSUS_SPAWN_EGG, "苔石巨像刷怪蛋");
         addItem(ERItems.TIDE_SONG_COCONUT, "潮歌椰");
         addItem(ERItems.SACRED_LIGHT_FRUIT, "圣辉果");
@@ -157,6 +165,12 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         addBlock(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES, "橙色蜜枫树叶");
         for (ERBlockEntry entry : ERBlocks.contentEntries()) {
             addBlock(entry.block(), entry.chineseName());
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERMaterialItems.entries()) {
+            addItem(entry.item(), entry.chinese());
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries()) {
+            addItem(entry.item(), entry.chinese());
         }
     }
 

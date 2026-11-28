@@ -1,5 +1,8 @@
 package com.kltyton.eden_realm.world.terrain;
 
+import com.kltyton.eden_realm.world.terrain.sky.SkyIslandLayout;
+import com.kltyton.eden_realm.world.terrain.sky.SkyIslandLayout.Island;
+import com.kltyton.eden_realm.world.terrain.sky.SkyIslandRelief;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -16,14 +19,14 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
     public static final List<String> BIOMES = List.of("cloud_sea_flatlands", "star_stream_plateau",
             "sky_mirror_lake", "cloud_island_chain", "rosy_cloud_terraces", "flower_mirror_lake");
     public static final String AIRSPACE = "sky_airspace";
+    public static final String SCATTERED_ISLETS = "scattered_islets";
+    public static final int SCATTERED_INDEX = BIOMES.size(), AIRSPACE_INDEX = SCATTERED_INDEX + 1;
     public static final List<String> ALL_BIOMES = java.util.stream.Stream.concat(
-            BIOMES.stream(), java.util.stream.Stream.of(AIRSPACE)).toList();
+            BIOMES.stream(), java.util.stream.Stream.of(SCATTERED_ISLETS, AIRSPACE)).toList();
+    public static boolean isSkyBiome(String id) { return ALL_BIOMES.contains(id); }
     public static final int REGION = 0, SURFACE = 1, SOLID = 2;
     public static final int MIN_Y = -64, HEIGHT = 576;
     private static final double MAX_ISLAND_SCALE = 1.5;
-    private static final double CELL_SIZE = 768.0 * MAX_ISLAND_SCALE;
-    // The highest cloud foundation ends at -61; keep twelve blocks of air below the islands.
-    private static final int MIN_ISLAND_BOTTOM = -49;
     private static final double SMALL_ISLAND_MAX_DIAMETER = 48.0;
     private static final double SMALL_ISLAND_RIM_WIDTH = 2.0;
     private static final MapCodec<SkyLandformDensity> DATA_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -36,35 +39,31 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
     public static final KeyDispatchDataCodec<SkyLandformDensity> CODEC = KeyDispatchDataCodec.of(DATA_CODEC);
     private final NoiseHolder layout, detail;
     private final List<TerrainProfile> profiles;
-    private final int mode, totalWeight;
+    private final int mode;
     private final double maxIslandScale;
+    private final SkyIslandLayout islands;
     private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
-    private final ThreadLocal<CellCache> cells = ThreadLocal.withInitial(CellCache::new);
     private final ThreadLocal<ShapeCache> shapes = ThreadLocal.withInitial(ShapeCache::new);
 
-    private record Cell(double x, double z, double angle,
-                        double variation, double scale, int biome, double clearance) { }
     public record Column(int biome, int top, int bottom, int water, boolean land,
                          int rockTop, int rockBottom, boolean waterfall,
                          int dirtBottom, int cloudBottom, boolean smallIslandRim, boolean rockRim,
-                         List<SolidSpan> solidSpans, double verticalScale) {
+                          List<SolidSpan> solidSpans, double verticalScale, int terraceFlowerColor,
+                          boolean lakeIslet, boolean smallCloudIsland) {
         public int biomeIndex() {
-            return land || rockTop > rockBottom || waterfall ? biome : BIOMES.size();
+            return land || waterfall ? biome : rockTop > rockBottom ? SCATTERED_INDEX : AIRSPACE_INDEX;
         }
         public int scaledDepth(int depth) { return SkyLandformDensity.scaledDepth(depth, verticalScale); }
         private Column withoutWater() {
             return new Column(biome, top, bottom, 0, land, rockTop, rockBottom, false,
-                    dirtBottom, cloudBottom, smallIslandRim, rockRim, solidSpans, verticalScale);
+                    dirtBottom, cloudBottom, smallIslandRim, rockRim, solidSpans, verticalScale, terraceFlowerColor,
+                    lakeIslet, smallCloudIsland);
         }
     }
     public record SolidSpan(int fromY, int toY) { }
     private static final class ColumnCache extends LinkedHashMap<Long, Column> {
         ColumnCache() { super(256, 0.75f, true); }
         @Override protected boolean removeEldestEntry(Map.Entry<Long, Column> entry) { return size() > 4096; }
-    }
-    private static final class CellCache extends LinkedHashMap<Long, Cell> {
-        CellCache() { super(64, 0.75f, true); }
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Cell> entry) { return size() > 1024; }
     }
     private record ShapeKey(long seed, double rotation) { }
     private static final class ShapeCache extends LinkedHashMap<ShapeKey, SkyIslandShape> {
@@ -87,8 +86,9 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         this.profiles = List.copyOf(profiles);
         this.mode = mode;
         this.maxIslandScale = maxIslandScale;
-        totalWeight = profiles.stream().mapToInt(TerrainProfile::generationChancePercent).sum();
-        if (totalWeight == 0) throw new IllegalArgumentException("At least one sky biome must be enabled");
+        if (profiles.stream().mapToInt(TerrainProfile::generationChancePercent).sum() == 0)
+            throw new IllegalArgumentException("At least one sky biome must be enabled");
+        islands = new SkyIslandLayout(layout, this.profiles, maxIslandScale);
     }
 
     @Override public double compute(FunctionContext context) {
@@ -113,6 +113,12 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         });
     }
 
+    public int hangingVineLength(int x, int z) {
+        long seed = mix(Double.doubleToLongBits(detail.getValue(x * 0.17, 11, z * 0.19))
+                ^ x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL);
+        return unit(seed) < 0.035 ? 1 + (int) (unit(mix(seed + 11)) * 12) : 0;
+    }
+
     private boolean hasStreamSource(int x, int z, int water) {
         for (int i = 0; i < 4; i++) {
             int dx = i == 0 ? -1 : i == 1 ? 1 : 0;
@@ -128,87 +134,48 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         return detail.getValue(x * 0.12, 0, z * 0.12) < -0.12 ? -62 : -61;
     }
 
-    private static double scaledHeight(double y, double scale) {
-        return MIN_ISLAND_BOTTOM + (y - MIN_ISLAND_BOTTOM) * scale;
-    }
-
     private static int scaledDepth(int depth, double scale) { return (int) Math.ceil(depth * scale); }
 
     public int maxY() { return MIN_Y + HEIGHT; }
 
     private double islandScale(long seed) {
-        return 1.0 + (maxIslandScale - 1.0) * unit(mix(seed + 4));
-    }
-
-    private Cell cell(int gx, int gz) {
-        long key = ((long) gx << 32) | (gz & 0xffffffffL);
-        return cells.get().computeIfAbsent(key, ignored -> {
-            Cell center = rawCell(gx, gz);
-            double size = Math.sqrt(profiles.get(center.biome()).biomeSizePercent());
-            double clearance = CELL_SIZE;
-            for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
-                if (dx == 0 && dz == 0) continue;
-                Cell neighbor = rawCell(gx + dx, gz + dz);
-                double neighborSize = Math.sqrt(profiles.get(neighbor.biome()).biomeSizePercent());
-                // Keep the entire outline inside its weighted region, with an air gap.
-                clearance = Math.min(clearance, Math.hypot(center.x() - neighbor.x(), center.z() - neighbor.z())
-                        * size / (size + neighborSize) - 16);
-            }
-            return new Cell(center.x(), center.z(), center.angle(), center.variation(), center.scale(),
-                    center.biome(), clearance);
-        });
-    }
-
-    private Cell rawCell(int gx, int gz) {
-        long seed = mix(Double.doubleToLongBits(layout.getValue(gx * 17.0, 0, gz * 19.0))
-                ^ gx * 0x9E3779B97F4A7C15L ^ gz * 0xC2B2AE3D27D4EB4FL);
-        double choice = unit(mix(seed + 2)) * totalWeight;
-        int biome = 0;
-        while (choice >= profiles.get(biome).generationChancePercent()) {
-            choice -= profiles.get(biome).generationChancePercent();
-            biome++;
-        }
-        return new Cell((gx + 0.5 + unit(seed) * 0.5 - 0.25) * CELL_SIZE,
-                (gz + 0.5 + unit(mix(seed)) * 0.5 - 0.25) * CELL_SIZE,
-                unit(mix(seed + 1)) * Math.PI * 2, unit(mix(seed + 3)), islandScale(seed), biome, 0);
-    }
-
-    private Cell nearest(double x, double z) {
-        int gx = (int) Math.floor(x / CELL_SIZE), gz = (int) Math.floor(z / CELL_SIZE);
-        Cell nearest = null;
-        double distance = Double.POSITIVE_INFINITY;
-        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
-            Cell cell = cell(gx + dx, gz + dz);
-            double candidate = Math.pow(x - cell.x(), 2) + Math.pow(z - cell.z(), 2);
-            candidate *= 100.0 / profiles.get(cell.biome()).biomeSizePercent();
-            if (candidate < distance) { nearest = cell; distance = candidate; }
-        }
-        return nearest;
+        return islands.scale(seed);
     }
 
     private Column column(int x, int z) {
+        Column outside = null;
+        for (Island island : islands.candidates(x, z)) {
+            Column value = column(x, z, island);
+            if (value.land() || value.waterfall()) return value;
+            outside = value;
+        }
+        return outside == null ? column(x, z, islands.nearest(x, z)) : outside;
+    }
+
+    private Column column(int x, int z, Island cell) {
         double wx = x, wz = z;
-        Cell cell = nearest(wx, wz);
         double islandScale = cell.scale();
         TerrainProfile profile = profiles.get(cell.biome());
         double spacing = 100.0 / profile.spacingPercent();
         double dx = (wx - cell.x()) * spacing, dz = (wz - cell.z()) * spacing;
         double u = dx * Math.cos(cell.angle()) + dz * Math.sin(cell.angle());
         double v = dz * Math.cos(cell.angle()) - dx * Math.sin(cell.angle());
-        double radius = radius(cell, profile, spacing);
-        double elevation = 151 + Math.floor(cell.variation() * 5) * 13 + profile.elevationOffset();
+        double radius = cell.radius() * spacing;
+        double elevation = SkyIslandRelief.elevation(cell.seed(), profile);
         double relief = profile.reliefPercent() / 100.0, shape = profile.shapePercent() / 100.0;
         double variation = cell.variation();
+        boolean smallCloudIsland = false;
         if (cell.biome() == 3) {
-            double pitch = Math.min(220 * MAX_ISLAND_SCALE, cell.clearance() * spacing / 2.4);
+            double pitch = Math.min(220 * MAX_ISLAND_SCALE * spacing, radius * .5);
             int ix = Math.clamp((int) Math.floor(u / pitch + 0.5), -1, 1);
             int iz = Math.clamp((int) Math.floor(v / pitch + 0.5), -1, 1);
             long seed = mix(((long) ix << 32) ^ iz ^ Double.doubleToLongBits(cell.variation()));
-            u -= ix * pitch + (unit(seed) - 0.5) * pitch * 0.08;
-            v -= iz * pitch + (unit(mix(seed)) - 0.5) * pitch * 0.08;
+            u -= ix * pitch + (unit(seed) - 0.5) * pitch * 0.24;
+            v -= iz * pitch + (unit(mix(seed)) - 0.5) * pitch * 0.24;
             islandScale = islandScale(seed);
             radius = pitch * (0.23 + unit(mix(seed + 1)) * 0.07) * islandScale / MAX_ISLAND_SCALE;
-            elevation = 126 + Math.floor(unit(mix(seed + 2)) * 8) * 15 + profile.elevationOffset();
+            smallCloudIsland = radius < pitch * .225;
+            elevation = SkyIslandRelief.subsidiaryElevation(elevation, seed);
             variation = unit(mix(seed + 3));
         }
         double noiseX = x * spacing / islandScale, noiseZ = z * spacing / islandScale;
@@ -224,9 +191,7 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         double inset = island.inset(worldU / radius, worldV / radius) * radius;
         boolean land = inset > 0;
         double rimWidth = Math.min(radius * 0.3, Math.max(18 * spacing * islandScale, radius * 0.18));
-        double hillA = 1 - smooth(Math.hypot(u / radius + 0.34, v / radius - 0.22), 0, 0.66);
-        double hillB = 1 - smooth(Math.hypot(u / radius - 0.36, v / radius + 0.24), 0, 0.58);
-        double hills = hillA * 7 + hillB * 5;
+        double hills = SkyIslandRelief.hills(cell.seed(), u / radius, v / radius);
         double heightScale = Math.min(1, radius / spacing / islandScale / 80);
         double footprintRadius = radius;
         // Evaluate the surface in model space; round only after continuous vertical scaling.
@@ -240,7 +205,9 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         double lowestTop = elevation - 12 - 9 * relief - 3 * shape;
         int water = 0;
         boolean waterfall = false;
+        boolean lakeInterior = false;
         double riverBlend = 0;
+        int terraceFlowerColor = -1;
         double bend = riverBend(u, radius);
         double stream = Math.abs(v + bend);
         switch (cell.biome()) {
@@ -276,6 +243,7 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                         Math.max(firstIsland, secondIsland) * 13.5) * (1 - bank);
                 top = elevation - 10 + bank * (14 + 5 * shape + hills * heightScale * relief)
                         + lakeIsland + rough * 0.35;
+                lakeInterior = cell.biome() == 2 && lakeEdge < lakeRadius && bank < 0.5;
                 if (lakeEdge < lakeRadius + bankWidth) water = (int) elevation;
             }
             case 3 -> {
@@ -287,11 +255,10 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                 }
             }
             case 4 -> {
-                double direction = variation * Math.PI * 2;
-                double along = (u * Math.cos(direction) + v * Math.sin(direction)) / radius;
-                double across = (v * Math.cos(direction) - u * Math.sin(direction)) / radius;
                 double amplitude = (12 + 4 * shape) * heightScale;
-                double grade = (along + Math.sin(across * 3.4 + direction) * 0.16 + broad * 0.08) * amplitude;
+                var pattern = SkyTerracePattern.sample(u, v, radius, variation, amplitude, broad, rough);
+                double grade = pattern.grade();
+                terraceFlowerColor = pattern.flowerColor();
                 double terrace = grade / 3.0;
                 double level = Math.floor(terrace);
                 top = elevation + ((level + smooth(terrace - level, 0.68, 1)) * 3 + rough * 0.25) * relief;
@@ -301,8 +268,10 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
             }
             default -> { }
         }
-        int surface = (int) Math.ceil(scaledHeight(Math.clamp(top, 70, 295), islandScale));
-        water = water == 0 ? 0 : (int) scaledHeight(Math.clamp(water, 0, 295), islandScale);
+        double surfaceHeight = SkyIslandRelief.surfaceHeight(elevation, top, islandScale);
+        int surface = (int) Math.ceil(surfaceHeight);
+        water = water == 0 ? 0 : SkyIslandRelief.surface(elevation, water, islandScale);
+        boolean lakeIslet = lakeInterior && land && water != 0 && surface >= water;
         if (!waterfall && surface >= water) water = 0;
         double soil = Math.clamp(detail.getValue(noiseX * 3.6 + 37, 0,
                 noiseZ * 3.6 + 127), -1, 1);
@@ -311,17 +280,33 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                 noiseZ * 4.2 - 73), -1, 1);
         int cloudDepth = Math.clamp(5 + (int) Math.floor(broad * 1.5 + strata * 4), 2, 11);
         double physicalRadius = footprintRadius / spacing;
-        boolean smallIsland = island.diameter() * physicalRadius + 2 <= SMALL_ISLAND_MAX_DIAMETER;
+        boolean smallIsland = island.diameterBound() * physicalRadius + 2 <= SMALL_ISLAND_MAX_DIAMETER;
         boolean smallIslandRim = smallIsland && inset / spacing < SMALL_ISLAND_RIM_WIDTH;
-        // At the rim the four strata compress to one block each; their inland thickness cannot extrude a lid.
-        int minimumSupport = smallIslandRim ? 2 : 4;
-        double depthBudget = Math.floor(Math.clamp(lowestTop, 70, 295)) - 23 - MIN_ISLAND_BOTTOM;
-        double verticalRadius = physicalRadius / islandScale;
-        double depthScale = Math.min(shape, depthBudget / (verticalRadius * island.maxDepth()));
-        double rockElevation = Math.clamp(elevation + rockOffset, 70, 295);
-        double rockScale = verticalRadius * depthScale;
-        double rockDepth = rockScale * island.rockDepth(worldU / footprintRadius, worldV / footprintRadius);
-        int bottom = Math.min(surface - scaledDepth(minimumSupport, islandScale), (int) Math.floor(scaledHeight(rockElevation - rockDepth, islandScale)));
+        int minimumSupport = smallIsland ? (smallIslandRim ? 2 : 4) : 2 + dirtDepth + cloudDepth;
+        double depth = SkyIslandRelief.rockDepth(elevation, lowestTop, islandScale, physicalRadius / islandScale,
+                shape, cell.mega(), cell.seed());
+        double structuralBlend = smallIsland ? 0 : Math.clamp((physicalRadius / islandScale - 24) / 40, 0, 1);
+        structuralBlend *= structuralBlend * (3 - 2 * structuralBlend);
+        double bottomHeight = elevation + rockOffset;
+        if (structuralBlend < 1) {
+            double referenceDepth = island.rockDepth(worldU / footprintRadius, worldV / footprintRadius) / island.maxDepth();
+            double shoulder = smallIsland ? 0 : Math.min(depth,
+                    SkyIslandRelief.shoulderDepth(physicalRadius / islandScale, referenceDepth));
+            double rockDepth = shoulder + (depth - shoulder) * referenceDepth;
+            double undersideTop = cell.biome() == 4 ? elevation + rockOffset : top;
+            double belowTop = Math.max(0, rockDepth + undersideTop - elevation - rockOffset);
+            bottomHeight = undersideTop - SkyIslandRelief.undersideDepth(belowTop, shoulder,
+                    inset / spacing / islandScale);
+        }
+        if (structuralBlend > 0) {
+            double fraction = island.ridgeDepth(worldU / footprintRadius, worldV / footprintRadius);
+            double ridgeBottom = SkyIslandRelief.mountainBottom(elevation, rockOffset, depth, fraction);
+            bottomHeight = bottomHeight * (1 - structuralBlend) + ridgeBottom * structuralBlend;
+        }
+        double mountainBottom = SkyIslandRelief.height(elevation, bottomHeight, islandScale);
+        double deepestBottom = SkyIslandRelief.height(elevation, elevation - depth, islandScale);
+        int bottom = (int) Math.floor(SkyIslandRelief.supportedBottom(surfaceHeight, mountainBottom,
+                scaledDepth(minimumSupport, islandScale), deepestBottom));
         int dirtBottom = Math.max(bottom + scaledDepth(2, islandScale), surface - 1 - scaledDepth(dirtDepth, islandScale));
         int cloudBottom = Math.max(bottom + scaledDepth(1, islandScale), dirtBottom - scaledDepth(cloudDepth, islandScale));
         int rockTop = 0, rockBottom = 0;
@@ -339,50 +324,36 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
             double rockX = (x - rockCenterX) / rockRadius;
             double rockZ = (z - rockCenterZ) / rockRadius;
             double rockInset = floatingRock.inset(rockX, rockZ) * rockRadius;
-            if (rockInset > 0 && clearRockSite(rockCenterX, rockCenterZ, rockRadius)) {
-                Cell rockCell = nearest(rockCenterX, rockCenterZ);
-                double satelliteElevation = 151 + Math.floor(rockCell.variation() * 5) * 13
-                        + profiles.get(rockCell.biome()).elevationOffset();
-                double rockElevationBase = Math.min(306, satelliteElevation + 38 + unit(mix(rockSeed + 1)) * 38);
-                rockTop = (int) Math.ceil(scaledHeight(rockElevationBase, rockScaleFactor));
-                rockRim = floatingRock.diameter() * rockRadius + 2 <= SMALL_ISLAND_MAX_DIAMETER
+            if (rockInset > 0 && clearRockSite(rockCenterX, rockCenterZ, rockRadius * floatingRock.boundingRadius() + 2)) {
+                Island rockCell = islands.nearest(rockCenterX, rockCenterZ);
+                double satelliteElevation = SkyIslandRelief.elevation(rockCell.seed(), profiles.get(rockCell.biome()));
+                double rockElevationBase = SkyIslandRelief.subsidiaryElevation(satelliteElevation, rockSeed);
+                rockTop = (int) Math.ceil(rockElevationBase);
+                rockRim = floatingRock.diameterBound() * rockRadius + 2 <= SMALL_ISLAND_MAX_DIAMETER
                         && rockInset < SMALL_ISLAND_RIM_WIDTH;
                 rockBottom = Math.min(rockTop - scaledDepth(rockRim ? 2 : 4, rockScaleFactor),
-                        (int) Math.floor(scaledHeight(rockElevationBase, rockScaleFactor)
+                        (int) Math.floor(rockElevationBase
                                 - rockRadius * 1.8 * floatingRock.rockDepth(rockX, rockZ)));
             }
         }
         List<SolidSpan> spans = land ? List.of(new SolidSpan(bottom, surface)) : List.of();
         return new Column(cell.biome(), surface, bottom, water, land,
                 rockTop, rockBottom, waterfall, dirtBottom, cloudBottom, smallIslandRim, rockRim, spans,
-                rockTop > 0 ? rockScaleFactor : islandScale);
+                rockTop > 0 ? rockScaleFactor : islandScale, terraceFlowerColor, lakeIslet, land && smallCloudIsland);
     }
 
     private boolean clearRockSite(int x, int z, double radius) {
-        int gx = (int) Math.floor(x / CELL_SIZE), gz = (int) Math.floor(z / CELL_SIZE);
-        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
-            Cell cell = cell(gx + dx, gz + dz);
-            if (Math.hypot(x - cell.x(), z - cell.z()) < cell.clearance() + radius + 2) return false;
-        }
-        return true;
-    }
-
-    private static double radius(Cell cell, TerrainProfile profile, double spacing) {
-        double limit = cell.clearance() * spacing * 0.95 * cell.scale() / MAX_ISLAND_SCALE;
-        double elevation = Math.clamp(151 + Math.floor(cell.variation() * 5) * 13
-                + profile.elevationOffset(), 70, 295);
-        double heightLimit = (elevation - MIN_ISLAND_BOTTOM) * spacing / 1.4 * cell.scale();
-        return Math.min((292 + cell.variation() * 80) * cell.scale() * Math.sqrt(profile.biomeSizePercent() / 100.0),
-                Math.min(limit, heightLimit));
+        return islands.candidates(x, z, radius + 8).isEmpty();
     }
 
     public Optional<BlockPos> findReferenceCenter(String id, BlockPos near) {
         int target = BIOMES.indexOf(id);
-        int gx = (int) Math.floor(near.getX() / CELL_SIZE), gz = (int) Math.floor(near.getZ() / CELL_SIZE);
-        Cell nearest = null;
+        if (target < 0) return findDerivedCenter(id, near);
+        int gx = islands.grid(near.getX()), gz = islands.grid(near.getZ());
+        Island nearest = null;
         double distance = Double.POSITIVE_INFINITY;
         for (int dz = -8; dz <= 8; dz++) for (int dx = -8; dx <= 8; dx++) {
-            Cell cell = cell(gx + dx, gz + dz);
+            Island cell = islands.cell(gx + dx, gz + dz);
             double d = Math.hypot(cell.x() - near.getX(), cell.z() - near.getZ());
             if (cell.biome() == target && d < distance) { nearest = cell; distance = d; }
         }
@@ -391,7 +362,7 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         if (target == 1) {
             TerrainProfile profile = profiles.get(target);
             double spacing = 100.0 / profile.spacingPercent();
-            double radius = radius(nearest, profile, spacing);
+            double radius = nearest.radius() * spacing;
             double u = radius * 0.7;
             double v = -riverBend(u / nearest.scale(), radius / nearest.scale()) * nearest.scale();
             var offset = shape(Double.doubleToLongBits(nearest.variation()), nearest.angle()).worldCoordinates(u, v);
@@ -401,11 +372,28 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         }
         var preferred = landingPosition(wx, wz, target);
         if (preferred.isPresent()) return preferred;
-        double step = radius(nearest, profiles.get(target), 100.0 / profiles.get(target).spacingPercent())
-                * profiles.get(target).spacingPercent() / 400.0;
+        double step = nearest.radius() / 4;
         for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
             var candidate = landingPosition(nearest.x() + dx * step, nearest.z() + dz * step, target);
             if (candidate.isPresent()) return candidate;
+        }
+        return Optional.empty();
+    }
+
+    private Optional<BlockPos> findDerivedCenter(String id, BlockPos near) {
+        if (!isSkyBiome(id)) return Optional.empty();
+        int pitch = scaledDepth(144, MAX_ISLAND_SCALE);
+        int rx = Math.floorDiv(near.getX(), pitch), rz = Math.floorDiv(near.getZ(), pitch);
+        for (int ring = 0; ring <= 16; ring++) for (int dz = -ring; dz <= ring; dz++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                int x = (rx + dx) * pitch + pitch / 2, z = (rz + dz) * pitch + pitch / 2;
+                Column value = sample(x, z);
+                if (id.equals(SCATTERED_ISLETS) && value.biomeIndex() == SCATTERED_INDEX)
+                    return Optional.of(new BlockPos(x, value.rockTop() + 8, z));
+                if (id.equals(AIRSPACE) && value.biomeIndex() == AIRSPACE_INDEX)
+                    return Optional.of(new BlockPos(x, 256, z));
+            }
         }
         return Optional.empty();
     }
@@ -446,6 +434,6 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                 : new SkyLandformDensity(mappedLayout, mappedDetail, profiles, mode, maxIslandScale);
     }
     @Override public double minValue() { return mode == REGION ? -0.9 : mode == SURFACE ? -62 : -100; }
-    @Override public double maxValue() { return mode == REGION ? 0.9 : mode == SURFACE ? scaledHeight(306, maxIslandScale) + 1 : 100; }
+    @Override public double maxValue() { return mode == REGION ? 0.9 : mode == SURFACE ? SkyIslandRelief.MAX_SURFACE + 1 : 100; }
     @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }
 }

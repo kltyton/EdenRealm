@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "eden_realm:raw_sinking_star_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "eden_realm:raw_sinking_star"
+  }
+}

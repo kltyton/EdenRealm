@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_sinking_star": {
+      "conditions": {
+        "items": [
+          {
+            "items": "eden_realm:raw_sinking_star"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:sinking_star_ingot_from_smelting_raw_sinking_star"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_sinking_star"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:sinking_star_ingot_from_smelting_raw_sinking_star"
+    ]
+  }
+}

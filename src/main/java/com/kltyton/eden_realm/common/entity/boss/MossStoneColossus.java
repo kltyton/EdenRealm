@@ -8,12 +8,12 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
-import com.kltyton.bonehitboxlib.api.geckolib.skill.context.GeoKeyframeSkillContext;
-import com.kltyton.bonehitboxlib.api.geckolib.skill.entity.GeoKeyframeSkillEntity;
+import com.kltyton.bedrockruntime.api.geckolib.skill.context.GeoKeyframeSkillContext;
+import com.kltyton.bedrockruntime.api.geckolib.skill.entity.GeoKeyframeSkillEntity;
 import com.kltyton.eden_realm.common.skill.keyframe.KeyframeSkillHooks;
-import com.kltyton.bonehitboxlib.api.geckolib.skill.registration.GeoKeyframeSkillRegistrar;
-import com.kltyton.bonehitboxlib.api.geckolib.state.GeoObbAnimationState;
-import com.kltyton.bonehitboxlib.api.registration.registrar.ObbBoneRegistrar;
+import com.kltyton.bedrockruntime.api.geckolib.skill.registration.GeoKeyframeSkillRegistrar;
+import com.kltyton.bedrockruntime.api.geckolib.state.GeoObbAnimationState;
+import com.kltyton.bedrockruntime.api.registration.registrar.ObbBoneRegistrar;
 import net.minecraft.server.level.ServerPlayer;
 import com.kltyton.eden_realm.registry.ERSoundEvents;
 import net.minecraft.core.BlockPos;
@@ -173,9 +173,6 @@ public final class MossStoneColossus extends Monster implements GeoEntity, GeoKe
         AnimationController<MossStoneColossus> controller = new AnimationController<>(
                 CONTROLLER, 2, this::selectAnimation)
                 .receiveTriggeredAnimations()
-                .setParticleKeyframeHandler(event -> {
-                    // ParticleStorm's timeline mixin owns dispatch; GeckoLib still requires a non-null handler.
-                })
                 .setCustomInstructionKeyframeHandler(KeyframeSkillHooks::forward)
                 .triggerableAnim("spawn", SPAWN)
                 .triggerableAnim("idle", IDLE)
@@ -215,18 +212,18 @@ public final class MossStoneColossus extends Monster implements GeoEntity, GeoKe
     }
 
     @Override
-    public void bonehitboxlib$registerObbBones(ObbBoneRegistrar registrar) {
+    public void kltyton_bedrock_runtime$registerObbBones(ObbBoneRegistrar registrar) {
         registrar.register(ObbBoneRegistrar.ALL);
     }
 
     @Override
-    public void bonehitboxlib$registerGeoKeyframeSkills(GeoKeyframeSkillRegistrar registrar) {
+    public void kltyton_bedrock_runtime$registerGeoKeyframeSkills(GeoKeyframeSkillRegistrar registrar) {
         registrar.point("spawn", "spawn_complete", this::completeSpawnAnimation);
         registrar.point("death", "death_complete", this::completeDeathAnimation);
     }
 
     @Override
-    public boolean bonehitboxlib$acceptGeoKeyframeSkill(ServerPlayer reporter, String marker,
+    public boolean kltyton_bedrock_runtime$acceptGeoKeyframeSkill(ServerPlayer reporter, String marker,
             GeoObbAnimationState animation, double markerTimeSeconds) {
         String expectedAnimation;
         String expectedMarker;

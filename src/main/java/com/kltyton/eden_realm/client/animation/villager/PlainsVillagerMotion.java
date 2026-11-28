@@ -1,5 +1,7 @@
 package com.kltyton.eden_realm.client.animation.villager;
 
+import static com.kltyton.eden_realm.client.animation.math.AnimationMath.*;
+
 import java.util.Arrays;
 import java.util.Random;
 
@@ -210,30 +212,6 @@ public final class PlainsVillagerMotion {
 
     private double range(double lo, double hi) {
         return lo + random.nextDouble() * (hi - lo);
-    }
-
-    public static double clamp(double x, double lo, double hi) {
-        return Math.max(lo, Math.min(hi, x));
-    }
-
-    public static double wrap(double x) {
-        return x - Math.floor((x + 180) / 360) * 360;
-    }
-
-    public static double damp(double current, double target, double rate, double dt) {
-        return current + (target - current) * (-Math.expm1(-rate * Math.max(0, dt)));
-    }
-
-    public static double blinkCurve(double t) {
-        if (t < 0 || t >= .2) return 0;
-        if (t < .055) return smooth(t / .055);
-        if (t < .08) return 1;
-        return 1 - smooth((t - .08) / .12);
-    }
-
-    private static double smooth(double x) {
-        x = clamp(x, 0, 1);
-        return x * x * (3 - 2 * x);
     }
 
     private static final class Spring {

@@ -115,14 +115,14 @@ public final class TerrainPreviewChunks {
         CompletableFuture<Stage> stage = CompletableFuture.supplyAsync(() -> {
             if (cancelled.get()) throw new CancellationException();
             TerrainProfile profile = pack.biomes().get(biomeId);
-            TerrainPack samplingPack = profile.generationChancePercent() == 0
+            TerrainPack samplingPack = profile != null && profile.generationChancePercent() == 0
                     ? pack.withProfile(biomeId, profile.withGenerationChance(100)) : pack;
             NoiseBasedChunkGenerator generator = (NoiseBasedChunkGenerator)
                     dimension(registries, pack, biomeId).generator();
             RandomState randomState = RandomState.create(generator.generatorSettings().value(),
                     registries.lookupOrThrow(Registries.NOISE), pack.seed());
             BlockPos center = knownCenter;
-            if (center == null && profile.generationChancePercent() == 0) {
+            if (center == null && profile != null && profile.generationChancePercent() == 0) {
                 var locator = (NoiseBasedChunkGenerator) dimension(registries, samplingPack, biomeId).generator();
                 var locatorRandom = RandomState.create(locator.generatorSettings().value(),
                         registries.lookupOrThrow(Registries.NOISE), pack.seed());
@@ -154,7 +154,7 @@ public final class TerrainPreviewChunks {
 
     private static net.minecraft.world.level.dimension.LevelStem dimension(RegistryAccess.Frozen registries,
                                                                            TerrainPack pack, String biomeId) {
-        return SkyLandformDensity.BIOMES.contains(biomeId) ? SkyBiomeWorldgen.tunedDimension(registries, pack)
+        return SkyLandformDensity.isSkyBiome(biomeId) ? SkyBiomeWorldgen.tunedDimension(registries, pack)
                 : IcyBiomeWorldgen.tunedDimension(registries, pack);
     }
 
@@ -182,16 +182,17 @@ public final class TerrainPreviewChunks {
         int firstChunkZ = Math.floorDiv(center.getZ(), 16) - CENTER_CHUNKS / 2;
         PalettedContainerFactory factory = PalettedContainerFactory.create(registries);
         WorldGenerationContext generationContext = new WorldGenerationContext(generator, bounds);
-        IcyPreviewBiomes resolver = new IcyPreviewBiomes(registries, randomState, SkyLandformDensity.BIOMES.contains(biomeId));
-        BiomeManager biomes = new BiomeManager((x, y, z) -> resolver.getNoiseBiome(x, y, z, randomState.sampler()),
-                BiomeManager.obfuscateSeed(pack.seed()));
+        int border = (fullChunks - CENTER_CHUNKS) / 2;
+        IcyPreviewBiomes resolver = new IcyPreviewBiomes(registries, randomState, SkyLandformDensity.isSkyBiome(biomeId),
+                firstChunkX - border, firstChunkZ - border, fullChunks);
+        BiomeManager biomes = resolver.manager(BiomeManager.obfuscateSeed(pack.seed()));
         ProtoChunk[][] chunks = new ProtoChunk[CENTER_CHUNKS][CENTER_CHUNKS];
         long started = System.nanoTime();
         fillChunks(chunks, firstChunkX, firstChunkZ, generator, randomState,
                 bounds, factory, generationContext, biomes, resolver, cancelled);
         long filled = System.nanoTime();
         applyFeatures(chunks, firstChunkX, firstChunkZ, biomes, pack,
-                generator, randomState, bounds, false);
+                generator, randomState, bounds, false, cancelled);
         long featured = System.nanoTime();
         ChunkMapSnapshot snapshot = capture(chunks, firstChunkX, firstChunkZ, bounds,
                 biomes, cancelled);
@@ -204,7 +205,7 @@ public final class TerrainPreviewChunks {
     static BlockPos representativeCenter(NoiseBasedChunkGenerator generator,
                                           RandomState randomState, ResourceKey<Biome> target,
                                           String biomeId, BlockPos found) {
-        if (SkyLandformDensity.BIOMES.contains(biomeId)) return SkyLandformDensity.from(randomState)
+        if (SkyLandformDensity.isSkyBiome(biomeId)) return SkyLandformDensity.from(randomState)
                 .findReferenceCenter(biomeId, found).orElseThrow(() -> new IllegalArgumentException("Sky biome cell not found: " + biomeId));
         IcyLandformDensity[] landform = new IcyLandformDensity[1];
         randomState.router().preliminarySurfaceLevel().mapAll(field -> {
@@ -231,7 +232,7 @@ public final class TerrainPreviewChunks {
                 stage.bounds(), stage.factory(), stage.generationContext(), stage.biomes(), stage.resolver(), cancelled);
         long filled = System.nanoTime();
         applyFeatures(chunks, firstChunkX, firstChunkZ, stage.biomes(), stage.pack(),
-                stage.generator(), stage.randomState(), stage.bounds(), true);
+                stage.generator(), stage.randomState(), stage.bounds(), true, cancelled);
         long featured = System.nanoTime();
         ChunkMapSnapshot snapshot = capture(chunks, firstChunkX, firstChunkZ, stage.bounds(),
                 stage.biomes(), cancelled);
@@ -260,9 +261,12 @@ public final class TerrainPreviewChunks {
                             if (cancelled.get()) throw new CancellationException();
                             chunk.fillBiomesFromNoise(resolver, randomState.sampler());
                         }, Util.backgroundExecutor().forName("icy_preview_biomes"))
-                        .thenCompose(ignored -> generator.fillFromNoise(
-                                Blender.empty(), randomState, NO_STRUCTURES, chunk))
+                        .thenCompose(ignored -> {
+                            if (cancelled.get()) throw new CancellationException();
+                            return generator.fillFromNoise(Blender.empty(), randomState, NO_STRUCTURES, chunk);
+                        })
                         .thenAccept(ignored -> {
+                            if (cancelled.get()) throw new CancellationException();
                             chunk.setPersistedStatus(ChunkStatus.NOISE);
                             generator.buildSurface(chunk, generationContext,
                                     randomState, NO_STRUCTURES, biomes, Blender.empty(), null);
@@ -304,6 +308,7 @@ public final class TerrainPreviewChunks {
         int width = chunks.length * 16;
         int highest = Integer.MIN_VALUE;
         for (int z = 0; z < width; z++) {
+            if (cancelled.get()) throw new CancellationException();
             for (int x = 0; x < width; x++) {
                 ProtoChunk chunk = chunks[z / 16][x / 16];
                 int surface = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, startX + x, startZ + z);
@@ -338,9 +343,10 @@ public final class TerrainPreviewChunks {
     private static void applyFeatures(ProtoChunk[][] chunks, int firstChunkX, int firstChunkZ,
                                       BiomeManager biomes, TerrainPack pack,
                                       NoiseBasedChunkGenerator generator, RandomState randomState,
-                                      LevelHeightAccessor bounds, boolean landmarks) {
+                                      LevelHeightAccessor bounds, boolean landmarks, AtomicBoolean cancelled) {
         for (ProtoChunk[] row : chunks) {
             for (ProtoChunk chunk : row) {
+                if (cancelled.get()) throw new CancellationException();
                 Heightmap.primeHeightmaps(chunk, ChunkStatus.FEATURES.heightmapsAfter());
                 chunk.setPersistedStatus(ChunkStatus.FEATURES);
             }
@@ -349,9 +355,11 @@ public final class TerrainPreviewChunks {
                 biomes, pack, generator, randomState, bounds);
         if (generator.generatorSettings().value().defaultFluid().isAir()) {
             SkyLandformDensity sky = SkyLandformDensity.from(randomState);
-            for (int z = 0; z < chunks.length; z++) for (int x = 0; x < chunks.length; x++)
+            for (int z = 0; z < chunks.length; z++) for (int x = 0; x < chunks.length; x++) {
+                if (cancelled.get()) throw new CancellationException();
                 SkySurfaceWaterFeature.place(area, new BlockPos((firstChunkX + x) * 16, 0,
                         (firstChunkZ + z) * 16), sky);
+            }
             return;
         }
         int fallsAttempted = 0;
@@ -359,6 +367,7 @@ public final class TerrainPreviewChunks {
         int islandsPlaced = 0;
         IcyLandformDensity mainland = IcyLandformDensity.from(randomState);
         for (int z = 1; z < chunks.length - 1; z++) for (int x = 1; x < chunks.length - 1; x++) {
+            if (cancelled.get()) throw new CancellationException();
             fallsAttempted++;
             if (FrozenFjordFallsFeature.place(area,
                     new BlockPos((firstChunkX + x) * 16, 64, (firstChunkZ + z) * 16), mainland, landmarks)) fallsPlaced++;
@@ -366,6 +375,7 @@ public final class TerrainPreviewChunks {
         if (landmarks) {
             for (int z = 1; z < chunks.length - 1; z++) {
                 for (int x = 1; x < chunks.length - 1; x++) {
+                    if (cancelled.get()) throw new CancellationException();
                     int chunkX = firstChunkX + x;
                     int chunkZ = firstChunkZ + z;
                     RandomSource random = RandomSource.create(pack.seed()
@@ -386,6 +396,7 @@ public final class TerrainPreviewChunks {
                 fallsPlaced, fallsAttempted, islandsPlaced);
         for (int z = 0; z < chunks.length; z++) {
             for (int x = 0; x < chunks.length; x++) {
+                if (cancelled.get()) throw new CancellationException();
                 IcyShoreFreezeFeature.place(area,
                         new BlockPos((firstChunkX + x) * 16, 0, (firstChunkZ + z) * 16));
             }

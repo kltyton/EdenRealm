@@ -1,5 +1,7 @@
 {
   "values": [
+    "eden_realm:seaweed_sand",
+    "eden_realm:eroded_sand",
     "eden_realm:eden_dirt",
     "eden_realm:eden_dirt_path",
     "eden_realm:eden_farmland",
@@ -10,6 +12,7 @@
     "eden_realm:coast_sand",
     "eden_realm:amber_sand",
     "eden_realm:oasis_sand",
+    "eden_realm:star_sand",
     "eden_realm:cloud",
     "eden_realm:dense_cloud",
     "eden_realm:rosy_cloud",

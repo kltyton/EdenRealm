@@ -91,6 +91,10 @@
     "eden_realm:king_tree_sign",
     "eden_realm:king_tree_wall_sign",
     "eden_realm:king_tree_hanging_sign",
-    "eden_realm:king_tree_wall_hanging_sign"
+    "eden_realm:king_tree_wall_hanging_sign",
+    "eden_realm:fallen_blossom_sign",
+    "eden_realm:fallen_blossom_wall_sign",
+    "eden_realm:fallen_blossom_hanging_sign",
+    "eden_realm:fallen_blossom_wall_hanging_sign"
   ]
 }

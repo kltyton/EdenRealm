@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -57,7 +58,7 @@ public final class ERHangingPlantBlock extends Block implements SimpleWaterlogge
     public ERHangingPlantBlock(double shapeWidth, double shapeMinY, double shapeMaxY,
                                double tipShapeWidth, double tipShapeMinY, double tipShapeMaxY,
                                BlockBehaviour.Properties properties) {
-        super(properties);
+        super(properties.offsetType(BlockBehaviour.OffsetType.NONE));
         this.shapeWidth = shapeWidth;
         this.shapeMinY = shapeMinY;
         this.shapeMaxY = shapeMaxY;
@@ -99,12 +100,13 @@ public final class ERHangingPlantBlock extends Block implements SimpleWaterlogge
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos attachedToPos = pos.above();
         BlockState attached = level.getBlockState(attachedToPos);
-        return attached.is(this) || attached.isFaceSturdy(level, attachedToPos, Direction.DOWN);
+        return attached.is(this) || attached.is(BlockTags.LEAVES)
+                || attached.isFaceSturdy(level, attachedToPos, Direction.DOWN);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return (state.getValue(TIP) ? tipShape : shape).move(state.getOffset(pos));
+        return state.getValue(TIP) ? tipShape : shape;
     }
 
     @Override

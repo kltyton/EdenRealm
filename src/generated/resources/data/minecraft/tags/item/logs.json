@@ -91,6 +91,10 @@
     "eden_realm:king_tree_log",
     "eden_realm:king_tree_wood",
     "eden_realm:king_tree_stripped_log",
-    "eden_realm:king_tree_stripped_wood"
+    "eden_realm:king_tree_stripped_wood",
+    "eden_realm:fallen_blossom_log",
+    "eden_realm:fallen_blossom_wood",
+    "eden_realm:fallen_blossom_stripped_log",
+    "eden_realm:fallen_blossom_stripped_wood"
   ]
 }

@@ -62,6 +62,23 @@
         return state.labels[key] || key;
     }
 
+    function sameBiomes(current, next) {
+        if (current.length !== next.length) return false;
+        for (var i = 0; i < current.length; i++) {
+            if (current[i].value !== next[i].value || current[i].title !== next[i].title) return false;
+        }
+        return true;
+    }
+
+    function sameLabels(current, next) {
+        var keys = Object.keys(next);
+        if (Object.keys(current).length !== keys.length) return false;
+        for (var i = 0; i < keys.length; i++) {
+            if (!Object.prototype.hasOwnProperty.call(current, keys[i]) || current[keys[i]] !== next[keys[i]]) return false;
+        }
+        return true;
+    }
+
     function commitChunks(value) {
         if (!String(value).trim()) {
             chunkInput.value = String(state.previewChunks);
@@ -123,10 +140,9 @@
         if (action === 'set' || action === 'chunks') {
             command.sequence = ++sequence;
             pending[action === 'set' ? command.field : 'chunks'] = command.sequence;
-            for (var i = commands.length - 1; i >= 0; i--) {
-                if (commands[i].action === action && (action !== 'set' || commands[i].field === command.field)) {
-                    commands.splice(i, 1);
-                }
+            var previous = commands[commands.length - 1];
+            if (previous && previous.action === action && (action !== 'set' || previous.field === command.field)) {
+                commands.pop();
             }
         }
         if (action === 'reset' || action === 'select') pending = {};
@@ -141,7 +157,7 @@
         var raw = bridge.getAttribute('data-state');
         if (!raw) return;
         var update = JSON.parse(raw);
-        if (JSON.stringify(state.biomes) !== JSON.stringify(update.biomes)) state.biomes = update.biomes;
+        if (!sameBiomes(state.biomes, update.biomes)) state.biomes = update.biomes;
         var selectionChanged = state.selected !== update.selected;
         state.selected = update.selected;
         var acknowledged = update.acknowledged || {};
@@ -167,7 +183,7 @@
         state.error = update.error;
         state.feedback = update.feedback;
         state.busy = update.busy;
-        if (JSON.stringify(state.labels) !== JSON.stringify(update.labels)) state.labels = update.labels;
+        if (!sameLabels(state.labels, update.labels)) state.labels = update.labels;
         if (!pending.chunks || acknowledged.chunks >= pending.chunks) {
             state.previewChunks = update.previewChunks;
             if (!document.activeElement || document.activeElement.id !== 'terrain-chunks-input') {

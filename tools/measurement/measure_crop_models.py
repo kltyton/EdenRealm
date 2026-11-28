@@ -15,15 +15,8 @@ from typing import Final
 from PIL import Image
 
 from tools.blockbench.export_crop_assets import MODELS, REFERENCE
-from tools.blockbench.shared.blockbench_model import (
-    JsonObject,
-    _as_array,
-    _as_number,
-    _as_object,
-    _as_string,
-    convert_crop_model,
-    crop_texture_sources,
-)
+from tools.blockbench.shared.blockbench_model import convert_crop_model, crop_texture_sources
+from tools.blockbench.shared.json_model import JsonObject, as_array, as_number, as_object, as_string
 
 type Point = tuple[float, float, float]
 AXES: Final = {"x": 0, "y": 1, "z": 2}
@@ -31,7 +24,7 @@ AXES: Final = {"x": 0, "y": 1, "z": 2}
 
 def numbers(element: JsonObject, key: str) -> tuple[float, ...]:
     """Read numeric components from an exported model field."""
-    return tuple(_as_number(value, key) for value in _as_array(element[key], key))
+    return tuple(as_number(value, key) for value in as_array(element[key], key))
 
 
 def face_point(element: JsonObject, direction: str, u: float, v: float) -> Point:
@@ -48,11 +41,11 @@ def face_point(element: JsonObject, direction: str, u: float, v: float) -> Point
     }
     point = list(points[direction])
     if "rotation" in element:
-        rotation = _as_object(element["rotation"], "rotation")
+        rotation = as_object(element["rotation"], "rotation")
         origin = numbers(rotation, "origin")
         for name, axis in AXES.items():
             a, b = (axis + 1) % 3, (axis + 2) % 3
-            angle = math.radians(_as_number(rotation.get(name, 0), name))
+            angle = math.radians(as_number(rotation.get(name, 0), name))
             cosine, sine = math.cos(angle), math.sin(angle)
             scale = 1 / cosine if rotation.get("rescale") is True else 1.0
             pa, pb = (point[a] - origin[a]) * scale, (point[b] - origin[b]) * scale
@@ -86,11 +79,11 @@ def clip_y(points: list[Point], boundary: float, *, above: bool) -> list[Point]:
 def visible_faces(model: JsonObject, textures: tuple[bytes, ...]) -> list[list[Point]]:
     """Resolve source alpha with reversed UVs and element rotations."""
     result: list[list[Point]] = []
-    for raw in _as_array(model["elements"], "elements"):
-        element = _as_object(raw, "element")
-        for direction, raw_face in _as_object(element["faces"], "faces").items():
-            face = _as_object(raw_face, "face")
-            index = int(_as_string(face["texture"], "texture")[1:])
+    for raw in as_array(model["elements"], "elements"):
+        element = as_object(raw, "element")
+        for direction, raw_face in as_object(element["faces"], "faces").items():
+            face = as_object(raw_face, "face")
+            index = int(as_string(face["texture"], "texture")[1:])
             with (
                 BytesIO(textures[index]) as stream,
                 Image.open(stream) as image,
@@ -122,7 +115,7 @@ def visible_faces(model: JsonObject, textures: tuple[bytes, ...]) -> list[list[P
                         ):
                             u, v = (px - u0) / (u1 - u0), (py - v0) / (v1 - v0)
                             for _ in range(
-                                int(_as_number(face.get("rotation", 0), "rotation"))
+                                int(as_number(face.get("rotation", 0), "rotation"))
                                 // 90,
                             ):
                                 u, v = v, 1 - u

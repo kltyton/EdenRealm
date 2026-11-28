@@ -7,6 +7,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -22,6 +23,7 @@ public final class TerrainRealtimePreview {
     private final TerrainPreviewField field;
     private BaseKey baseKey;
     private CompletableFuture<Base> base;
+    private AtomicBoolean baseCancellation;
     private record BaseKey(int x, int z, int width) { }
 
     public TerrainRealtimePreview(TerrainPreviewField field) { this.field = field; }
@@ -33,13 +35,16 @@ public final class TerrainRealtimePreview {
         int z = Math.floorDiv(center.getZ(), 16) * 16 - width / 2;
         BaseKey key = new BaseKey(x, z, width);
         if (!key.equals(baseKey)) {
+            if (baseCancellation != null) baseCancellation.set(true);
+            AtomicBoolean cancelledBase = new AtomicBoolean();
+            baseCancellation = cancelledBase;
             baseKey = key;
-            base = field.noises().thenApplyAsync(noises -> {
+            base = field.noises().thenComposeAsync(noises -> {
                 int side = width + MARGIN * 2;
                 float[] values = new float[side * side * 4];
-                parallelRows(side, cancelled, (first, last) -> {
+                return parallelRows(side, cancelledBase::get, (first, last) -> {
                     for (int dz = first; dz < last; dz++) {
-                        if (cancelled.getAsBoolean()) throw new CancellationException();
+                        if (cancelledBase.get()) throw new CancellationException();
                         for (int dx = 0; dx < side; dx++) {
                             int wx = x + dx - MARGIN, wz = z + dz - MARGIN;
                             int index = (dz * side + dx) * 4;
@@ -48,16 +53,15 @@ public final class TerrainRealtimePreview {
                             values[index + 2] = 1.0F;
                         }
                     }
-                });
-                return new Base(x, z, width, values, field.biomes);
+                }).thenApply(ignored -> new Base(x, z, width, values, field.biomes));
             }, Util.backgroundExecutor().forName("eden_preview_material_noise"));
         }
         long started = System.nanoTime();
-        return base.thenCompose(prepared -> field.prepare(pack).thenApplyAsync(density -> {
+        return base.thenCompose(prepared -> field.prepare(pack).thenComposeAsync(density -> {
                     if (cancelled.getAsBoolean()) throw new CancellationException();
                     int side = (width + MARGIN * 2) / 4 + 1;
                     float[] lattice = new float[side * side * 4];
-                    parallelRows(side, cancelled, (first, last) -> {
+                    return parallelRows(side, cancelled, (first, last) -> {
                         for (int dz = first; dz < last; dz++) {
                             if (cancelled.getAsBoolean()) throw new CancellationException();
                             for (int dx = 0; dx < side; dx++) {
@@ -67,18 +71,26 @@ public final class TerrainRealtimePreview {
                                 lattice[index + 1] = value.biome();
                             }
                         }
+                    }).thenApply(ignored -> {
+                        float[] radii = new float[IcyLandformDensity.BIOMES.size() * 4];
+                        for (int i = 0; i < IcyLandformDensity.BIOMES.size(); i++)
+                            radii[i * 4] = pack.biomes().get(IcyLandformDensity.BIOMES.get(i)).shoreIceBlocks();
+                        var bounds = field.settings.noiseSettings();
+                        return new Frame(revision, prepared, lattice, radii, field.settings.seaLevel(), bounds.minY(),
+                                bounds.minY() + bounds.height(), digest(lattice, radii), (System.nanoTime() - started) / 1_000_000.0);
                     });
-                    float[] radii = new float[IcyLandformDensity.BIOMES.size() * 4];
-                    for (int i = 0; i < IcyLandformDensity.BIOMES.size(); i++)
-                        radii[i * 4] = pack.biomes().get(IcyLandformDensity.BIOMES.get(i)).shoreIceBlocks();
-                    var bounds = field.settings.noiseSettings();
-                    return new Frame(revision, prepared, lattice, radii, field.settings.seaLevel(), bounds.minY(),
-                            bounds.minY() + bounds.height(), digest(lattice, radii), (System.nanoTime() - started) / 1_000_000.0);
                 }, Util.backgroundExecutor().forName("eden_preview_lattice")));
     }
 
+    public void cancel() {
+        if (baseCancellation != null) baseCancellation.set(true);
+        baseCancellation = null;
+        baseKey = null;
+        base = null;
+    }
+
     private interface Rows { void sample(int first, int last); }
-    private static void parallelRows(int side, BooleanSupplier cancelled, Rows rows) {
+    private static CompletableFuture<Void> parallelRows(int side, BooleanSupplier cancelled, Rows rows) {
         int workers = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 1, 8);
         int count = Math.ceilDiv(side, workers);
         var tasks = new java.util.ArrayList<CompletableFuture<Void>>(workers);
@@ -90,7 +102,7 @@ public final class TerrainRealtimePreview {
                 rows.sample(first, last);
             }, Util.backgroundExecutor().forName("eden_preview_rows")));
         }
-        CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new)).join();
+        return CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new));
     }
 
     private static String digest(float[] lattice, float[] radii) {

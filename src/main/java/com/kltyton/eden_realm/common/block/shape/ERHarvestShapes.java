@@ -35,7 +35,7 @@ public final class ERHarvestShapes {
 
     public static VoxelShape fruit(Identifier support, int age) {
         if (support.getPath().equals("twilight_pomegranate_flowering_leaves") && age >= 3) {
-            return com.kltyton.bonehitboxlib.api.block.shape.ModelShapeProvider.shape(
+            return com.kltyton.bedrockruntime.api.block.shape.ModelShapeProvider.shape(
                     com.kltyton.eden_realm.ERConstants.id("block/fruit/twilight_pomegranate_shape_" + age));
         }
         return FRUITS.get(support.getPath())[age];

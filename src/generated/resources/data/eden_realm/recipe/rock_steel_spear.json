@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "eden_realm:rock_steel_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "  M",
+    " S ",
+    "S  "
+  ],
+  "result": {
+    "id": "eden_realm:rock_steel_spear"
+  }
+}
