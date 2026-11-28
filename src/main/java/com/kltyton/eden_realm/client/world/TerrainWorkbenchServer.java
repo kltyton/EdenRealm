@@ -17,6 +17,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 
 /** Serves the packaged terrain workbench assets to its local WebView2 page. */
 public final class TerrainWorkbenchServer implements AutoCloseable {
@@ -24,6 +26,8 @@ public final class TerrainWorkbenchServer implements AutoCloseable {
     private static final String RUNTIME_PATH_PREFIX = "kltytonui/kltytonui/runtime/";
     private static final String WORKBENCH_PATH_PREFIX = "kltytonui/eden_realm/";
     private static final int COMMAND_CAPACITY = 64;
+    private record AssetSnapshot(Map<String, byte[]> assets, IOException failure) { }
+    private static volatile AssetSnapshot assetSnapshot;
 
     private final HttpServer server;
     private final ExecutorService requests;
@@ -32,8 +36,25 @@ public final class TerrainWorkbenchServer implements AutoCloseable {
     private volatile byte[] state = new byte[0];
     private boolean closed;
 
-    public TerrainWorkbenchServer(Minecraft game) throws IOException {
-        ResourceManager resources = game.getResourceManager();
+    public static SimplePreparableReloadListener<?> assetReloadListener() {
+        return new SimplePreparableReloadListener<AssetSnapshot>() {
+            @Override
+            protected AssetSnapshot prepare(ResourceManager manager, ProfilerFiller profiler) {
+                try {
+                    return new AssetSnapshot(loadAssets(manager), null);
+                } catch (IOException failure) {
+                    return new AssetSnapshot(Map.of(), failure);
+                }
+            }
+
+            @Override
+            protected void apply(AssetSnapshot snapshot, ResourceManager manager, ProfilerFiller profiler) {
+                assetSnapshot = snapshot;
+            }
+        };
+    }
+
+    private static Map<String, byte[]> loadAssets(ResourceManager resources) throws IOException {
         Map<String, byte[]> loadedAssets = new HashMap<>();
         for (Map.Entry<Identifier, Resource> entry : resources.listResources("kltytonui", id ->
                 "kltytonui".equals(id.getNamespace())
@@ -49,7 +70,14 @@ public final class TerrainWorkbenchServer implements AutoCloseable {
             String path = "/kltytonui/runtime/mcui/fonts/" + font;
             if (!loadedAssets.containsKey(path)) throw new IOException("Missing workbench font: " + path);
         }
-        assets = Map.copyOf(loadedAssets);
+        return Map.copyOf(loadedAssets);
+    }
+
+    public TerrainWorkbenchServer(Minecraft game) throws IOException {
+        AssetSnapshot snapshot = assetSnapshot;
+        if (snapshot == null) throw new IOException("Terrain workbench assets have not been loaded");
+        if (snapshot.failure() != null) throw new IOException("Cannot load terrain workbench assets", snapshot.failure());
+        assets = snapshot.assets();
 
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         requests = Executors.newVirtualThreadPerTaskExecutor();

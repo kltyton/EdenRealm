@@ -1,10 +1,10 @@
 package com.kltyton.eden_realm.common.block.shape;
 
-import com.kltyton.bonehitboxlib.api.block.shape.ModelShapeCache;
+import com.kltyton.bedrockruntime.api.block.shape.ModelShapeCache;
 
-import com.kltyton.bonehitboxlib.api.block.shape.AutoWholeShapeBlock;
+import com.kltyton.bedrockruntime.api.block.shape.AutoWholeShapeBlock;
 
-import com.kltyton.bonehitboxlib.api.block.shape.AutoPartShapeBlock;
+import com.kltyton.bedrockruntime.api.block.shape.AutoPartShapeBlock;
 
 import com.google.gson.JsonParser;
 import com.kltyton.eden_realm.ERConstants;

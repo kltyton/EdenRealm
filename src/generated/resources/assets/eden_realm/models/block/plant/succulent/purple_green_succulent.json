@@ -1,0 +1,6 @@
+{
+  "parent": "eden_realm:block/plant/succulent/succulent",
+  "textures": {
+    "plant": "eden_realm:block/plant/succulent/purple_green_succulent"
+  }
+}

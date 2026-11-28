@@ -88,9 +88,11 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "peat_block",
             "wet_swamp_soil",
             "amber_crystal_block",
+            "star_sand",
             "sun_rock",
             "spring_stone",
             "eroded_sandstone",
+            "eroded_sand",
             "coast_sand",
             "amber_sand",
             "oasis_sand",
@@ -182,15 +184,27 @@ public final class ERCategorizedModelOutput implements CachedOutput {
         }
         if (begins(name, FRUITS)) return "fruit";
         if (begins(name, CROPS)) return "crop";
-        if (begins(name, List.of("ancient_spirit_vine", "mistwood_vine"))) return "plant/vine";
+        if (begins(name, List.of("ancient_spirit_vine", "mistwood_vine", "fallen_blossom_vine"))) return "plant/vine";
         if (name.startsWith("wild_")) return "plant/wild_crop";
+        if (name.endsWith("_succulent")) return "plant/succulent";
+        if (List.of("primal_radiance_block", "raw_primal_radiance_block", "rock_steel_block", "raw_rock_steel_block",
+                "sinking_star_block", "raw_sinking_star_block").contains(name)) return "ore/storage";
+        if (name.endsWith("_ingot") || List.of("raw_primal_radiance", "raw_rock_steel", "raw_sinking_star").contains(name))
+            return "material/mineral";
+        if (name.equals("double_saddle")) return "equipment";
+        if (name.equals("ice_crystal_pegasus_spawn_egg")) return "spawn_egg";
+        if (name.endsWith("_spear") || name.endsWith("_spear_in_hand")) return "tool";
         if (name.contains("mushroom") || name.contains("fungus")) return "mushroom";
         if (name.contains("coral")) return "coral";
         if (name.contains("_ore")) return "ore";
-        if (begins(name, List.of("sea_valley_stone_pillar", "temple_stone_pillar", "mossy_temple_stone_pillar")))
+        if (begins(name, List.of("sea_valley_stone_pillar", "temple_stone_pillar", "mossy_temple_stone_pillar",
+                "coast_sandstone_pillar", "amber_sandstone_pillar", "oasis_sandstone_pillar", "star_sandstone_pillar",
+                "eroded_sandstone_pillar")))
             return "building/pillar";
+        if (begins(name, List.of("star_pattern_sea_rock", "shallow_reef_rock", "abyssal_black_rock",
+                "sea_valley_stone", "sea_valley_reef_rock", "chiseled_sea_valley_stone_bricks", "seaweed_sand"))) return "ocean";
         if (begins(name, TERRAIN) || name.contains("sandstone")) return "terrain";
-        if (SKY.contains(name) || begins(name, List.of("cloud_court_stone", "sky_pool_stone"))) return "sky";
+        if (SKY.contains(name) || begins(name, List.of("cloud_court_stone", "sky_pool_stone", "cloud_fleece_vine"))) return "sky";
         if (name.endsWith("_spawn_egg")) return "spawn_egg";
         if (List.of("_sword", "_axe", "_pickaxe", "_shovel", "_hoe").stream().anyMatch(name::endsWith)) return "tool";
         if (begins(name, AQUATIC)) return "plant/aquatic";

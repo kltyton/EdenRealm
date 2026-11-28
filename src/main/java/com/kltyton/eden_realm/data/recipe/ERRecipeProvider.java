@@ -5,6 +5,10 @@ import com.kltyton.eden_realm.common.block.tree.ERWoodSet;
 import com.kltyton.eden_realm.registry.ERBlocks;
 import com.kltyton.eden_realm.registry.ERItems;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMineralBlocks;
+import com.kltyton.eden_realm.registry.content.item.ERMaterialItems;
+import com.kltyton.eden_realm.registry.content.item.ERCoconutItems;
+import com.kltyton.eden_realm.registry.content.item.ERToolItems;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -13,6 +17,8 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import org.jspecify.annotations.NonNull;
 
@@ -23,6 +29,33 @@ public final class ERRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        shapeless(RecipeCategory.FOOD, ERCoconutItems.HALF_TIDE_SONG_COCONUT.get(), 2)
+                .requires(ERItems.TIDE_SONG_COCONUT.get())
+                .unlockedBy(getHasName(ERItems.TIDE_SONG_COCONUT.get()), has(ERItems.TIDE_SONG_COCONUT.get()))
+                .save(output, ERConstants.recipeKey("tide_song_coconut_half"));
+        shapeless(RecipeCategory.FOOD, ERCoconutItems.TIDE_SONG_COCONUT_FLESH.get())
+                .requires(ERCoconutItems.HALF_TIDE_SONG_COCONUT.get())
+                .unlockedBy(getHasName(ERCoconutItems.HALF_TIDE_SONG_COCONUT.get()),
+                        has(ERCoconutItems.HALF_TIDE_SONG_COCONUT.get()))
+                .save(output, ERConstants.recipeKey("tide_song_coconut_flesh"));
+        shapeless(RecipeCategory.COMBAT, ERCoconutItems.TIDE_SONG_COCONUT_BOMB.get())
+                .requires(ERCoconutItems.TIDE_SONG_COCONUT_SHELL.get(), 4)
+                .requires(Items.TNT)
+                .unlockedBy(getHasName(ERCoconutItems.TIDE_SONG_COCONUT_SHELL.get()),
+                        has(ERCoconutItems.TIDE_SONG_COCONUT_SHELL.get()))
+                .save(output, ERConstants.recipeKey("tide_song_coconut_bomb"));
+        shaped(RecipeCategory.MISC, ERItems.DOUBLE_SADDLE.get())
+                .pattern("LSL").pattern("IMI").pattern(" S ")
+                .define('L', Items.LEATHER).define('S', Items.STRING)
+                .define('I', Items.IRON_INGOT).define('M', Items.SADDLE)
+                .unlockedBy(getHasName(Items.SADDLE), has(Items.SADDLE))
+                .save(output, ERConstants.recipeKey("double_saddle"));
+        buildMineralRecipes("primal_radiance", ERMaterialItems.RAW_PRIMAL_RADIANCE.get(), ERMaterialItems.PRIMAL_RADIANCE_INGOT.get(),
+                ERMineralBlocks.PRIMAL_RADIANCE_BLOCK.get(), ERMineralBlocks.RAW_PRIMAL_RADIANCE_BLOCK.get(), ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get());
+        buildMineralRecipes("rock_steel", ERMaterialItems.RAW_ROCK_STEEL.get(), ERMaterialItems.ROCK_STEEL_INGOT.get(),
+                ERMineralBlocks.ROCK_STEEL_BLOCK.get(), ERMineralBlocks.RAW_ROCK_STEEL_BLOCK.get(), ERTerrainBlocks.ROCK_STEEL_ORE.get());
+        buildMineralRecipes("sinking_star", ERMaterialItems.RAW_SINKING_STAR.get(), ERMaterialItems.SINKING_STAR_INGOT.get(),
+                ERMineralBlocks.SINKING_STAR_BLOCK.get(), ERMineralBlocks.RAW_SINKING_STAR_BLOCK.get(), ERTerrainBlocks.SINKING_STAR_ORE.get());
         for (ERWoodSet wood : ERWoodSet.values()) {
             ERBlocks.WoodBlocks blocks = ERBlocks.woodBlocks(wood);
             ERItems.WoodItems items = ERItems.woodItems(wood);
@@ -216,6 +249,39 @@ public final class ERRecipeProvider extends RecipeProvider {
                 0.7F,
                 100,
                 "eden_realm_iron");
+    }
+
+    private void buildMineralRecipes(String id, Item raw, Item ingot, Block storage, Block rawStorage, Block ore) {
+        storageRecipes(id, ingot, storage);
+        storageRecipes("raw_" + id, raw, rawStorage);
+        oreSmelting(List.of(raw, ore), RecipeCategory.MISC, CookingBookCategory.MISC, ingot, 0.7F, 200, id);
+        oreBlasting(List.of(raw, ore), RecipeCategory.MISC, CookingBookCategory.MISC, ingot, 0.7F, 100, id);
+        for (var entry : ERToolItems.entries()) {
+            String name = entry.item().getId().getPath();
+            if (!name.startsWith(id + "_")) continue;
+            String kind = name.substring(id.length() + 1);
+            String[] pattern = switch (kind) {
+                case "sword" -> new String[]{"M", "M", "S"};
+                case "pickaxe" -> new String[]{"MMM", " S ", " S "};
+                case "axe" -> new String[]{"MM", "MS", " S"};
+                case "shovel" -> new String[]{"M", "S", "S"};
+                case "hoe" -> new String[]{"MM", " S", " S"};
+                case "spear" -> new String[]{"  M", " S ", "S  "};
+                default -> throw new IllegalStateException("Unknown mineral tool recipe: " + name);
+            };
+            var category = kind.equals("sword") || kind.equals("spear") ? RecipeCategory.COMBAT : RecipeCategory.TOOLS;
+            var recipe = shaped(category, entry.item().get()).define('M', ingot).define('S', Items.STICK)
+                    .unlockedBy(getHasName(ingot), has(ingot));
+            for (String row : pattern) recipe.pattern(row);
+            recipe.save(output, ERConstants.recipeKey(name));
+        }
+    }
+
+    private void storageRecipes(String id, Item item, Block storage) {
+        shaped(RecipeCategory.BUILDING_BLOCKS, storage).pattern("###").pattern("###").pattern("###")
+                .define('#', item).unlockedBy(getHasName(item), has(item)).save(output, ERConstants.recipeKey(id + "_block"));
+        shapeless(RecipeCategory.MISC, item, 9).requires(storage).unlockedBy(getHasName(storage), has(storage))
+                .save(output, ERConstants.recipeKey(id + "_from_block"));
     }
 
     private void buildSandstoneRecipes(ERTerrainBlocks.SandstoneSet set) {

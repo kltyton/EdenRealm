@@ -1,11 +1,11 @@
 package com.kltyton.eden_realm.common.block.shape;
 
-import com.kltyton.bonehitboxlib.api.block.shape.ModelShapeCache;
+import com.kltyton.bedrockruntime.api.block.shape.ModelShapeCache;
 
 import com.google.gson.JsonParser;
-import com.kltyton.bonehitboxlib.api.block.shape.geometry.BlockShapeCollision;
-import com.kltyton.bonehitboxlib.api.block.shape.geometry.CompoundShape;
-import com.kltyton.bonehitboxlib.api.block.shape.geometry.ShapeOperations;
+import com.kltyton.bedrockruntime.api.block.shape.geometry.BlockShapeCollision;
+import com.kltyton.bedrockruntime.api.block.shape.geometry.CompoundShape;
+import com.kltyton.bedrockruntime.api.block.shape.geometry.ShapeOperations;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

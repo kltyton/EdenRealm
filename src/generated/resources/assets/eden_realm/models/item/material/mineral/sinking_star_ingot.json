@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "eden_realm:item/material/mineral/sinking_star_ingot"
+  }
+}

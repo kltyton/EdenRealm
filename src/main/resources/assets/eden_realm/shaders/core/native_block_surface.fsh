@@ -2,6 +2,7 @@
 uniform sampler2D ColumnHeight;
 uniform usampler2D ColumnRanges;
 uniform usampler2D ColumnRuns;
+uniform usampler2D ColumnOwners;
 uniform sampler2D Materials;
 uniform sampler2D Sampler0;
 layout(std140) uniform BlockSurfaceParams { vec4 Grid; vec4 Origin; vec4 Directions; vec4 RunShape; };
@@ -33,6 +34,7 @@ vec4 layerColor(uint id, int offset, vec2 point, vec2 dx, vec2 dy) {
 void main() {
     vec2 normal=face==1 ? vec2(1,0) : face==2 ? vec2(-1,0) : face==3 ? vec2(0,1) : face==4 ? vec2(0,-1) : vec2(0);
     ivec2 cell=ivec2(floor(tilePoint.xz-normal*0.001));
+    if (textureSize(ColumnOwners,0).x>1 && texelFetch(ColumnOwners,cell+ivec2(4),0).r!=0u) discard;
     float y=tilePoint.y;
     if(face==0) y=texelFetch(ColumnHeight,cell+ivec2(4),0)[extraTop==1 ? 3 : int(Grid.w)]-0.001;
     uint id=material(cell,y,Grid.w==0.0 ? 0 : 1);

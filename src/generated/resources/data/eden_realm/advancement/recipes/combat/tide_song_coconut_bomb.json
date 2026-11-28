@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eden_realm:tide_song_coconut_bomb"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tide_song_coconut_shell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "eden_realm:tide_song_coconut_shell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tide_song_coconut_shell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eden_realm:tide_song_coconut_bomb"
+    ]
+  }
+}

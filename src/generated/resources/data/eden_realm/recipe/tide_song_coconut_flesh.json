@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "eden_realm:tide_song_coconut_half"
+  ],
+  "result": {
+    "id": "eden_realm:tide_song_coconut_flesh"
+  }
+}

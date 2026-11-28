@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_primal_radiance_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "eden_realm:primal_radiance_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eden_realm:primal_radiance_sword"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_primal_radiance_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eden_realm:primal_radiance_sword"
+    ]
+  }
+}

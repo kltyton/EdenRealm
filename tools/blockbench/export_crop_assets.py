@@ -15,14 +15,8 @@ from pathlib import Path
 from typing import Final
 
 from tools.blockbench.convert_blockbench_models import StaleModelsError, _check_mode
-from tools.blockbench.shared.blockbench_model import (
-    JsonObject,
-    _as_array,
-    _as_object,
-    _as_string,
-    convert_crop_model,
-    crop_texture_sources,
-)
+from tools.blockbench.shared.blockbench_model import convert_crop_model, crop_texture_sources
+from tools.blockbench.shared.json_model import JsonObject, as_array, as_object, as_string
 
 ROOT: Final = Path(__file__).resolve().parents[2]
 REFERENCE: Final = ROOT / "参考资料"
@@ -166,10 +160,10 @@ def model_assets(spec: CropModel) -> tuple[tuple[Path, bytes], ...]:
     textures = crop_texture_sources(source)
     used = sorted(
         {
-            int(_as_string(_as_object(face, "face")["texture"], "texture")[1:])
-            for element in _as_array(model["elements"], "elements")
-            for face in _as_object(
-                _as_object(element, "element")["faces"],
+            int(as_string(as_object(face, "face")["texture"], "texture")[1:])
+            for element in as_array(model["elements"], "elements")
+            for face in as_object(
+                as_object(element, "element")["faces"],
                 "faces",
             ).values()
         },

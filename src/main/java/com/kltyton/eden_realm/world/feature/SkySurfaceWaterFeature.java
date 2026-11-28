@@ -86,12 +86,17 @@ public final class SkySurfaceWaterFeature extends Feature<NoneFeatureConfigurati
                 if (area.getBlockState(pos).isAir()) area.setBlock(pos, Blocks.WATER.defaultBlockState(), 2);
             }
         }
+        SkyIslandVines.place(area, origin, field);
+        SkyTerraceFlowers.place(area, origin, field);
         return true;
     }
 
     public static BlockState terrainBlock(SkyLandformDensity.Column column, int y) {
         var rock = ERTerrainBlocks.FLOATING_ISLAND_ROCK.get().defaultBlockState();
         if (column.water() > column.top()) {
+            if (column.biome() == 1 && y >= column.top() - column.scaledDepth(2) && y > column.bottom()) {
+                return ERTerrainBlocks.STAR.sand().get().defaultBlockState();
+            }
             boolean lake = column.biome() == 2 || column.biome() == 3 || column.biome() == 5;
             return lake && column.water() - column.top() <= 4 * column.verticalScale()
                     && y >= column.top() - 2 * column.verticalScale() && y > column.bottom()

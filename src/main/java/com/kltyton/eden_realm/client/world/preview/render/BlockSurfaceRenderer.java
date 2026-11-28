@@ -1,6 +1,9 @@
 package com.kltyton.eden_realm.client.world.preview.render;
 
 import io.github.kltyton.kltytonui.chunkmap.ChunkMapSnapshot;
+import io.github.kltyton.kltytonui.chunkmap.KuiChunkMeshBaker;
+import io.github.kltyton.kltytonui.chunkmap.KuiNativeMesh;
+import io.github.kltyton.kltytonui.chunkmap.KuiNativeTerrainRenderer;
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
@@ -51,8 +54,9 @@ import org.lwjgl.system.MemoryUtil;
 
 /** Block-resolved surface columns rendered from bounded native snapshots and the current block atlas. */
 public final class BlockSurfaceRenderer implements AutoCloseable {
-    public record Tile(int x, int z, int width, int depth, float[] heights, int[] ranges, int[] runs,
-                       float minY, float maxY) { }
+    public record ModelTile(int x, int z, byte[] mesh) { }
+    public record Tile(int x, int z, int width, int depth, float[] heights, int[] ranges, int[] runs, int[] owners,
+                       float minY, float maxY, List<ModelTile> modelTiles) { }
     public record Surface(long revision, int x, int z, int width, int depth, List<Tile> tiles, float[] palette) { }
     public record Statistics(long revision, int uploaded, int total, long columns, int drawn, int geometryStep) { }
     private static final Direction[] FACES = {Direction.UP, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
@@ -60,11 +64,14 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
     public static final int HALO = 4;
     private static final BindGroupLayout PARAMETERS = BindGroupLayout.builder()
             .withUniform("BlockSurfaceParams", UniformType.UNIFORM_BUFFER).withSampler("ColumnHeight")
-            .withSampler("ColumnRanges").withSampler("ColumnRuns").withSampler("Materials").withSampler("Sampler0").build();
+            .withSampler("ColumnRanges").withSampler("ColumnRuns").withSampler("ColumnOwners").withSampler("Materials").withSampler("Sampler0").build();
     private static final RenderPipeline OPAQUE = pipeline(false), TRANSPARENT = pipeline(true);
     private final ProjectionMatrixBuffer projection = new ProjectionMatrixBuffer("Eden block surface projection");
     private final DynamicUniformStorage<Parameters> parameters = new DynamicUniformStorage<>("Eden block surface parameters", 64, 512);
     private final List<GpuTile> uploaded = new ArrayList<>();
+    private final KuiNativeTerrainRenderer modelRenderer = new KuiNativeTerrainRenderer();
+    private final List<ModelTile> modelTiles = new ArrayList<>();
+    private final List<GpuModelTile> uploadedModels = new ArrayList<>();
     private Surface surface;
     private GpuTexture palette;
     private GpuTextureView paletteView;
@@ -94,30 +101,48 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
             reset();
             surface = next;
             if (next != null) {
+                for (Tile tile : next.tiles()) modelTiles.addAll(tile.modelTiles());
                 int rows = next.palette().length / (PALETTE_WIDTH * 4);
                 palette = texture("Eden block surface materials", GpuFormat.RGBA32_FLOAT, PALETTE_WIDTH, rows);
                 paletteView = RenderSystem.getDevice().createTextureView(palette);
                 floats(palette, next.palette());
             }
         }
-        if (next == null || uploaded.size() == next.tiles().size()) return;
+        if (next == null) return;
+        if (uploaded.size() == next.tiles().size()) {
+            if (uploadedModels.size() < modelTiles.size()) {
+                ModelTile model = modelTiles.get(uploadedModels.size());
+                try (var mesh = KuiNativeMesh.decode(model.mesh())) {
+                    uploadedModels.add(new GpuModelTile(model, modelRenderer.upload(mesh)));
+                } catch (java.io.IOException failure) {
+                    throw new java.io.UncheckedIOException("Cannot decode terrain model tile", failure);
+                }
+            }
+            statistics = new Statistics(next.revision(), uploaded.size() + uploadedModels.size(),
+                    next.tiles().size() + modelTiles.size(), columns, 0, 1);
+            return;
+        }
         Tile tile = next.tiles().get(uploaded.size());
         int width = tile.width() + HALO * 2, depth = tile.depth() + HALO * 2;
         GpuTexture heights = texture("Eden block column heights", GpuFormat.RGBA32_FLOAT, width, depth);
         GpuTexture ranges = texture("Eden block column ranges", GpuFormat.RG32_UINT, width, depth);
+        GpuTexture owners = texture("Eden block column owners", GpuFormat.RG32_UINT,
+                tile.owners().length == 2 ? 1 : width, tile.owners().length == 2 ? 1 : depth);
         int rows = Math.max(1, Math.ceilDiv(tile.runs().length / 4, RUN_WIDTH));
         GpuTexture runs = texture("Eden block column runs", GpuFormat.RGBA32_UINT, RUN_WIDTH, rows);
         floats(heights, tile.heights());
         integers(ranges, tile.ranges(), tile.ranges().length);
+        integers(owners, tile.owners(), tile.owners().length);
         integers(runs, tile.runs(), RUN_WIDTH * rows * 4);
-        uploaded.add(new GpuTile(tile, heights, ranges, runs));
+        uploaded.add(new GpuTile(tile, heights, ranges, runs, owners));
         columns += (long) tile.width() * tile.depth();
-        statistics = new Statistics(next.revision(), uploaded.size(), next.tiles().size(), columns, 0, 1);
+        statistics = new Statistics(next.revision(), uploaded.size() + uploadedModels.size(),
+                next.tiles().size() + modelTiles.size(), columns, 0, 1);
     }
 
     public boolean draw(MapCamera camera, RenderTarget target, float brightness) {
         requireRenderThread();
-        if (surface == null || uploaded.size() != surface.tiles().size()) return false;
+        if (surface == null || uploaded.size() != surface.tiles().size() || uploadedModels.size() != modelTiles.size()) return false;
         double pixelsPerBlock = camera.pixelsPerBlock() * target.width / camera.width();
         int step = Math.clamp(Integer.highestOneBit(Math.max(1, (int) (1.0 / pixelsPerBlock))), 1, 4);
         var frustum = new FrustumIntersection(new Matrix4f(camera.projectionMatrix()).mul(camera.viewMatrix()));
@@ -126,6 +151,15 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
                 (float) (tile.data.x() + tile.data.width() - camera.x()), tile.data.maxY() - (float) camera.y(),
                 (float) (tile.data.z() + tile.data.depth() - camera.z()))).toList();
         if (visible.isEmpty()) return false;
+        var modelDraws = new ArrayList<KuiNativeTerrainRenderer.Draw>();
+        for (GpuModelTile model : uploadedModels) {
+            float x = (float) (model.data.x() - camera.x()), z = (float) (model.data.z() - camera.z());
+            if (frustum.testAab(x, model.mesh.minY() - (float) camera.y(), z,
+                    x + 32, model.mesh.maxY() - (float) camera.y(), z + 32)) {
+                var modelView = new Matrix4f(camera.viewMatrix()).translate(x, (float) -camera.y(), z);
+                modelDraws.add(new KuiNativeTerrainRenderer.Draw(model.mesh, modelView, 15, brightness));
+            }
+        }
         parameters.endFrame();
         var transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(camera.viewMatrix()),
                 new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
@@ -153,13 +187,21 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
                         pass.bindTexture("ColumnHeight", tile.heightView, nearest);
                         pass.bindTexture("ColumnRanges", tile.rangeView, nearest);
                         pass.bindTexture("ColumnRuns", tile.runView, nearest);
+                        pass.bindTexture("ColumnOwners", tile.ownerView, nearest);
                         int vertices = layer == 0 ? 24 : layer == 2 ? 6 : 18;
                         pass.draw(Math.multiplyExact(Math.ceilDiv(tile.data.width(), step) * Math.ceilDiv(tile.data.depth(), step), vertices), 1, 0, 0);
                     }
                 }
+                if (layer == 0 && !modelDraws.isEmpty()) modelRenderer.drawOpaque(target,
+                        camera.nativeProjectionMatrix(RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()),
+                        camera.mode().equals("street"), modelDraws);
             }
+            if (!modelDraws.isEmpty()) modelRenderer.drawTransparent(target,
+                    camera.nativeProjectionMatrix(RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()),
+                    camera.mode().equals("street"), modelDraws);
         } finally { RenderSystem.setProjectionMatrix(oldProjection, oldType); }
-        statistics = new Statistics(surface.revision(), uploaded.size(), surface.tiles().size(), columns, visible.size(), step);
+        statistics = new Statistics(surface.revision(), uploaded.size() + uploadedModels.size(),
+                surface.tiles().size() + modelTiles.size(), columns, visible.size(), step);
         return true;
     }
 
@@ -200,12 +242,13 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
     public void reset() {
         requireRenderThread();
         uploaded.forEach(GpuTile::close); uploaded.clear(); columns = 0; surface = null;
+        uploadedModels.forEach(model -> model.mesh.close()); uploadedModels.clear(); modelTiles.clear();
         if (paletteView != null) { paletteView.close(); paletteView = null; }
         if (palette != null) { palette.close(); palette = null; }
         statistics = new Statistics(-1, 0, 0, 0, 0, 1);
     }
     @Override public void close() {
-        reset(); projection.close(); parameters.close();
+        reset(); projection.close(); parameters.close(); modelRenderer.close();
         if (transfer != null) { MemoryUtil.memFree(transfer); transfer = null; }
         if (transferBuffer != null) { transferBuffer.close(); transferBuffer = null; }
     }
@@ -213,14 +256,15 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
         if (!Minecraft.getInstance().isSameThread()) throw new IllegalStateException("Block surface GPU work requires the client thread");
     }
     private static final class GpuTile implements AutoCloseable {
-        final Tile data; final GpuTexture height, range, run; final GpuTextureView heightView, rangeView, runView;
-        GpuTile(Tile data, GpuTexture height, GpuTexture range, GpuTexture run) {
-            this.data = data; this.height = height; this.range = range; this.run = run;
+        final Tile data; final GpuTexture height, range, run, owner; final GpuTextureView heightView, rangeView, runView, ownerView;
+        GpuTile(Tile data, GpuTexture height, GpuTexture range, GpuTexture run, GpuTexture owner) {
+            this.data = data; this.height = height; this.range = range; this.run = run; this.owner = owner;
             var device = RenderSystem.getDevice(); heightView = device.createTextureView(height);
-            rangeView = device.createTextureView(range); runView = device.createTextureView(run);
+            rangeView = device.createTextureView(range); runView = device.createTextureView(run); ownerView = device.createTextureView(owner);
         }
-        @Override public void close() { heightView.close(); rangeView.close(); runView.close(); height.close(); range.close(); run.close(); }
+        @Override public void close() { heightView.close(); rangeView.close(); runView.close(); ownerView.close(); height.close(); range.close(); run.close(); owner.close(); }
     }
+    private record GpuModelTile(ModelTile data, KuiNativeTerrainRenderer.GpuMesh mesh) { }
     private record Parameters(float width, float depth, float step, float layer, float x, float y, float z, float brightness,
                               float directionX, float directionZ) implements DynamicUniformStorage.DynamicUniform {
         @Override public void write(ByteBuffer buffer) {
@@ -235,12 +279,14 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
     public static final class Capture {
         private final BlockStateModelSet blocks;
         private final FluidStateModelSet fluids;
+        private final KuiChunkMeshBaker modelBaker;
         private final Map<MaterialKey, Integer> materialIds = new HashMap<>();
         private final List<Material> materials = new ArrayList<>();
         private final ThreadLocal<Encoding> encoding = ThreadLocal.withInitial(Encoding::new);
         public Capture() {
             requireRenderThread();
             var models = Minecraft.getInstance().getModelManager(); blocks = models.getBlockStateModelSet(); fluids = models.getFluidStateModelSet();
+            modelBaker = new KuiChunkMeshBaker();
             materials.add(new Material(new float[PALETTE_WIDTH * 4], 1, false));
         }
         public boolean resourcesCurrent() { return blocks == Minecraft.getInstance().getModelManager().getBlockStateModelSet(); }
@@ -254,6 +300,8 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
             int cells = (width + HALO * 2) * (depth + HALO * 2);
             float[] heights = new float[cells * 4]; int[] ranges = new int[cells * 2];
             var runs = new Ints(); float minY = Float.POSITIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+            int modelColumns = Math.ceilDiv(width, 32), modelRows = Math.ceilDiv(depth, 32);
+            boolean[] needsModels = new boolean[modelColumns * modelRows];
             Encoding local = encoding.get();
             for (int dz = -HALO; dz < depth + HALO; dz++) {
                 if (cancelled.getAsBoolean()) throw new CancellationException();
@@ -271,20 +319,34 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
                     heights[index * 4 + 1] = heights[index * 4 + 2] = heights[index * 4 + 3] = -8192;
                     ranges[index * 2] = runs.size / 4;
                     for (var run : column) {
-                        if (run.toY() <= visibleBottom) continue;
-                        for (int y = Math.max(run.fromY(), visibleBottom); y < run.toY(); y++) {
+                        boolean hiddenModel = !run.state().canOcclude()
+                                && (run.state().getFluidState().isEmpty()
+                                || run.state().getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL);
+                        if (run.toY() <= visibleBottom && !hiddenModel) continue;
+                        for (int y = hiddenModel ? run.fromY() : Math.max(run.fromY(), visibleBottom); y < run.toY(); y++) {
                         local.random.setSeed(run.state().getSeed(local.pos.set(x + dx, y, z + dz)));
                         local.parts.clear();
                         boolean fluid = !run.state().getFluidState().isEmpty();
+                        if (fluid && run.state().getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL)
+                            markModelTiles(needsModels, modelColumns, modelRows, dx, dz);
                         if (!fluid) blocks.get(run.state()).collectParts(local.random, local.parts);
                         int color = tint == null ? 0xffffff : fluid ? tint.water() : tint.grass();
                         MaterialKey key = new MaterialKey(run.state(), List.copyOf(local.parts), color);
                         int id; Material material;
                         synchronized (this) {
                             Integer known = materialIds.get(key);
-                            if (known == null) { material = material(key); id = materials.size(); materials.add(material); materialIds.put(key, id); }
-                            else { id = known; material = materials.get(id); }
+                            if (known == null) {
+                                material = material(key);
+                                id = material == null ? -1 : materials.size();
+                                if (material != null) materials.add(material);
+                                materialIds.put(key, id);
+                            } else { id = known; material = id < 0 ? null : materials.get(id); }
                         }
+                        if (material == null) {
+                            markModelTiles(needsModels, modelColumns, modelRows, dx, dz);
+                            continue;
+                        }
+                        if (y < visibleBottom) continue;
                         int flags = material.transparent ? 1 : 0;
                         boolean merged = ranges[index * 2 + 1] > 0 && runs.data[runs.size - 3] == y + 32768
                                 && runs.data[runs.size - 2] == id && runs.data[runs.size - 1] == flags;
@@ -308,7 +370,53 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
                     }
                 }
             }
-            return new Tile(x, z, width, depth, heights, ranges, runs.array(), minY, maxY);
+            var modelTiles = new ArrayList<ModelTile>();
+            var bakedModels = new ArrayList<ModelBake>();
+            var modelBatch = new ArrayList<java.util.concurrent.CompletableFuture<ModelBake>>();
+            int[] owners = null;
+            boolean[] knownColumns = null;
+            for (int mz = 0; mz < modelRows; mz++) for (int mx = 0; mx < modelColumns; mx++) {
+                if (!needsModels[mz * modelColumns + mx]) continue;
+                if (owners == null) owners = new int[cells * 2];
+                if (knownColumns == null) {
+                    knownColumns = new boolean[snapshot.width() * snapshot.depth()];
+                    java.util.Arrays.fill(knownColumns, true);
+                }
+                for (int dz = mz * 32; dz < Math.min(depth, (mz + 1) * 32); dz++)
+                    for (int dx = mx * 32; dx < Math.min(width, (mx + 1) * 32); dx++)
+                        owners[((dz + HALO) * (width + HALO * 2) + dx + HALO) * 2] = 1;
+                int modelX = x + mx * 32, modelZ = z + mz * 32;
+                boolean[] known = knownColumns;
+                modelBatch.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                    try (var mesh = modelBaker.bake(snapshot, known, modelX, modelZ, cancelled)) {
+                        return new ModelBake(new ModelTile(modelX, modelZ, KuiNativeMesh.encode(mesh)), mesh.minY(), mesh.maxY());
+                    }
+                }, net.minecraft.util.Util.backgroundExecutor().forName("eden_block_surface_models")));
+                if (modelBatch.size() == 8) drainModelBatch(modelBatch, bakedModels);
+            }
+            drainModelBatch(modelBatch, bakedModels);
+            for (ModelBake model : bakedModels) {
+                minY = Math.min(minY, model.minY()); maxY = Math.max(maxY, model.maxY());
+                modelTiles.add(model.tile());
+            }
+            return new Tile(x, z, width, depth, heights, ranges, runs.array(),
+                    owners == null ? new int[2] : owners, minY, maxY, List.copyOf(modelTiles));
+        }
+        private record ModelBake(ModelTile tile, float minY, float maxY) { }
+        private static void drainModelBatch(List<java.util.concurrent.CompletableFuture<ModelBake>> batch,
+                                            List<ModelBake> result) {
+            if (batch.isEmpty()) return;
+            java.util.concurrent.CompletableFuture.allOf(batch.toArray(java.util.concurrent.CompletableFuture[]::new)).join();
+            for (var task : batch) result.add(task.join());
+            batch.clear();
+        }
+        private static void markModelTiles(boolean[] tiles, int columns, int rows, int x, int z) {
+            int firstX = Math.max(0, Math.floorDiv(x - HALO, 32));
+            int lastX = Math.min(columns - 1, Math.floorDiv(x + HALO, 32));
+            int firstZ = Math.max(0, Math.floorDiv(z - HALO, 32));
+            int lastZ = Math.min(rows - 1, Math.floorDiv(z + HALO, 32));
+            for (int tz = firstZ; tz <= lastZ; tz++) for (int tx = firstX; tx <= lastX; tx++)
+                tiles[tz * columns + tx] = true;
         }
         private int solidTop(ChunkMapSnapshot snapshot, int x, int z) {
             var column = snapshot.column(x, z);
@@ -332,9 +440,9 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
             for (int face = 0; face < FACES.length; face++) {
                 List<BakedQuad> quads = new ArrayList<>();
                 for (var part : key.parts) { quads.addAll(part.getQuads(FACES[face])); for (var quad : part.getQuads(null)) if (quad.direction() == FACES[face]) quads.add(quad); }
-                if (quads.isEmpty() || quads.size() > 2) throw new IllegalArgumentException("Unsupported terrain column face " + key.state + " " + FACES[face] + " quads=" + quads.size());
+                if (quads.isEmpty() || quads.size() > 2) return null;
                 for (int q = 0; q < quads.size(); q++) {
-                    var quad = quads.get(q); face(data, face * 24 + q * 12, quad, key.color);
+                    var quad = quads.get(q); if (!face(data, face * 24 + q * 12, quad, key.color)) return null;
                     transparent |= quad.materialInfo().layer().translucent();
                     if (face == 0) for (int v = 0; v < 4; v++) height = q == 0 && v == 0 ? quad.position(v).y() : Math.max(height, quad.position(v).y());
                 }
@@ -342,7 +450,7 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
             data[10] = height;
             return new Material(data, height, transparent);
         }
-        private static void face(float[] output, int at, BakedQuad quad, int tint) {
+        private static boolean face(float[] output, int at, BakedQuad quad, int tint) {
             int[] corners = new int[3]; float[] best = {Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY};
             for (int i = 0; i < 4; i++) {
                 var p = quad.position(i); boolean top = quad.direction() == Direction.UP;
@@ -357,8 +465,10 @@ public final class BlockSurfaceRenderer implements AutoCloseable {
             var a = quad.position(corners[0]); var b = quad.position(corners[1]); var c = quad.position(corners[2]);
             float width = top || quad.direction().getAxis() == Direction.Axis.Z ? b.x() - a.x() : b.z() - a.z();
             float height = top ? c.z() - a.z() : c.y() - a.y();
+            if (Math.abs(width) < 0.000001f || Math.abs(height) < 0.000001f) return false;
             output[at + 2] /= width; output[at + 3] /= width; output[at + 4] /= height; output[at + 5] /= height;
             color(output, at + 6, quad.materialInfo().isTinted() ? tint : 0xffffff, 1);
+            return true;
         }
         private static void sprite(float[] output, int at, TextureAtlasSprite sprite, int tint, float alpha) {
             output[at] = sprite.getU0(); output[at + 1] = sprite.getV0(); output[at + 2] = sprite.getU1() - sprite.getU0();

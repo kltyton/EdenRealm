@@ -484,7 +484,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         double bend = Math.sin(u / 160.0) * 28.0 + Math.sin(u / 61.0) * 9.0;
         double distance = Math.abs(v + bend);
         double height = switch (cell.biome()) {
-            case 0, 10 -> 82.0 + broad * 18.0 * shape + rough * 4.0 * relief;
+            case 0, 10 -> 82.0 + broad * 18.0 * shape + rough * 2.25 * relief;
             case 1, 11 -> 72.0 + rough * 3.0 * relief
                     - (1.0 - smooth(distance, 12.0, 34.0)) * 24.0 * shape;
             case 2 -> {
@@ -495,7 +495,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             case 3 -> {
                 double signal = detailNoise.getValue(x * spacing * 0.28, 0, z * spacing * 0.28) * 2.0;
                 double level = Math.floor(signal);
-                double terrace = level + smooth(signal - level, 0.92, 1.0);
+                double terrace = level + smooth(signal - level, 0.65, 1.0);
                 yield 84.0 + Math.max(-1.0, terrace) * 16.0 * shape + rough * relief;
             }
             case 4 -> {
@@ -532,14 +532,23 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             }
             case 13 -> {
                 int gx = (int) Math.floor(u / 142.0), gz = (int) Math.floor(v / 142.0);
-                long seed = mix(((long) gx << 32) ^ gz ^ Double.doubleToLongBits(cell.variation()));
-                double px = u - (gx + 0.5) * 142.0 + (unit(seed) - 0.5) * 22.0;
-                double pz = v - (gz + 0.5) * 142.0 + (unit(mix(seed)) - 0.5) * 22.0;
-                double radius = 40.0 + unit(mix(seed + 1)) * 22.0;
-                double edge = Math.hypot(px, pz) + rough * 5.0;
-                double mesa = 1.0 - smooth(edge, radius - 5.0, radius + 2.0);
-                yield 58.0 + mesa * (39.0 + unit(mix(seed + 2)) * 37.0) * shape
-                        + rough * 1.5 * relief;
+                double plateau = 0;
+                for (int cellZ = gz - 1; cellZ <= gz + 1; cellZ++) {
+                    for (int cellX = gx - 1; cellX <= gx + 1; cellX++) {
+                        double relativeX = u - (cellX + 0.5) * 142.0;
+                        double relativeZ = v - (cellZ + 0.5) * 142.0;
+                        double maxReach = 81.0 + Math.abs(rough) * 5.0;
+                        if (Math.abs(relativeX) > maxReach || Math.abs(relativeZ) > maxReach) continue;
+                        long seed = mix(((long) cellX << 32) ^ cellZ ^ Double.doubleToLongBits(cell.variation()));
+                        double px = relativeX + (unit(seed) - 0.5) * 22.0;
+                        double pz = relativeZ + (unit(mix(seed)) - 0.5) * 22.0;
+                        double radius = 40.0 + unit(mix(seed + 1)) * 22.0;
+                        double edge = Math.hypot(px, pz) + rough * 5.0;
+                        double mesa = 1.0 - smooth(edge, radius - 9.0, radius + 8.0);
+                        plateau = Math.max(plateau, mesa * (39.0 + unit(mix(seed + 2)) * 37.0));
+                    }
+                }
+                yield 58.0 + plateau * shape + rough * 1.5 * relief;
             }
             case 14 -> {
                 double side = smooth(distance, 30.0, 200.0);

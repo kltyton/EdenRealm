@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sinking_star_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "eden_realm:sinking_star_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:sinking_star_ingot_from_smelting_sinking_star_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sinking_star_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:sinking_star_ingot_from_smelting_sinking_star_ore"
+    ]
+  }
+}

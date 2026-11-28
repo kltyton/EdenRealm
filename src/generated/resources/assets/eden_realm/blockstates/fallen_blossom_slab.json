@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "eden_realm:block/wood/fallen_blossom/fallen_blossom_slab"
+    },
+    "type=double": {
+      "model": "eden_realm:block/wood/fallen_blossom/fallen_blossom_planks"
+    },
+    "type=top": {
+      "model": "eden_realm:block/wood/fallen_blossom/fallen_blossom_slab_top"
+    }
+  }
+}

@@ -8,6 +8,10 @@ import com.kltyton.eden_realm.registry.content.block.ERHarvestBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMeadowBlocks;
+import com.kltyton.eden_realm.registry.content.block.EROceanBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERSucculentBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMineralBlocks;
 import com.kltyton.eden_realm.registry.tag.ERTags;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -142,6 +146,20 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         }
 
         var pickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
+        tag(BlockTags.BASE_STONE_OVERWORLD).add(ERTerrainBlocks.RAW_ROCK.getKey());
+        tag(BlockTags.STONE_ORE_REPLACEABLES).add(ERTerrainBlocks.RAW_ROCK.getKey());
+        tag(BlockTags.OVERWORLD_CARVER_REPLACEABLES).add(ERTerrainBlocks.RAW_ROCK.getKey());
+        ERMineralBlocks.entries().forEach(entry -> {
+            pickaxe.add(entry.block().getKey());
+            tag(net.neoforged.neoforge.common.Tags.Blocks.STORAGE_BLOCKS).add(entry.block().getKey());
+        });
+        tag(BlockTags.NEEDS_STONE_TOOL).add(ERMineralBlocks.PRIMAL_RADIANCE_BLOCK.getKey())
+                .add(ERMineralBlocks.RAW_PRIMAL_RADIANCE_BLOCK.getKey());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(ERMineralBlocks.ROCK_STEEL_BLOCK.getKey())
+                .add(ERMineralBlocks.RAW_ROCK_STEEL_BLOCK.getKey()).add(ERMineralBlocks.SINKING_STAR_BLOCK.getKey())
+                .add(ERMineralBlocks.RAW_SINKING_STAR_BLOCK.getKey());
+        EROceanBlocks.stones().forEach(holder -> pickaxe.add(holder.getKey()));
+        pickaxe.add(ERTerrainBlocks.ERODED_SANDSTONE_PILLAR.getKey());
         List.of(
                         ERTerrainBlocks.WEATHERED_ROCK,
                         ERTerrainBlocks.ROOTED_ROCK,
@@ -156,6 +174,10 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
                         ERTerrainBlocks.SEA_VALLEY_STONE_PILLAR,
                         ERTerrainBlocks.TEMPLE_STONE_PILLAR,
                         ERTerrainBlocks.MOSSY_TEMPLE_STONE_PILLAR,
+                        ERTerrainBlocks.COAST_SANDSTONE_PILLAR,
+                        ERTerrainBlocks.AMBER_SANDSTONE_PILLAR,
+                        ERTerrainBlocks.OASIS_SANDSTONE_PILLAR,
+                        ERTerrainBlocks.STAR_SANDSTONE_PILLAR,
                         ERTerrainBlocks.MOSSY_RAW_ROCK_BRICKS,
                         ERTerrainBlocks.RAW_ROCK_BRICKS,
                         ERTerrainBlocks.RAW_ROCK_COAL_ORE,
@@ -176,7 +198,8 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
                 .add(ERSkyBlocks.CLOUD_COURT_STONE_PILLAR.getKey())
                 .add(ERSkyBlocks.SKY_POOL_STONE.getKey());
         for (ERTerrainBlocks.SandstoneSet set : List.of(
-                ERTerrainBlocks.COAST, ERTerrainBlocks.AMBER, ERTerrainBlocks.OASIS)) {
+                ERTerrainBlocks.COAST, ERTerrainBlocks.AMBER, ERTerrainBlocks.OASIS, ERTerrainBlocks.STAR,
+                ERTerrainBlocks.ERODED)) {
             pickaxe.add(set.sandstone().getKey())
                     .add(set.smoothSandstone().getKey())
                     .add(set.cutSandstone().getKey())
@@ -184,6 +207,8 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         }
 
         var shovel = tag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .add(EROceanBlocks.SEAWEED_SAND.getKey())
+                .add(ERTerrainBlocks.ERODED.sand().getKey())
                 .add(ERTerrainBlocks.EDEN_DIRT.getKey())
                 .add(ERTerrainBlocks.EDEN_DIRT_PATH.getKey())
                 .add(ERTerrainBlocks.EDEN_FARMLAND.getKey())
@@ -193,7 +218,8 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
                 .add(ERTerrainBlocks.WET_SWAMP_SOIL.getKey())
                 .add(ERTerrainBlocks.COAST.sand().getKey())
                 .add(ERTerrainBlocks.AMBER.sand().getKey())
-                .add(ERTerrainBlocks.OASIS.sand().getKey());
+                .add(ERTerrainBlocks.OASIS.sand().getKey())
+                .add(ERTerrainBlocks.STAR.sand().getKey());
         shovel.add(ERSkyBlocks.CLOUD.getKey())
                 .add(ERSkyBlocks.DENSE_CLOUD.getKey())
                 .add(ERSkyBlocks.ROSY_CLOUD.getKey())
@@ -204,6 +230,11 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
 
         tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(ERPlantBlocks.ROTTING_WOOD_FUNGUS_MAT.getKey());
+        tag(BlockTags.CLIMBABLE)
+                .add(ERSkyBlocks.CLOUD_FLEECE_VINE.getKey())
+                .add(ERPlantBlocks.ANCIENT_SPIRIT_VINE.getKey())
+                .add(ERPlantBlocks.FALLEN_BLOSSOM_VINE.getKey())
+                .add(ERPlantBlocks.MISTWOOD_VINE.getKey());
         tag(BlockTags.NEEDS_STONE_TOOL)
                 .add(ERTerrainBlocks.PRIMAL_RADIANCE_ORE.getKey());
         tag(BlockTags.NEEDS_IRON_TOOL).add(ERTerrainBlocks.RAW_ROCK_IRON_ORE.getKey())
@@ -234,13 +265,19 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.SUPPORTS_CROPS)
                 .add(ERTerrainBlocks.EDEN_FARMLAND.getKey());
         tag(BlockTags.SAND)
-                .add(ERTerrainBlocks.COAST.sand().getKey())
-                .add(ERTerrainBlocks.AMBER.sand().getKey())
-                .add(ERTerrainBlocks.OASIS.sand().getKey());
-        tag(BlockTags.SUPPORTS_DRY_VEGETATION)
+                .add(EROceanBlocks.SEAWEED_SAND.getKey())
+                .add(ERTerrainBlocks.ERODED.sand().getKey())
                 .add(ERTerrainBlocks.COAST.sand().getKey())
                 .add(ERTerrainBlocks.AMBER.sand().getKey())
                 .add(ERTerrainBlocks.OASIS.sand().getKey())
+                .add(ERTerrainBlocks.STAR.sand().getKey());
+        tag(BlockTags.SUPPORTS_DRY_VEGETATION)
+                .add(EROceanBlocks.SEAWEED_SAND.getKey())
+                .add(ERTerrainBlocks.ERODED.sand().getKey())
+                .add(ERTerrainBlocks.COAST.sand().getKey())
+                .add(ERTerrainBlocks.AMBER.sand().getKey())
+                .add(ERTerrainBlocks.OASIS.sand().getKey())
+                .add(ERTerrainBlocks.STAR.sand().getKey())
                 .add(ERTerrainBlocks.EDEN_DIRT.getKey());
         tag(BlockTags.UNDERWATER_BONEMEALS)
                 .add(ERPlantBlocks.BUBBLE_GRASS.getKey())
@@ -260,6 +297,19 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         var replaceable = tag(BlockTags.REPLACEABLE);
         var replaceableByTrees = tag(BlockTags.REPLACEABLE_BY_TREES);
         var replaceableByMushrooms = tag(BlockTags.REPLACEABLE_BY_MUSHROOMS);
+        replaceable.add(ERPlantBlocks.FALLEN_BLOSSOM_VINE.getKey());
+        replaceableByTrees.add(ERPlantBlocks.FALLEN_BLOSSOM_VINE.getKey());
+        replaceableByMushrooms.add(ERPlantBlocks.FALLEN_BLOSSOM_VINE.getKey());
+        for (var entry : ERMeadowBlocks.entries()) {
+            replaceable.add(entry.block().getKey());
+            replaceableByTrees.add(entry.block().getKey());
+            replaceableByMushrooms.add(entry.block().getKey());
+        }
+        for (var entry : ERSucculentBlocks.entries()) {
+            replaceable.add(entry.block().getKey());
+            replaceableByTrees.add(entry.block().getKey());
+            replaceableByMushrooms.add(entry.block().getKey());
+        }
         List.of(
                         ERSkyBlocks.CLOUD_EDGE_GRASS,
                         ERSkyBlocks.SKY_WIND_GRASS,
@@ -291,6 +341,13 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
 
         var smallFlowers = tag(BlockTags.SMALL_FLOWERS);
         var flowers = tag(BlockTags.FLOWERS);
+        ERMeadowBlocks.smallFlowers().forEach(holder -> {
+            smallFlowers.add(holder.getKey());
+            flowers.add(holder.getKey());
+        });
+        ERMeadowBlocks.tallFlowers().forEach(holder -> {
+            flowers.add(holder.getKey());
+        });
         List.of(
                         ERSkyBlocks.CLOUD_CROWN_FLOWER,
                         ERPlantBlocks.DUSKY_PURPLE_FOREST_FLOWER,

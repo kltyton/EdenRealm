@@ -35,6 +35,7 @@ public final class ERTags {
         public static final TagKey<Item> EDEN_REALM_SAPLINGS = create("eden_realm_saplings");
         public static final TagKey<Item> EDEN_REALM_BOATS = create("eden_realm_boats");
         public static final TagKey<Item> EDEN_REALM_CHEST_BOATS = create("eden_realm_chest_boats");
+        public static final TagKey<Item> MOUNT_EQUIPMENT = create("mount_equipment");
 
         private Items() {
         }

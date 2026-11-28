@@ -14,6 +14,8 @@ import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMeadowBlocks;
+import com.kltyton.eden_realm.registry.content.item.ERMaterialItems;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.HolderLookup;
@@ -67,6 +69,12 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
         add(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(), createLeavesDrops(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(),
                 ERBlocks.woodBlocks(ERWoodSet.HONEY_MAPLE).sapling().get(), NORMAL_LEAVES_SAPLING_CHANCES));
         Set<Block> specialized = new HashSet<>();
+        specialized.add(ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get());
+        specialized.add(ERTerrainBlocks.ROCK_STEEL_ORE.get());
+        specialized.add(ERTerrainBlocks.SINKING_STAR_ORE.get());
+        ERMeadowBlocks.tallFlowers().forEach(holder -> specialized.add(holder.get()));
+        ERMeadowBlocks.grasses().forEach(holder -> specialized.add(holder.get()));
+        specialized.add(ERMeadowBlocks.TALL_KNOTTED_GRASS.get());
         specialized.addAll(ERHarvestBlocks.blocks());
         specialized.add(ERTerrainBlocks.BOUNDARY_ROCK.get());
         specialized.add(ERTerrainBlocks.RAW_ROCK.get());
@@ -111,6 +119,9 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
         add(
                 ERTerrainBlocks.RAW_ROCK_COAL_ORE.get(),
                 createOreDrop(ERTerrainBlocks.RAW_ROCK_COAL_ORE.get(), Items.COAL));
+        add(ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get(), createOreDrop(ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get(), ERMaterialItems.RAW_PRIMAL_RADIANCE.get()));
+        add(ERTerrainBlocks.ROCK_STEEL_ORE.get(), createOreDrop(ERTerrainBlocks.ROCK_STEEL_ORE.get(), ERMaterialItems.RAW_ROCK_STEEL.get()));
+        add(ERTerrainBlocks.SINKING_STAR_ORE.get(), createOreDrop(ERTerrainBlocks.SINKING_STAR_ORE.get(), ERMaterialItems.RAW_SINKING_STAR.get()));
         add(
                 ERTerrainBlocks.RAW_ROCK_IRON_ORE.get(),
                 createOreDrop(ERTerrainBlocks.RAW_ROCK_IRON_ORE.get(), Items.RAW_IRON));
@@ -165,6 +176,9 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
             add(family.fan().get(), createSilkTouchOnlyTable(family.fan().get()));
             add(family.deadFan().get(), createSilkTouchOnlyTable(family.deadFan().get()));
         }
+        ERMeadowBlocks.tallFlowers().forEach(holder -> add(holder.get(), createDoorTable(holder.get())));
+        ERMeadowBlocks.grasses().forEach(holder -> add(holder.get(), createGrassDrops(holder.get())));
+        add(ERMeadowBlocks.TALL_KNOTTED_GRASS.get(), createDoublePlantShearsDrop(ERMeadowBlocks.TALL_KNOTTED_GRASS.get()));
         generateHarvestDrops();
     }
 

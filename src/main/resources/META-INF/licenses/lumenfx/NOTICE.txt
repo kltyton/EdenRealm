@@ -1,0 +1,11 @@
+LumenFX integration
+
+Original LumenFX runtime code: Copyright (c) 2026 kltyton, MIT License.
+The embedded LumenFX archive contains the corresponding license text.
+
+Unreal Engine-origin components, including the TilingCurl32 vector-field data
+and compiled engine shader components, retain their original Epic Games
+copyright and Unreal Engine End User License Agreement terms:
+https://www.unrealengine.com/eula/unreal
+
+Copyright Epic Games, Inc. All Rights Reserved.

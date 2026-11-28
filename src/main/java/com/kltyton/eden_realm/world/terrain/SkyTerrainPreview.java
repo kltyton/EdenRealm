@@ -1,13 +1,17 @@
 package com.kltyton.eden_realm.world.terrain;
 
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
+import com.kltyton.eden_realm.common.block.plant.ERHangingPlantBlock;
+import com.kltyton.eden_realm.world.feature.SkyIslandVines;
 import com.kltyton.eden_realm.world.feature.SkySurfaceWaterFeature;
+import com.kltyton.eden_realm.world.feature.SkyTerraceFlowers;
 import io.github.kltyton.kltytonui.chunkmap.ChunkMapSnapshot;
 import java.util.Arrays;
 import java.util.concurrent.CancellationException;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Coarse sky overview using the production island columns; native chunks supply block detail. */
 final class SkyTerrainPreview {
@@ -18,7 +22,7 @@ final class SkyTerrainPreview {
         BlockPos center = knownCenter;
         if (center == null) {
             var profile = pack.biomes().get(biomeId);
-            var locator = profile.generationChancePercent() == 0
+            var locator = profile != null && profile.generationChancePercent() == 0
                     ? session.prepareSky(pack.withProfile(biomeId, profile.withGenerationChance(100))).join() : field;
             center = locator.findReferenceCenter(biomeId, BlockPos.ZERO)
                     .orElseThrow(() -> new IllegalArgumentException("Sky biome not found: " + biomeId));
@@ -73,6 +77,24 @@ final class SkyTerrainPreview {
                             material = next;
                         }
                     }
+                }
+                int[] vineCeilings = {value.land() ? value.bottom() : SkyLandformDensity.MIN_Y,
+                        value.rockTop() > value.rockBottom() ? value.rockBottom() : SkyLandformDensity.MIN_Y};
+                for (int ceiling : vineCeilings) {
+                    int length = SkyIslandVines.lengthBelow(field, new BlockPos(wx, ceiling, wz));
+                    if (length == 0) continue;
+                    var vine = ERSkyBlocks.CLOUD_FLEECE_VINE.get().defaultBlockState();
+                    snapshot.addRun(x, z, ceiling - length, ceiling - length + 1,
+                            vine.setValue(ERHangingPlantBlock.TIP, true));
+                    if (length > 1) snapshot.addRun(x, z, ceiling - length + 1, ceiling,
+                            vine.setValue(ERHangingPlantBlock.TIP, false));
+                }
+                int flowerColor = SkyTerraceFlowers.colorAt(value, wx, wz);
+                if (flowerColor >= 0) {
+                    snapshot.addRun(x, z, value.top(), value.top() + 1,
+                            SkyTerraceFlowers.state(flowerColor, DoubleBlockHalf.LOWER));
+                    snapshot.addRun(x, z, value.top() + 1, value.top() + 2,
+                            SkyTerraceFlowers.state(flowerColor, DoubleBlockHalf.UPPER));
                 }
                 snapshot.setBiome(x, z, session.skyBiomes.get(value.biomeIndex()), wx, wz);
             }

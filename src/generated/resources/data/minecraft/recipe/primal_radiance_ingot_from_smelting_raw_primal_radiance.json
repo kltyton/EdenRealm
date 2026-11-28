@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.7,
+  "group": "primal_radiance",
+  "ingredient": "eden_realm:raw_primal_radiance",
+  "result": {
+    "id": "eden_realm:primal_radiance_ingot"
+  }
+}

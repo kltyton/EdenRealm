@@ -24,19 +24,15 @@ void main() {
             >= max(groundHeight(p - ivec2(0, min(1, local.y))), Grid.w) + 4.0
         || max(groundHeight(p - ivec2(min(1, local.x), 0)), Grid.w)
             >= max(groundHeight(p + ivec2(min(1, 15 - local.x), 0)), Grid.w) + 4.0;
-    int top = height < Grid.w ? 3 : 0;
+    int top = height < Grid.w ? 3 : 7;
     if (height >= Grid.w) {
-        if (biome == 8 && noise.x >= 0.15) top = 8;
+        if (biome == 8 && (noise.x >= 0.15 || steep)) top = 4;
         else if ((biome == 3 || biome == 13) && steep) top = noise.y >= 0.35 ? 5 : 4;
         else if ((biome == 3 || biome == 13) && noise.y >= 0.45) top = 6;
         else if ((biome == 4 || biome == 14) && steep) top = 4;
-        else if ((biome == 4 || biome == 14) && (noise.y >= 0.48 || biome == 14 && height >= 142.0)) top = 7;
-        else if (biome == 5 && steep) top = 6;
-        else if (biome == 5 && noise.y >= 0.40) top = 5;
+        else if (biome == 5 && steep) top = noise.y >= 0.25 ? 12 : 4;
         else if (biome == 6 && steep) top = 5;
-        else if (steep) top = 4;
-        else if (noise.x >= -0.54 && noise.x <= -0.48) top = 2;
     }
-    int body = biome == 3 || biome == 13 ? (noise.y >= 0.35 ? 5 : 4) : 2;
+    int body = biome == 3 ? (noise.y >= 0.35 ? 5 : 4) : steep ? 4 : 2;
     fragColor = vec4(height, float(biome), float(top), float(body));
 }

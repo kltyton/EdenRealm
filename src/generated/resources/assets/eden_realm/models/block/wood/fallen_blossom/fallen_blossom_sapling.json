@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "eden_realm:block/wood/fallen_blossom/fallen_blossom_sapling"
+  }
+}

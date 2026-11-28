@@ -1,6 +1,7 @@
 package com.kltyton.eden_realm;
 
 import com.kltyton.eden_realm.data.ERDataGenerators;
+import com.kltyton.eden_realm.compat.companioncall.PegasusPetAdapter;
 import com.kltyton.eden_realm.world.dimension.SkyLayerTravel;
 import com.kltyton.eden_realm.common.event.block.ERBlockToolEvents;
 import com.kltyton.eden_realm.registry.ERBlockEntities;
@@ -42,7 +43,9 @@ public final class EdenRealm {
         ERDensityFunctionTypes.register(modEventBus);
         ERMenuTypes.register(modEventBus);
         ERDataComponents.register(modEventBus);
+        PegasusPetAdapter.register();
         NeoForge.EVENT_BUS.addListener(ERBlockToolEvents::onBlockToolModification);
+        NeoForge.EVENT_BUS.addListener(com.kltyton.eden_realm.common.event.ERTideSongCoconutBombEvents::doubleLivingExplosionDamage);
         NeoForge.EVENT_BUS.addListener(SkyLayerTravel::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.kltyton.eden_realm.world.terrain.TerrainWorldProfiles::onLoad);
         NeoForge.EVENT_BUS.addListener(com.kltyton.eden_realm.world.terrain.TerrainWorldProfiles::onUnload);
@@ -51,6 +54,8 @@ public final class EdenRealm {
         NeoForge.EVENT_BUS.addListener(com.kltyton.eden_realm.common.event.fruit.ERFruitDisturbance::onPistonPost);
 
         modEventBus.addListener(EREntityTypes::registerAttributes);
+        modEventBus.addListener(com.kltyton.eden_realm.world.spawn.PegasusSpawning::register);
+        modEventBus.addListener(com.kltyton.eden_realm.common.network.ERMountNetworking::register);
         modEventBus.addListener(ERDataGenerators::gatherClientData);
         modEventBus.addListener(ERDataGenerators::gatherServerData);
     }

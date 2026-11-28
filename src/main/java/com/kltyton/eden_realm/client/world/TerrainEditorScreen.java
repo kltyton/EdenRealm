@@ -52,6 +52,11 @@ public final class TerrainEditorScreen extends KltytonScreen {
     private ProceduralPreview.Frame displayedFrame;
     private MapCamera displayedCamera;
     private String publishedState;
+    private net.minecraft.locale.Language publishedLanguage;
+    private java.util.Set<String> publishedBiomes;
+    private JsonArray biomeLabels;
+    private JsonObject labels;
+    private final java.util.Map<String, JsonObject> defaultProfiles = new java.util.HashMap<>();
     private String feedback = "";
     private boolean fileOperation;
     private final JsonObject acknowledged = new JsonObject();
@@ -124,7 +129,8 @@ public final class TerrainEditorScreen extends KltytonScreen {
         while ((raw = workbench.pollCommands()) != null) {
             try {
                 for (JsonElement entry : JsonParser.parseString(raw).getAsJsonArray()) {
-                    handleCommand(entry.getAsJsonObject());
+                    JsonObject command = entry.getAsJsonObject();
+                    handleCommand(command);
                     if (minecraft.gui.screen() != this) return;
                 }
             } catch (RuntimeException exception) {
@@ -332,20 +338,30 @@ public final class TerrainEditorScreen extends KltytonScreen {
 
     private void publishState() {
         long seed = controller.previewSeed();
+        var language = net.minecraft.locale.Language.getInstance();
         if (publishedState != null && publishedVersion == controller.version()
                 && publishedSeed == seed && publishedNativeFrames == nativeFrames
-                && Objects.equals(publishedFeedback, feedback)) return;
+                && publishedLanguage == language && Objects.equals(publishedFeedback, feedback)) return;
+        if (publishedLanguage != language) {
+            publishedLanguage = language;
+            labels = null;
+            biomeLabels = null;
+        }
         TerrainPack pack = controller.pack();
         JsonObject state = new JsonObject();
         state.add("acknowledged", acknowledged.deepCopy());
-        JsonArray biomes = new JsonArray();
-        pack.biomes().keySet().stream().sorted().forEach(id -> {
-            JsonObject biome = new JsonObject();
-            biome.addProperty("value", id);
-            biome.addProperty("title", Component.translatable("biome.eden_realm." + id).getString());
-            biomes.add(biome);
-        });
-        state.add("biomes", biomes);
+        if (biomeLabels == null || !pack.biomes().keySet().equals(publishedBiomes)) {
+            JsonArray biomes = new JsonArray();
+            pack.biomes().keySet().stream().sorted().forEach(id -> {
+                JsonObject biome = new JsonObject();
+                biome.addProperty("value", id);
+                biome.addProperty("title", Component.translatable("biome.eden_realm." + id).getString());
+                biomes.add(biome);
+            });
+            biomeLabels = biomes;
+            publishedBiomes = java.util.Set.copyOf(pack.biomes().keySet());
+        }
+        state.add("biomes", biomeLabels);
         state.addProperty("selected", controller.selectedBiome());
         state.addProperty("seed", Long.toString(seed));
         state.add("preview", previewState());
@@ -366,13 +382,16 @@ public final class TerrainEditorScreen extends KltytonScreen {
         state.addProperty("busy", fileOperation);
         TerrainProfile profile = pack.biomes().get(controller.selectedBiome());
         state.add("profile", profileFields(profile));
-        state.add("defaults", profileFields(TerrainProfile.official(controller.selectedBiome())));
-        JsonObject labels = new JsonObject();
-        for (String key : new String[]{"title", "biome", "preview", "loading", "refining", "macro", "detailLoading", "detailReady", "wholeLoading", "wholeReady", "realtime", "reset", "export",
+        state.add("defaults", defaultProfiles.computeIfAbsent(controller.selectedBiome(),
+                id -> profileFields(TerrainProfile.official(id))));
+        if (labels == null) {
+            labels = new JsonObject();
+            for (String key : new String[]{"title", "biome", "preview", "loading", "refining", "macro", "detailLoading", "detailReady", "wholeLoading", "wholeReady", "realtime", "reset", "export",
                 "back", "done", "saveTip", "cancelTip", "exportTip", "resetTip", "left", "right", "help", "chunks", "parameters", "seed", "default", "elevationOffset", "reliefPercent",
                 "spacingPercent", "shapePercent", "shoreIceBlocks", "generationChancePercent",
                 "biomeSizePercent"}) {
-            labels.addProperty(key, Component.translatable("screen.eden_realm.terrain." + key).getString());
+                labels.addProperty(key, Component.translatable("screen.eden_realm.terrain." + key).getString());
+            }
         }
         state.add("labels", labels);
         String serialized = JSON.toJson(state);
@@ -467,7 +486,10 @@ public final class TerrainEditorScreen extends KltytonScreen {
             blocks.update(whole);
             boolean wholeDrawn = whole != null && blocks.draw(camera, target, 1);
             boolean liveDrawn = false;
-            if (!wholeDrawn) { realtime.update(live); liveDrawn = realtime.draw(camera, target); }
+            if (!wholeDrawn) {
+                realtime.update(live);
+                liveDrawn = realtime.draw(camera, target);
+            }
             if (wholeDrawn || liveDrawn || renderer.drawOpaque(camera, frame.surface(), frame.tiles(), frame.masks(), target, 1, false)) {
                 if (!wholeDrawn && !liveDrawn) renderer.drawTransparent();
                 displayedWhole = wholeDrawn;

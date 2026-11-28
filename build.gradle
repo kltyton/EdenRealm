@@ -9,24 +9,23 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    mavenLocal()
     exclusiveContent {
         forRepository {
             maven {
-                name = 'Sighs BoneHitboxLib'
+                name = 'Sighs'
                 url = uri('https://maven.sighs.cc/repository/maven-public/')
             }
         }
-        filter { includeModule('com.kltyton', 'bonehitboxlib-neoforge-26.2') }
+        filter {
+            includeModule('com.kltyton', 'kltyton_bedrock_runtime-neoforge-26.2')
+            includeModule('com.kltyton.lumenfx', 'lumenfx-neoforge-26.2')
+            includeModule('io.github.kltyton.kltytonui', 'KltytonUI-neoforge-26.2')
+        }
     }
     exclusiveContent {
-        forRepository { flatDir { dirs 'libs/kui' } }
-        filter { includeGroup('io.github.kltyton.kltytonui') }
-    }
-    mavenLocal()
-    maven {
-        name = 'Latvian'
-        url = 'https://maven.latvian.dev/releases'
-        content { includeGroup('dev.latvian.mods') }
+        forRepository { flatDir { dirs 'libs/companioncall' } }
+        filter { includeModule('com.kltyton.companioncall', 'companion_call-neoforge-26.2') }
     }
     exclusiveContent {
         forRepository {
@@ -50,6 +49,11 @@ repositories {
             includeGroup('com.geckolib')
         }
     }
+    maven {
+        name = 'Modrinth'
+        url = uri('https://api.modrinth.com/maven')
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 base {
@@ -69,6 +73,17 @@ def dataGenerationArguments = [
         '--existing', file('src/main/resources/').getAbsolutePath()
 ]
 
+sourceSets {
+    debugClient {
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+configurations {
+    debugClientImplementation.extendsFrom implementation
+    debugClientRuntimeOnly.extendsFrom runtimeOnly
+}
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
@@ -81,6 +96,9 @@ neoForge {
     runs {
         client {
             client()
+            sourceSet = sourceSets.debugClient
+
+            jvmArgument "-javaagent:${rootProject.file('../TaskManager/neoforge/agent/build/libs/TaskManager-NeoForge-Agent-1.3.0.jar').absolutePath}"
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -145,31 +163,35 @@ sourceSets.test {
 }
 
 dependencies {
+    debugClientRuntimeOnly files('../TaskManager/neoforge/build/libs/TaskManager-neoforge-1.3.0.jar')
+    debugClientRuntimeOnly 'maven.modrinth:YL57xq9U:k55HdONq'
+    debugClientRuntimeOnly 'maven.modrinth:AANobbMI:DmnNKsfS'
+
+    jarJar(implementation("com.kltyton.lumenfx:lumenfx-neoforge-26.2:${lumenfx_version}")) {
+        version {
+            strictly "[${lumenfx_version},)"
+            prefer lumenfx_version
+        }
+    }
+
+    jarJar(implementation("com.kltyton.companioncall:companion_call-neoforge-26.2:${companion_call_version}:embedded")) {
+        version {
+            strictly companion_call_version_range
+            prefer companion_call_version
+        }
+    }
+
     jarJar(implementation("io.github.kltyton.kltytonui:KltytonUI-neoforge-26.2:${kltytonui_version}")) {
         version {
-            strictly "[${kltytonui_version}]"
+            strictly "[${kltytonui_version},)"
             prefer kltytonui_version
         }
     }
 
-    jarJar(implementation("dev.latvian.mods:rhino:${rhino_version}")) {
+    jarJar(implementation("com.kltyton:kltyton_bedrock_runtime-neoforge-26.2")) {
         version {
-            strictly "[${rhino_version}]"
-            prefer rhino_version
-        }
-    }
-
-    jarJar(implementation("org.mesdag:ParticleStorm-neoforge-${minecraft_version}")) {
-        version {
-            strictly "[${particle_storm_version}]"
-            prefer particle_storm_version
-        }
-    }
-
-    jarJar(implementation("com.kltyton:bonehitboxlib-neoforge-26.2")) {
-        version {
-            strictly "[${bonehitboxlib_version}]"
-            prefer bonehitboxlib_version
+            strictly "[${kltyton_bedrock_runtime_version},)"
+            prefer kltyton_bedrock_runtime_version
         }
     }
 
@@ -197,12 +219,24 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 }
 
-tasks.register('verifyAutomaticBlockShapes', JavaExec) {
-    group = 'verification'
-    description = 'Checks automatic multi-cell model shape splitting and whole-outline coordinates.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.kltyton.eden_realm.common.block.shape.ModelShapeCacheCheck'
+def registerVerificationTask = { String taskName, String taskDescription, String taskMainClass, Closure extra = null ->
+    tasks.register(taskName, JavaExec) {
+        group = 'verification'
+        description = taskDescription
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = taskMainClass
+        if (extra != null) {
+            extra.delegate = delegate
+            extra.resolveStrategy = Closure.DELEGATE_FIRST
+            extra.call()
+        }
+    }
+}
+
+registerVerificationTask('verifyAutomaticBlockShapes',
+        'Checks automatic multi-cell model shape splitting and whole-outline coordinates.',
+        'com.kltyton.eden_realm.common.block.shape.ModelShapeCacheCheck') {
     def checkDirectory = layout.buildDirectory.dir('automatic-shape-check')
     workingDir = checkDirectory
     doFirst {
@@ -210,29 +244,21 @@ tasks.register('verifyAutomaticBlockShapes', JavaExec) {
     }
 }
 
-tasks.register('verifyPlantBehavior', JavaExec) {
-    group = 'verification'
-    description = 'Checks calibrated plant shapes, stable fungus variants, and vanilla-style plant loot.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.kltyton.eden_realm.common.block.plant.PlantBehaviorCheck'
-}
+registerVerificationTask('verifyPlantBehavior',
+        'Checks calibrated plant shapes, stable fungus variants, and vanilla-style plant loot.',
+        'com.kltyton.eden_realm.common.block.plant.PlantBehaviorCheck')
 
-tasks.register('verifyMossStoneColossus', JavaExec) {
-    group = 'verification'
-    description = 'Checks independent colossus attributes, model-scale dimensions, and vanilla step-sound resources.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.kltyton.eden_realm.common.entity.boss.MossStoneColossusCheck'
-}
+registerVerificationTask('verifyMossStoneColossus',
+        'Checks independent colossus attributes, model-scale dimensions, and vanilla step-sound resources.',
+        'com.kltyton.eden_realm.common.entity.boss.MossStoneColossusCheck')
 
-tasks.register('verifyLeafParticles', JavaExec) {
-    group = 'verification'
-    description = 'Checks per-species falling leaf particle registration, descriptions, and 184 source-matched textures.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.kltyton.eden_realm.client.particle.LeafParticleAssetsCheck'
-}
+registerVerificationTask('verifyLeafParticles',
+        'Checks per-species falling leaf particle registration, descriptions, and 184 source-matched textures.',
+        'com.kltyton.eden_realm.client.particle.LeafParticleAssetsCheck')
+
+registerVerificationTask('verifyPegasusAuroraTrail',
+        'Checks TW pegasus aurora trail effect, material_6 T_EV_BlankWhite_01 binding, shaders, encoded textures, and vector field.',
+        'com.kltyton.eden_realm.client.particle.PegasusAuroraTrailAssetsCheck')
 
 // Opt-in server-side crop regressions; test classes never enter the distributable jar.
 if (providers.gradleProperty('harvestTests').isPresent()) {
@@ -265,13 +291,9 @@ if (providers.gradleProperty('obbTests').isPresent()) {
         dependsOn testClasses
     }
 }
-tasks.register('verifyOreModels', JavaExec) {
-    group = 'verification'
-    description = 'Checks authored ore glow layers with the native model parser.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'com.kltyton.eden_realm.data.model.block.OreModelCheck'
-}
+registerVerificationTask('verifyOreModels',
+        'Checks authored ore glow layers with the native model parser.',
+        'com.kltyton.eden_realm.data.model.block.OreModelCheck')
 
 if (providers.gradleProperty('villagerTests').isPresent()) {
     neoForge.mods.named(mod_id) { sourceSet(sourceSets.test) }
@@ -285,12 +307,18 @@ if (providers.gradleProperty('villagerTests').isPresent()) {
     tasks.named('runGameTestServer') { dependsOn testClasses }
 }
 
+registerVerificationTask('verifyPegasusAnimations',
+        'Bakes pegasus animations with the native GeckoLib parser to reject invalid Molang.',
+        'com.kltyton.eden_realm.common.entity.passive.pegasus.PegasusAnimationCheck')
+
 tasks.named('check') {
+    dependsOn tasks.named('verifyPegasusAnimations')
     dependsOn tasks.named('verifyOreModels')
     dependsOn tasks.named('verifyAutomaticBlockShapes')
     dependsOn tasks.named('verifyPlantBehavior')
     dependsOn tasks.named('verifyMossStoneColossus')
     dependsOn tasks.named('verifyLeafParticles')
+    dependsOn tasks.named('verifyPegasusAuroraTrail')
 }
 
 tasks.named('test', Test) {
@@ -304,9 +332,11 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
                              minecraft_version_range: minecraft_version_range,
                              neo_version            : neo_version,
                              neo_version_range      : neo_version_range,
-                             particle_storm_version : particle_storm_version,
-                             geckolib_version       : geckolib_version,
-                             bonehitboxlib_version   : bonehitboxlib_version,
+                             lumenfx_version        : lumenfx_version,
+                             geckolib_version_range         : geckolib_version_range,
+                             kltyton_bedrock_runtime_version: kltyton_bedrock_runtime_version,
+                             companion_call_version         : companion_call_version,
+                             companion_call_version_range: companion_call_version_range,
                              kltytonui_version      : kltytonui_version,
                              loader_version_range   : loader_version_range,
                              mod_id                 : mod_id,

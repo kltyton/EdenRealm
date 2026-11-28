@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "eden_realm:block/terrain/eroded_sandstone"
+    "bottom": "eden_realm:block/terrain/eroded_sandstone_bottom",
+    "side": "eden_realm:block/terrain/eroded_sandstone",
+    "top": "eden_realm:block/terrain/smooth_eroded_sandstone"
   }
 }

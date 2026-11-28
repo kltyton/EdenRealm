@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "experience": 0.7,
+  "group": "sinking_star",
+  "ingredient": "eden_realm:sinking_star_ore",
+  "result": {
+    "id": "eden_realm:sinking_star_ingot"
+  }
+}

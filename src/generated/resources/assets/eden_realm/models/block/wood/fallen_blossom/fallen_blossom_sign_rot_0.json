@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_0",
+  "textures": {
+    "all": "eden_realm:block/wood/fallen_blossom/fallen_blossom_sign",
+    "particle": "eden_realm:block/wood/fallen_blossom/fallen_blossom_planks"
+  }
+}

@@ -11,7 +11,6 @@ import com.kltyton.eden_realm.common.block.crop.ERYamCropBlock;
 import com.kltyton.eden_realm.common.block.fruit.ERHangingFruitBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedDoublePlantBlock;
 import com.kltyton.eden_realm.common.block.tree.ERFloweringLeavesBlock;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -22,11 +21,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ERHarvestBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ERConstants.MOD_ID);
-    private static final List<ERBlockEntry> ENTRIES = new ArrayList<>();
+    private static final ERBlockCatalog CATALOG = new ERBlockCatalog();
 
     public static final DeferredBlock<ERFruitBlock.Stacked> TIDE_SONG_COCONUT_GROUND = ground(
             "tide_song_coconut", "Tide Song Coconut", "潮歌椰", ERFruitBlock.Stacked::new);
@@ -92,15 +89,15 @@ public final class ERHarvestBlocks {
     }
 
     public static void register(IEventBus bus) {
-        BLOCKS.register(bus);
+        CATALOG.register(bus);
     }
 
     public static List<ERBlockEntry> entries() {
-        return List.copyOf(ENTRIES);
+        return CATALOG.entries();
     }
 
     public static List<Block> blocks() {
-        return ENTRIES.stream().map(entry -> (Block) entry.block().get()).toList();
+        return CATALOG.blocks();
     }
 
     public static List<DeferredBlock<ERHangingFruitBlock>> fruits() {
@@ -147,8 +144,6 @@ public final class ERHarvestBlocks {
 
     private static <T extends Block> DeferredBlock<T> register(String id, String english, String chinese,
             Function<BlockBehaviour.Properties, ? extends T> factory, Supplier<BlockBehaviour.Properties> properties, boolean item) {
-        DeferredBlock<T> block = BLOCKS.registerBlock(id, factory, properties);
-        ENTRIES.add(new ERBlockEntry(id, english, chinese, block, item));
-        return block;
+        return CATALOG.register(id, english, chinese, factory, properties, item);
     }
 }

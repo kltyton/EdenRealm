@@ -69,16 +69,9 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
-modId = "particlestorm"
-type = "required"
-versionRange = "[${particle_storm_version},)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies."${mod_id}"]]
 modId = "geckolib"
 type = "required"
-versionRange = "[${geckolib_version},)"
+versionRange = "${geckolib_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -92,9 +85,9 @@ side = "BOTH"
 config = "eden_realm.mixins.json"
 
 [[dependencies."${mod_id}"]]
-modId = "bonehitboxlib"
+modId = "kltyton_bedrock_runtime"
 type = "required"
-versionRange = "[${bonehitboxlib_version}]"
+versionRange = "[${kltyton_bedrock_runtime_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -102,5 +95,19 @@ side = "BOTH"
 modId = "kltytonui"
 type = "required"
 versionRange = "[${kltytonui_version},)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies."${mod_id}"]]
+modId = "companion_call"
+type = "required"
+versionRange = "${companion_call_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "lumenfx"
+type = "required"
+versionRange = "[${lumenfx_version},)"
 ordering = "AFTER"
 side = "CLIENT"

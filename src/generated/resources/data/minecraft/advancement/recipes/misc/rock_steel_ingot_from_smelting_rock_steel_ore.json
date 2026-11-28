@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rock_steel_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "eden_realm:rock_steel_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "minecraft:rock_steel_ingot_from_smelting_rock_steel_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_rock_steel_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minecraft:rock_steel_ingot_from_smelting_rock_steel_ore"
+    ]
+  }
+}

@@ -14,7 +14,7 @@
   "features": [
     [],
     [
-      "minecraft:lake_lava_underground"
+      "eden_realm:mainland_lava_lake"
     ],
     [
       "minecraft:amethyst_geode",
@@ -59,11 +59,11 @@
     ],
     [],
     [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
+      "eden_realm:mainland_water_spring",
+      "eden_realm:mainland_lava_spring"
     ],
     [
-      "minecraft:glow_lichen",
+      "eden_realm:mainland_glow_lichen",
       "eden_realm:icy_rolling_hills_ice_pine",
       "eden_realm:icy_rolling_hills_frost_grass"
     ],

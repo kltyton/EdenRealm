@@ -41,15 +41,16 @@ public final class LeafParticleAssetsCheck {
         woods.put("风铃松", "wind_chime_pine");
         woods.put("龙鳞树", "dragon_scale");
         woods.put("王树", "king_tree");
+        woods.put("../落英树/落英树落叶", "fallen_blossom");
 
-        if (woods.size() != 25) {
-            throw new IllegalStateException("Expected 25 leaf particle mappings");
+        if (woods.size() != 26) {
+            throw new IllegalStateException("Expected 26 leaf particle mappings");
         }
         for (Map.Entry<String, String> entry : woods.entrySet()) {
             verifyWood(entry.getKey(), entry.getValue());
         }
         verifyBindings();
-        System.out.println("Leaf particle asset checks passed: 23 species, 25 particle sets, 200 textures");
+        System.out.println("Leaf particle asset checks passed: 24 species, 26 particle sets, 208 textures");
     }
 
     private static void verifyWood(String sourceName, String woodId) throws IOException {

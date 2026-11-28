@@ -69,7 +69,7 @@ public final class CrystalLakeIslandFeature extends Feature<NoneFeatureConfigura
                 for (int y = floor + 1; y <= top; y++) {
                     var state = y == top ? ERTerrainBlocks.EDEN_GRASS_BLOCK.get().defaultBlockState()
                             : y >= top - 2 ? ERTerrainBlocks.EDEN_DIRT.get().defaultBlockState()
-                            : Blocks.STONE.defaultBlockState();
+                            : ERTerrainBlocks.RAW_ROCK.get().defaultBlockState();
                     level.setBlock(new BlockPos(x, y, z), state, 2);
                 }
             }

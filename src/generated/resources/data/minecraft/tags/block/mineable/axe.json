@@ -413,6 +413,24 @@
     "eden_realm:king_tree_sign",
     "eden_realm:king_tree_wall_sign",
     "eden_realm:king_tree_hanging_sign",
-    "eden_realm:king_tree_wall_hanging_sign"
+    "eden_realm:king_tree_wall_hanging_sign",
+    "eden_realm:fallen_blossom_log",
+    "eden_realm:fallen_blossom_wood",
+    "eden_realm:fallen_blossom_stripped_log",
+    "eden_realm:fallen_blossom_stripped_wood",
+    "eden_realm:fallen_blossom_planks",
+    "eden_realm:fallen_blossom_stairs",
+    "eden_realm:fallen_blossom_slab",
+    "eden_realm:fallen_blossom_fence",
+    "eden_realm:fallen_blossom_fence_gate",
+    "eden_realm:fallen_blossom_button",
+    "eden_realm:fallen_blossom_pressure_plate",
+    "eden_realm:fallen_blossom_shelf",
+    "eden_realm:fallen_blossom_door",
+    "eden_realm:fallen_blossom_trapdoor",
+    "eden_realm:fallen_blossom_sign",
+    "eden_realm:fallen_blossom_wall_sign",
+    "eden_realm:fallen_blossom_hanging_sign",
+    "eden_realm:fallen_blossom_wall_hanging_sign"
   ]
 }

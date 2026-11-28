@@ -20,7 +20,6 @@ import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.SurfaceRuleData;
 import net.minecraft.data.worldgen.Carvers;
-import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
@@ -35,7 +34,6 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -75,24 +73,25 @@ public final class IcyBiomeWorldgen {
             new BiomeSpec("icy_rolling_hills", 1, 1, 0),
             new BiomeSpec("glacier_meander", 2, 1, 0),
             new BiomeSpec("crystal_lake_shore", 2, 1, 1),
-            new BiomeSpec("blue_ice_plateau", 1, 0, 1),
+            new BiomeSpec("blue_ice_plateau", 1, 1, 1),
             new BiomeSpec("ice_ridge_valley", 2, 1, 1),
-            new BiomeSpec("icefall_fjord", 1, 0, 1),
-            new BiomeSpec("frozen_fissure", 1, 0, 1),
+            new BiomeSpec("icefall_fjord", 1, 1, 1),
+            new BiomeSpec("frozen_fissure", 1, 1, 1),
             new BiomeSpec("cold_spring_lowland", 2, 2, 0),
             new BiomeSpec("crystal_stone_plain", 1, 1, 2),
             new BiomeSpec("ice_crystal_basin", 2, 1, 1),
-            new BiomeSpec("silver_frost_hills", 0, 0, 0),
-            new BiomeSpec("frost_stream_valley", 0, 0, 0),
-            new BiomeSpec("silver_frost_lakeshore", 0, 0, 0),
-            new BiomeSpec("frost_rock_plateau", 0, 0, 0),
-            new BiomeSpec("snow_ridge_valley", 0, 0, 0),
-            new BiomeSpec("silver_frost_basin", 0, 0, 0));
+            new BiomeSpec("silver_frost_hills", 0, 1, 0),
+            new BiomeSpec("frost_stream_valley", 0, 1, 0),
+            new BiomeSpec("silver_frost_lakeshore", 0, 1, 0),
+            new BiomeSpec("frost_rock_plateau", 0, 1, 0),
+            new BiomeSpec("snow_ridge_valley", 0, 1, 0),
+            new BiomeSpec("silver_frost_basin", 0, 1, 0));
     public static final ResourceKey<NoiseGeneratorSettings> TERRAIN = ResourceKey.create(
             Registries.NOISE_SETTINGS, ERConstants.id("icy_rolling_hills"));
     public static final ResourceKey<LevelStem> DIMENSION = ResourceKey.create(
             Registries.LEVEL_STEM, ERConstants.id("eden_layer"));
     private static final ResourceKey<ConfiguredFeature<?, ?>> ICE_PINE = configured("icy_rolling_hills_ice_pine");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> BIG_ICE_PINE = configured("icy_rolling_hills_big_ice_pine");
     private static final ResourceKey<ConfiguredFeature<?, ?>> FROST_GRASS = configured("icy_rolling_hills_frost_grass");
     private static final ResourceKey<ConfiguredFeature<?, ?>> CRYSTAL_SPIRE = configured("icy_crystal_spire");
     private static final ResourceKey<ConfiguredFeature<?, ?>> CRYSTAL_PILE = configured("icy_crystal_pile");
@@ -102,7 +101,9 @@ public final class IcyBiomeWorldgen {
     private static final ResourceKey<PlacedFeature> ICE_PINE_PLACED = placed("icy_rolling_hills_ice_pine");
     private static final ResourceKey<PlacedFeature> FROST_GRASS_PLACED = placed("icy_rolling_hills_frost_grass");
     private static final ResourceKey<PlacedFeature> ICE_PINE_DENSE = placed("icy_ice_pine_dense");
+    private static final ResourceKey<PlacedFeature> BIG_ICE_PINE_PLACED = placed("big_ice_crystal_pine");
     private static final ResourceKey<PlacedFeature> FROST_GRASS_DENSE = placed("icy_frost_grass_dense");
+    private static final ResourceKey<PlacedFeature> FROST_GRASS_SPARSE = placed("icy_frost_grass_sparse");
     private static final ResourceKey<PlacedFeature> CRYSTAL_SPIRE_PLACED = placed("icy_crystal_spire");
     private static final ResourceKey<PlacedFeature> CRYSTAL_PILE_PLACED = placed("icy_crystal_pile");
     private static final ResourceKey<PlacedFeature> SHORE_FREEZE_PLACED = placed("icy_shore_freeze");
@@ -132,6 +133,7 @@ public final class IcyBiomeWorldgen {
 
     static void configuredFeatures(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         FeatureUtils.register(context, ICE_PINE, ERFeatures.ICY_PINE.get(), pineConfiguration(false));
+        FeatureUtils.register(context, BIG_ICE_PINE, ERFeatures.BIG_ICY_PINE.get(), pineConfiguration(true));
         FeatureUtils.register(context, IceCrystalPineTrees.SINGLE, ERFeatures.ICE_CRYSTAL_PINE.get(), pineConfiguration(false));
         FeatureUtils.register(context, IceCrystalPineTrees.PAIRED, ERFeatures.BIG_ICE_CRYSTAL_PINE.get(), pineConfiguration(true));
         FeatureUtils.register(context, FROST_GRASS, Feature.SIMPLE_BLOCK,
@@ -174,20 +176,31 @@ public final class IcyBiomeWorldgen {
                 PlacementUtils.filteredByBlockSurvival(ERBlocks.woodBlocks(ERWoodSet.ICE_CRYSTAL_PINE).sapling().get()),
                 BiomeFilter.biome());
 
-        var onEdenGrass = BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+        PlacementUtils.register(context, BIG_ICE_PINE_PLACED, features.getOrThrow(BIG_ICE_PINE),
+                NoiseThresholdCountPlacement.of(0.05, 0, 1),
+                InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_NO_LEAVES,
+                PlacementUtils.filteredByBlockSurvival(ERBlocks.woodBlocks(ERWoodSet.ICE_CRYSTAL_PINE).sapling().get()),
+                BiomeFilter.biome());
+
+        var onColdGround = BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), ERTerrainBlocks.EDEN_GRASS_BLOCK.get())));
+                BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(),
+                        ERTerrainBlocks.EDEN_GRASS_BLOCK.get(), Blocks.SNOW_BLOCK)));
         PlacementUtils.register(context, FROST_GRASS_PLACED, features.getOrThrow(FROST_GRASS),
                 CountPlacement.of(8), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP,
-                onEdenGrass, BiomeFilter.biome());
+                onColdGround, BiomeFilter.biome());
         PlacementUtils.register(context, FROST_GRASS_DENSE, features.getOrThrow(FROST_GRASS),
                 CountPlacement.of(20), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP,
-                onEdenGrass, BiomeFilter.biome());
+                onColdGround, BiomeFilter.biome());
+
+        PlacementUtils.register(context, FROST_GRASS_SPARSE, features.getOrThrow(FROST_GRASS),
+                RarityFilter.onAverageOnceEvery(4), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP,
+                onColdGround, BiomeFilter.biome());
         var onFrozenGround = BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
                 BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(),
                         ERTerrainBlocks.EDEN_GRASS_BLOCK.get(), ERTerrainBlocks.ICE_CRYSTAL_ROCK.get(),
-                        Blocks.STONE, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE)));
+                        ERTerrainBlocks.RAW_ROCK.get(), Blocks.STONE, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE)));
         PlacementUtils.register(context, CRYSTAL_SPIRE_PLACED, features.getOrThrow(CRYSTAL_SPIRE),
                 RarityFilter.onAverageOnceEvery(6), InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP,
                 onFrozenGround, BiomeFilter.biome());
@@ -207,21 +220,21 @@ public final class IcyBiomeWorldgen {
         }
     }
 
+    private static ResourceKey<PlacedFeature> frostGrass(BiomeSpec spec) {
+        if (spec.id().equals("frozen_fissure")) return FROST_GRASS_SPARSE;
+        return spec.grass() == 2 ? FROST_GRASS_DENSE : FROST_GRASS_PLACED;
+    }
     private static Biome biome(BootstrapContext<Biome> context, BiomeSpec spec) {
         var generation = new BiomeGenerationSettings.Builder(
                 context.lookup(Registries.PLACED_FEATURE), context.lookup(Registries.CONFIGURED_CARVER));
         generation.addCarver(Carvers.CAVE);
         generation.addCarver(Carvers.CAVE_EXTRA_UNDERGROUND);
         generation.addCarver(Carvers.CANYON);
-        if (BIOMES.indexOf(spec) < 10) {
-            generation.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND);
-            BiomeDefaultFeatures.addDefaultCrystalFormations(generation);
-            BiomeDefaultFeatures.addDefaultMonsterRoom(generation);
-            BiomeDefaultFeatures.addDefaultUndergroundVariety(generation);
-            BiomeDefaultFeatures.addDefaultSprings(generation);
-            BiomeDefaultFeatures.addDefaultOres(generation);
-            BiomeDefaultFeatures.addDefaultSoftDisks(generation);
-        }
+        MainlandSubsurfaceWorldgen.addToBiome(generation);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(generation);
+        BiomeDefaultFeatures.addDefaultMonsterRoom(generation);
+        BiomeDefaultFeatures.addDefaultOres(generation);
+        BiomeDefaultFeatures.addDefaultSoftDisks(generation);
         generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, FJORD_FALLS_PLACED);
         if (spec.id().equals("crystal_lake_shore") || spec.id().equals("silver_frost_lakeshore")) {
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, LAKE_ISLAND_PLACED);
@@ -231,9 +244,12 @@ public final class IcyBiomeWorldgen {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION,
                     spec.pine() == 2 ? ICE_PINE_DENSE : ICE_PINE_PLACED);
         }
+        if (spec.id().equals("ice_ridge_valley") || spec.id().equals("ice_crystal_basin")) {
+            generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, BIG_ICE_PINE_PLACED);
+        }
+        TreeWorldgen.addBiomeTrees(generation, spec.id());
         if (spec.grass() > 0) {
-            generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION,
-                    spec.grass() == 2 ? FROST_GRASS_DENSE : FROST_GRASS_PLACED);
+            generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, frostGrass(spec));
         }
         if (spec.crystal() > 0) {
             generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, CRYSTAL_SPIRE_PLACED);
@@ -256,22 +272,19 @@ public final class IcyBiomeWorldgen {
         IcyTerrainDensity.Terrain terrain = IcyTerrainDensity.create(context.lookup(Registries.NOISE));
         NoiseRouter router = shapedRouter(vanilla, terrain);
 
-        var grass = SurfaceRules.state(ERTerrainBlocks.EDEN_GRASS_BLOCK.get().defaultBlockState()
-                .setValue(SnowyBlock.SNOWY, false));
         var dirt = SurfaceRules.state(ERTerrainBlocks.EDEN_DIRT.get().defaultBlockState());
-        var stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+        var stone = SurfaceRules.state(ERTerrainBlocks.RAW_ROCK.get().defaultBlockState());
         var andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
         var packedIce = SurfaceRules.state(Blocks.PACKED_ICE.defaultBlockState());
         var blueIce = SurfaceRules.state(Blocks.BLUE_ICE.defaultBlockState());
         var snow = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
         var gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
-        var crystalRock = SurfaceRules.state(ERTerrainBlocks.ICE_CRYSTAL_ROCK.get().defaultBlockState());
         var biomes = context.lookup(Registries.BIOME);
         var top = SurfaceRules.sequence(
                 SurfaceRules.ifTrue(SurfaceRules.not(SurfaceRules.waterBlockCheck(0, 0)), gravel),
                 SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes, biomeKey("crystal_stone_plain")),
                         SurfaceRules.sequence(
-                                SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.SURFACE, 0.15), crystalRock),
+                                SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.SURFACE, 0.15), stone),
                                 SurfaceRules.ifTrue(SurfaceRules.steep(), stone))),
                 SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes, biomeKey("blue_ice_plateau"), biomeKey("frost_rock_plateau")),
                         SurfaceRules.sequence(
@@ -294,9 +307,18 @@ public final class IcyBiomeWorldgen {
                         SurfaceRules.ifTrue(SurfaceRules.steep(), packedIce)),
                 SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes, biomeKey("ice_crystal_basin"), biomeKey("silver_frost_basin")),
                         SurfaceRules.ifTrue(SurfaceRules.steep(), stone)),
+                SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes,
+                        biomeKey("icy_rolling_hills"), biomeKey("glacier_meander"),
+                        biomeKey("crystal_lake_shore"), biomeKey("blue_ice_plateau"),
+                        biomeKey("ice_ridge_valley"), biomeKey("icefall_fjord"),
+                        biomeKey("frozen_fissure"), biomeKey("cold_spring_lowland"),
+                        biomeKey("crystal_stone_plain"), biomeKey("ice_crystal_basin"),
+                        biomeKey("silver_frost_hills"), biomeKey("frost_stream_valley"),
+                        biomeKey("silver_frost_lakeshore"), biomeKey("frost_rock_plateau"),
+                        biomeKey("snow_ridge_valley"), biomeKey("silver_frost_basin")), snow),
                 SurfaceRules.ifTrue(SurfaceRules.steep(), stone),
                 SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.SURFACE, -0.54, -0.48), dirt),
-                grass);
+                snow);
         var surface = SurfaceRules.sequence(
                 SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), SurfaceRules.sequence(
                         SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, top),
@@ -304,10 +326,11 @@ public final class IcyBiomeWorldgen {
                                 SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes,
                                         biomeKey("blue_ice_plateau")), SurfaceRules.sequence(
                                                 SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.SURFACE_SECONDARY, 0.35), packedIce), stone)),
+                                SurfaceRules.ifTrue(SurfaceRules.steep(), stone),
                                 dirt)))),
                 SurfaceRuleData.overworld(context.lookup(Registries.BIOME)));
         context.register(TERRAIN, new NoiseGeneratorSettings(
-                NoiseSettings.create(-64, 384, 1, 2), Blocks.STONE.defaultBlockState(),
+                NoiseSettings.create(-64, 384, 1, 2), ERTerrainBlocks.RAW_ROCK.get().defaultBlockState(),
                 Blocks.WATER.defaultBlockState(), router, surface,
                 new OverworldBiomeBuilder().spawnTarget(), 63, false, false, true, false));
     }

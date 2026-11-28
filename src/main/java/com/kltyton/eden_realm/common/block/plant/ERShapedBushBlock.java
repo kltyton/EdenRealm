@@ -17,15 +17,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public final class ERShapedBushBlock extends VegetationBlock implements BonemealableBlock {
+public class ERShapedBushBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<ERShapedBushBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.DOUBLE.fieldOf("shape_width").forGetter(block -> block.shapeWidth),
                     Codec.DOUBLE.fieldOf("shape_height").forGetter(block -> block.shapeHeight),
                     propertiesCodec())
             .apply(instance, ERShapedBushBlock::new));
 
-    private final double shapeWidth;
-    private final double shapeHeight;
+    protected final double shapeWidth;
+    protected final double shapeHeight;
     private final VoxelShape shape;
 
     public ERShapedBushBlock(double shapeWidth, double shapeHeight, BlockBehaviour.Properties properties) {
@@ -36,7 +36,7 @@ public final class ERShapedBushBlock extends VegetationBlock implements Bonemeal
     }
 
     @Override
-    public MapCodec<ERShapedBushBlock> codec() {
+    public MapCodec<? extends ERShapedBushBlock> codec() {
         return CODEC;
     }
 

@@ -1,7 +1,7 @@
 package com.kltyton.eden_realm.common.block.fruit;
 
 import com.kltyton.eden_realm.ERConstants;
-import com.kltyton.bonehitboxlib.api.block.shape.ModelShapeProvider;
+import com.kltyton.bedrockruntime.api.block.shape.ModelShapeProvider;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;

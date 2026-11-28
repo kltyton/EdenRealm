@@ -13,6 +13,9 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
@@ -62,6 +65,16 @@ public final class ERItems {
             "plains_villager_spawn_egg", SpawnEggItem::new,
             properties -> properties.spawnEgg(EREntityTypes.PLAINS_VILLAGER.get()));
 
+    public static final DeferredItem<SpawnEggItem> ICE_CRYSTAL_PEGASUS_SPAWN_EGG = ITEMS.registerItem(
+            "ice_crystal_pegasus_spawn_egg", SpawnEggItem::new,
+            properties -> properties.spawnEgg(EREntityTypes.ICE_CRYSTAL_PEGASUS.get()));
+
+    public static final DeferredItem<Item> DOUBLE_SADDLE = ITEMS.registerItem("double_saddle", Item::new,
+            properties -> properties.stacksTo(1).component(DataComponents.EQUIPPABLE,
+                    Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(SoundEvents.HORSE_SADDLE)
+                            .setAllowedEntities(EREntityTypes.ICE_CRYSTAL_PEGASUS.get()).setEquipOnInteract(true)
+                            .setCanBeSheared(true).setShearingSound(SoundEvents.SADDLE_UNEQUIP).build()));
+
     static {
         for (ERWoodSet wood : ERWoodSet.values()) {
             WOOD_ITEMS.put(wood, registerWoodItems(wood));
@@ -78,7 +91,9 @@ public final class ERItems {
 
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
+        com.kltyton.eden_realm.registry.content.item.ERCoconutItems.register(modEventBus);
         com.kltyton.eden_realm.registry.content.item.ERToolItems.register(modEventBus);
+        com.kltyton.eden_realm.registry.content.item.ERMaterialItems.register(modEventBus);
     }
 
     public static WoodItems woodItems(ERWoodSet wood) {

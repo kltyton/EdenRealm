@@ -113,7 +113,8 @@ public final class TerrainEditorController {
     public long liveCacheHits() { return liveCacheHits; }
     public double liveComputeMillis() { return liveComputeMillis; }
     public TerrainRealtimePreview.Frame realtimeFrame() {
-        return com.kltyton.eden_realm.world.terrain.SkyLandformDensity.BIOMES.contains(selectedBiome) ? null : realtimeFrame;
+        return com.kltyton.eden_realm.world.terrain.SkyLandformDensity.BIOMES.contains(selectedBiome)
+                || realtimeFrame == null || realtimeFrame.revision() != generation ? null : realtimeFrame;
     }
     public int previewSeaLevel() {
         return com.kltyton.eden_realm.world.terrain.SkyLandformDensity.BIOMES.contains(selectedBiome) ? -64 : previewField.seaLevel();
@@ -194,7 +195,12 @@ public final class TerrainEditorController {
     }
 
     private void cancelView() {
+        if (quickCancellation != null) quickCancellation.set(true);
+        quickCancellation = null;
+        quick = null;
         if (viewCancellation != null) viewCancellation.set(true);
+        viewCancellation = null;
+        viewWork = null;
         if (viewChunks != null) viewChunks.cancel();
         viewChunks = null;
         viewPrepared = false;
@@ -219,11 +225,14 @@ public final class TerrainEditorController {
         AtomicBoolean cancelled = new AtomicBoolean();
         viewCancellation = cancelled;
         BlockPos center = new BlockPos(region.chunkX() * 16, 96, region.chunkZ() * 16);
-        viewWork = TerrainQuickPreview.sample(previewField, selectedBiome,
+        var work = TerrainQuickPreview.sample(previewField, selectedBiome,
                 pack().withSeed(previewSeed), region.chunks(), center, 512, cancelled::get)
-                .thenCompose(sample -> previewRenderer.renderSurface(sample.snapshot(), current, cancelled::get))
-                .whenComplete((ready, failure) -> minecraft.execute(() -> {
+                .thenCompose(sample -> previewRenderer.renderSurface(sample.snapshot(), current, cancelled::get));
+        viewWork = work;
+        work.whenComplete((ready, failure) -> minecraft.execute(() -> {
+                    if (viewCancellation != cancelled) return;
                     viewWork = null;
+                    viewCancellation = null;
                     if (closed || cancelled.get() || current != generation || !region.equals(viewRegion)) return;
                     if (failure == null) {
                         nativeFrame = ready;
@@ -247,9 +256,12 @@ public final class TerrainEditorController {
         viewChunks = TerrainPreviewChunks.generate(context.worldgenLoadContext(), selectedBiome,
                 pack().withSeed(previewSeed), region.chunks(),
                 new BlockPos(region.chunkX() * 16, 96, region.chunkZ() * 16), cancelled);
-        viewWork = viewChunks.complete().thenCompose(area -> previewRenderer.render(area, current, cancelled::get))
-                .whenComplete((complete, failure) -> minecraft.execute(() -> {
+        var work = viewChunks.complete().thenCompose(area -> previewRenderer.render(area, current, cancelled::get));
+        viewWork = work;
+        work.whenComplete((complete, failure) -> minecraft.execute(() -> {
+                    if (viewCancellation != cancelled) return;
                     viewWork = null;
+                    viewCancellation = null;
                     if (closed || cancelled.get() || current != generation || !region.equals(viewRegion)) return;
                     viewChunks = null;
                     if (failure != null) {
@@ -365,7 +377,7 @@ public final class TerrainEditorController {
         work.whenComplete((ready, failure) -> minecraft.execute(() -> {
             if (realtimeWork != work) return;
             realtimeWork = null;
-            if (closed || cancelled.get() || previewField != field) return;
+            if (closed || cancelled.get() || previewField != field || current != generation) return;
             if (failure != null) {
                 error = failure;
                 EdenRealm.LOGGER.error("Realtime block terrain failed for {}", biome, failure);
@@ -377,6 +389,7 @@ public final class TerrainEditorController {
 
     private void resetRealtime() {
         if (realtimeCancellation != null) realtimeCancellation.set(true);
+        realtimePreview.cancel();
         realtimeWork = null; realtimeFrame = null; realtimeRequestedGeneration = -1;
         realtimePreview = new TerrainRealtimePreview(previewField);
     }
@@ -404,23 +417,21 @@ public final class TerrainEditorController {
             installQuick(new QuickRendered(cached.center(), new ProceduralPreview.Frame(current, surface, null,
                     Map.of(), null, cached.digest())), biome, region, sampledCenterEpoch);
             liveComputeMillis = (System.nanoTime() - started) / 1_000_000.0;
+            quickCancellation = null;
             return;
         }
-        var immediate = TerrainQuickPreview.sampleReady(previewField, biome, snapshot, chunks, center, 32);
-        if (immediate != null) {
-            var ready = new QuickRendered(immediate.center(), TerrainLiveSurface.frame(immediate.snapshot(), snapshot, current));
-            cacheQuick(key, ready);
-            installQuick(ready, biome, region, sampledCenterEpoch);
-            liveComputeMillis = (System.nanoTime() - started) / 1_000_000.0;
-            return;
-        }
-        quick = TerrainQuickPreview.sample(previewField, biome, snapshot,
+        liveComputeMillis = 0;
+        var work = TerrainQuickPreview.sample(previewField, biome, snapshot,
                 chunks, center, 32, cancelled::get)
-                .thenApply(sample -> new QuickRendered(sample.center(), TerrainLiveSurface.frame(sample.snapshot(), snapshot, current)))
-                .whenComplete((ready, failure) -> minecraft.execute(() -> {
+                .thenApplyAsync(sample -> new QuickRendered(sample.center(), TerrainLiveSurface.frame(sample.snapshot(), snapshot, current)),
+                        net.minecraft.util.Util.backgroundExecutor().forName("eden_quick_preview"));
+        quick = work;
+        work.whenComplete((ready, failure) -> minecraft.execute(() -> {
+                    if (quickCancellation != cancelled) return;
                     quick = null;
-                    if (closed || cancelled.get() || epoch != previewEpoch) return;
-                    if ((region == null) != (viewRegion == null)) return;
+                    quickCancellation = null;
+                    if (closed || cancelled.get() || epoch != previewEpoch || current != generation) return;
+                    if (!java.util.Objects.equals(region, viewRegion)) return;
                     if (failure == null) {
                         cacheQuick(key, ready);
                         installQuick(ready, biome, region, sampledCenterEpoch);
@@ -481,12 +492,15 @@ public final class TerrainEditorController {
             refinementCancellation = cancelled;
             String biome = selectedBiome;
             TerrainPack snapshot = pack().withSeed(previewSeed);
-            refinement = TerrainQuickPreview.sample(previewField, biome,
+            var work = TerrainQuickPreview.sample(previewField, biome,
                     snapshot, previewChunks, centers.get(biome), 512, cancelled::get)
                     .thenCompose(sample -> preciseSnapshot(context.worldgenLoadContext(), biome, snapshot, sample.center(), cancelled)
-                            .thenCompose(precise -> previewRenderer.renderWithDetail(sample.snapshot(), precise, current, cancelled::get)))
-                    .whenComplete((ready, failure) -> minecraft.execute(() -> {
+                            .thenCompose(precise -> previewRenderer.renderWithDetail(sample.snapshot(), precise, current, cancelled::get)));
+            refinement = work;
+            work.whenComplete((ready, failure) -> minecraft.execute(() -> {
+                        if (refinementCancellation != cancelled) return;
                         refinement = null;
+                        refinementCancellation = null;
                         if (closed || cancelled.get() || current != generation) return;
                         error = failure;
                         if (failure == null) { nativeFrame = ready; overviewFrame = ready; shownGeneration = current; detailed = true;
@@ -540,6 +554,7 @@ public final class TerrainEditorController {
         active.result().whenComplete((ready, failure) -> minecraft.execute(() -> {
             if (closed || wholeWork != active || current != generation) return;
             wholeWork = null;
+            if (!active.resourcesCurrent()) { wholeGeneration = -1; return; }
             if (failure == null) {
                 wholeSurface = ready;
                 fullGeneration = current; detailed = true;
@@ -555,12 +570,15 @@ public final class TerrainEditorController {
     }
 
     private static long surfaceBytes(BlockSurfaceRenderer.Surface surface) {
-        return surface.palette().length * 4L + surface.tiles().stream().mapToLong(tile -> 4L * (tile.heights().length + tile.ranges().length + tile.runs().length)).sum();
+        return surface.palette().length * 4L + surface.tiles().stream().mapToLong(tile ->
+                4L * (tile.heights().length + tile.ranges().length + tile.runs().length + tile.owners().length)
+                        + tile.modelTiles().stream().mapToLong(model -> model.mesh().length).sum()).sum();
     }
 
     public void close() {
         closed = true;
         if (realtimeCancellation != null) realtimeCancellation.set(true);
+        realtimePreview.cancel();
         realtimeWork = null; realtimeFrame = null;
         if (wholeWork != null) wholeWork.cancel();
         wholeWork = null; wholeSurface = null;
@@ -588,6 +606,17 @@ public final class TerrainEditorController {
 
     private void schedulePreview(boolean keepView) {
         generation++;
+        if (realtimeCancellation != null) realtimeCancellation.set(true);
+        realtimeCancellation = null;
+        realtimeWork = null;
+        realtimeRequestedGeneration = -1;
+        if (previewChunks > TerrainPreviewChunks.MAX_DETAIL_CHUNKS
+                || com.kltyton.eden_realm.world.terrain.SkyLandformDensity.BIOMES.contains(selectedBiome)) {
+            realtimePreview.cancel();
+        }
+        if (quickCancellation != null) quickCancellation.set(true);
+        quickCancellation = null;
+        quick = null;
         if (wholeWork != null) wholeWork.cancel();
         wholeWork = null; wholeSurface = null; wholeGeneration = -1;
         overviewFrame = null;
@@ -596,6 +625,8 @@ public final class TerrainEditorController {
         if (!keepView) viewRegion = null;
         viewIdleTicks = 0;
         if (refinementCancellation != null) refinementCancellation.set(true);
+        refinementCancellation = null;
+        refinement = null;
         if (request != null) request.cancel();
         request = null;
         error = null;

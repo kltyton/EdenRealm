@@ -7,6 +7,10 @@ import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERHarvestBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMeadowBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMineralBlocks;
+import com.kltyton.eden_realm.registry.content.item.ERMaterialItems;
+import com.kltyton.eden_realm.registry.content.item.ERToolItems;
 import com.kltyton.eden_realm.registry.tag.ERTags;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -30,12 +34,19 @@ public final class ERItemTagsProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
+        tag(ERTags.Items.MOUNT_EQUIPMENT).add(ERItems.DOUBLE_SADDLE.getKey());
         tag(ItemTags.LEAVES).add(ERItems.HONEY_MAPLE_RED_LEAVES.getKey());
         tag(ERTags.Items.EDEN_REALM_LEAVES).add(ERItems.HONEY_MAPLE_RED_LEAVES.getKey());
         tag(ItemTags.LEAVES).add(ERItems.HONEY_MAPLE_ORANGE_LEAVES.getKey());
         tag(ERTags.Items.EDEN_REALM_LEAVES).add(ERItems.HONEY_MAPLE_ORANGE_LEAVES.getKey());
-        tag(com.kltyton.eden_realm.registry.content.item.ERToolItems.ROCK_STEEL_REPAIR);
-        tag(com.kltyton.eden_realm.registry.content.item.ERToolItems.SINKING_STAR_REPAIR);
+        tag(ERToolItems.PRIMAL_RADIANCE_REPAIR).add(ERMaterialItems.PRIMAL_RADIANCE_INGOT.getKey());
+        tag(ERToolItems.ROCK_STEEL_REPAIR).add(ERMaterialItems.ROCK_STEEL_INGOT.getKey());
+        tag(ERToolItems.SINKING_STAR_REPAIR).add(ERMaterialItems.SINKING_STAR_INGOT.getKey());
+        tag(Tags.Items.INGOTS).add(ERMaterialItems.PRIMAL_RADIANCE_INGOT.getKey())
+                .add(ERMaterialItems.ROCK_STEEL_INGOT.getKey()).add(ERMaterialItems.SINKING_STAR_INGOT.getKey());
+        tag(Tags.Items.RAW_MATERIALS).add(ERMaterialItems.RAW_PRIMAL_RADIANCE.getKey())
+                .add(ERMaterialItems.RAW_ROCK_STEEL.getKey()).add(ERMaterialItems.RAW_SINKING_STAR.getKey());
+        ERMineralBlocks.entries().forEach(entry -> tag(Tags.Items.STORAGE_BLOCKS).add(ERItems.contentItem(entry.id()).getKey()));
         for (var tool : com.kltyton.eden_realm.registry.content.item.ERToolItems.entries()) {
             tag(tool.tag()).add(tool.item().getKey());
         }
@@ -125,9 +136,12 @@ public final class ERItemTagsProvider extends ItemTagsProvider {
                 .add(ERItems.contentItem("grass_covered_raw_rock").getKey())
                 .add(ERItems.contentItem("grass_covered_floating_island_rock").getKey());
         tag(ItemTags.SAND)
+                .add(ERItems.contentItem("eroded_sand").getKey())
+                .add(ERItems.contentItem("seaweed_sand").getKey())
                 .add(ERItems.contentItem("coast_sand").getKey())
                 .add(ERItems.contentItem("amber_sand").getKey())
-                .add(ERItems.contentItem("oasis_sand").getKey());
+                .add(ERItems.contentItem("oasis_sand").getKey())
+                .add(ERItems.contentItem("star_sand").getKey());
         tag(ItemTags.TURTLE_FOOD)
                 .add(ERItems.contentItem("bubble_grass").getKey())
                 .add(ERItems.contentItem("blue_court_seagrass").getKey())
@@ -135,6 +149,15 @@ public final class ERItemTagsProvider extends ItemTagsProvider {
 
         var smallFlowers = tag(BlockItemTags.SMALL_FLOWERS.item());
         var flowers = tag(BlockItemTags.FLOWERS.item());
+        ERMeadowBlocks.smallFlowers().forEach(holder -> {
+            var key = ERItems.contentItem(holder.getId().getPath()).getKey();
+            smallFlowers.add(key);
+            flowers.add(key);
+        });
+        ERMeadowBlocks.tallFlowers().forEach(holder -> {
+            var key = ERItems.contentItem(holder.getId().getPath()).getKey();
+            flowers.add(key);
+        });
         for (String id : List.of(
                 ERSkyBlocks.CLOUD_CROWN_FLOWER.getKey().identifier().getPath(),
                 ERPlantBlocks.DUSKY_PURPLE_FOREST_FLOWER.getKey().identifier().getPath(),

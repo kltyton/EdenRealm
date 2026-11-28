@@ -5,7 +5,6 @@ import com.kltyton.eden_realm.common.block.building.ERConnectedPillarBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERDirtPathBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERFarmlandBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERGrassBlock;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -16,11 +15,9 @@ import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ERTerrainBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ERConstants.MOD_ID);
-    private static final List<ERBlockEntry> ENTRIES = new ArrayList<>();
+    private static final ERBlockCatalog CATALOG = new ERBlockCatalog();
 
     public static final DeferredBlock<Block> WEATHERED_ROCK = simple("weathered_rock", "Weathered Rock", "风化岩", Blocks.STONE);
     public static final DeferredBlock<Block> ROOTED_ROCK = simple("rooted_rock", "Rooted Rock", "根岩", Blocks.STONE);
@@ -100,25 +97,37 @@ public final class ERTerrainBlocks {
             "amber_crystal_block", "Amber Crystal Block", "琥珀结晶", Blocks.AMETHYST_BLOCK);
     public static final SandstoneSet AMBER = sandstoneSet("amber", "Amber", "琥珀", 0xFFE4A64A);
     public static final SandstoneSet OASIS = sandstoneSet("oasis", "Oasis", "绿洲", 0xFFE6CF8D);
+    public static final SandstoneSet STAR = sandstoneSet("star", "Star", "星", 0xFFBEBACF);
+    public static final SandstoneSet ERODED = sandstoneSet("eroded", "Eroded", "水蚀", 0xFFE3D19A);
+    public static final DeferredBlock<ERConnectedPillarBlock> ERODED_SANDSTONE_PILLAR = register(
+            "eroded_sandstone_pillar", "Eroded Sandstone Pillar", "水蚀砂岩柱",
+            ERConnectedPillarBlock::new, copyOf(Blocks.QUARTZ_PILLAR));
+    public static final DeferredBlock<ERConnectedPillarBlock> COAST_SANDSTONE_PILLAR = register(
+            "coast_sandstone_pillar", "Coast Sandstone Pillar", "海岸砂岩柱",
+            ERConnectedPillarBlock::new, copyOf(Blocks.QUARTZ_PILLAR));
+    public static final DeferredBlock<ERConnectedPillarBlock> AMBER_SANDSTONE_PILLAR = register(
+            "amber_sandstone_pillar", "Amber Sandstone Pillar", "琥珀砂岩柱",
+            ERConnectedPillarBlock::new, copyOf(Blocks.QUARTZ_PILLAR));
+    public static final DeferredBlock<ERConnectedPillarBlock> OASIS_SANDSTONE_PILLAR = register(
+            "oasis_sandstone_pillar", "Oasis Sandstone Pillar", "绿洲砂岩柱",
+            ERConnectedPillarBlock::new, copyOf(Blocks.QUARTZ_PILLAR));
+    public static final DeferredBlock<ERConnectedPillarBlock> STAR_SANDSTONE_PILLAR = register(
+            "star_sandstone_pillar", "Star Sandstone Pillar", "星砂岩柱",
+            ERConnectedPillarBlock::new, copyOf(Blocks.QUARTZ_PILLAR));
     public static final DeferredBlock<Block> SUN_ROCK = simple("sun_rock", "Sun Rock", "烈阳岩", Blocks.STONE);
     public static final DeferredBlock<Block> SPRING_STONE = simple(
             "spring_stone", "Spring Stone", "泉眼石", Blocks.STONE);
-    public static final DeferredBlock<Block> ERODED_SANDSTONE = simple(
-            "eroded_sandstone", "Eroded Sandstone", "水蚀砂岩", Blocks.SANDSTONE);
+    public static final DeferredBlock<Block> ERODED_SANDSTONE = ERODED.sandstone();
 
     private ERTerrainBlocks() {
     }
 
     public static void register(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
+        CATALOG.register(modEventBus);
     }
 
     public static List<ERBlockEntry> entries() {
-        return List.copyOf(ENTRIES);
-    }
-
-    public static List<Block> blocks() {
-        return BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+        return CATALOG.entries();
     }
 
     private static DeferredBlock<Block> simple(String id, String englishName, String chineseName, Block source) {
@@ -157,7 +166,7 @@ public final class ERTerrainBlocks {
         DeferredBlock<Block> chiseled = simple(
                 "chiseled_" + prefix + "_sandstone",
                 "Chiseled " + englishPrefix + " Sandstone",
-                "雕纹" + chinesePrefix + "砂岩",
+                (prefix.equals("star") ? "錾制" : "雕纹") + chinesePrefix + "砂岩",
                 Blocks.CHISELED_SANDSTONE);
         return new SandstoneSet(sand, sandstone, smooth, cut, chiseled);
     }
@@ -172,9 +181,7 @@ public final class ERTerrainBlocks {
             String chineseName,
             Function<BlockBehaviour.Properties, ? extends T> factory,
             Supplier<BlockBehaviour.Properties> properties) {
-        DeferredBlock<T> block = BLOCKS.registerBlock(id, factory, properties);
-        ENTRIES.add(new ERBlockEntry(id, englishName, chineseName, block, true));
-        return block;
+        return CATALOG.register(id, englishName, chineseName, factory, properties);
     }
 
     public record SandstoneSet(

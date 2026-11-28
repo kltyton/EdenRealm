@@ -2,6 +2,8 @@ package com.kltyton.eden_realm.data.worldgen;
 
 import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.registry.ERFeatures;
+import com.kltyton.eden_realm.registry.EREntityTypes;
+import net.minecraft.world.entity.MobCategory;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
 import com.kltyton.eden_realm.world.terrain.IcyLandformDensity;
@@ -40,7 +42,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 
-/** Terrain and water for the sky layer; vegetation and access mechanics are separate content. */
+/** Terrain, surface water and terrace flowers for the sky layer. */
 public final class SkyBiomeWorldgen {
     public static final ResourceKey<LevelStem> DIMENSION = ResourceKey.create(Registries.LEVEL_STEM, ERConstants.id("sky_layer"));
     public static final ResourceKey<DimensionType> DIMENSION_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, ERConstants.id("sky_layer"));
@@ -84,11 +86,15 @@ public final class SkyBiomeWorldgen {
             var generation = new BiomeGenerationSettings.Builder(context.lookup(Registries.PLACED_FEATURE),
                     context.lookup(Registries.CONFIGURED_CARVER));
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, WATER_PLACED);
+            TreeWorldgen.addBiomeTrees(generation, id);
             context.register(biome(id), new Biome.BiomeBuilder().hasPrecipitation(true)
                     .temperature(0.6F).downfall(0.5F).setAttribute(EnvironmentAttributes.SKY_COLOR, 0x93C8F3)
-                    .setAttribute(EnvironmentAttributes.CLOUD_HEIGHT, 112.33F)
+                    .setAttribute(EnvironmentAttributes.CLOUD_HEIGHT, 192.33F)
                     .specialEffects(new BiomeSpecialEffects.Builder().waterColor(0x68A9DF).build())
-                    .mobSpawnSettings(new MobSpawnSettings.Builder().build()).generationSettings(generation.build()).build());
+                    .mobSpawnSettings(new MobSpawnSettings.Builder()
+                            .addSpawn(MobCategory.CREATURE, 5,
+                                    new MobSpawnSettings.SpawnerData(EREntityTypes.ICE_CRYSTAL_PEGASUS.get(), 2, 6))
+                            .build()).generationSettings(generation.build()).build());
         }
     }
     private static ResourceKey<Biome> biome(String id) { return ResourceKey.create(Registries.BIOME, ERConstants.id(id)); }
@@ -113,7 +119,7 @@ public final class SkyBiomeWorldgen {
                 rock);
         context.register(TERRAIN, new NoiseGeneratorSettings(NoiseSettings.create(SkyLandformDensity.MIN_Y, SkyLandformDensity.HEIGHT, 1, 2),
                 ERTerrainBlocks.FLOATING_ISLAND_ROCK.get().defaultBlockState(), Blocks.AIR.defaultBlockState(),
-                router(context.lookup(Registries.NOISE), null), surface, java.util.List.of(), -64, true, false, false, false));
+                router(context.lookup(Registries.NOISE), null), surface, java.util.List.of(), -64, false, false, false, false));
     }
     public static NoiseGeneratorSettings tunedNoiseSettings(HolderGetter.Provider registries, TerrainPack pack) {
         var base = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(TERRAIN).value();
@@ -132,7 +138,10 @@ public final class SkyBiomeWorldgen {
         }
         if (entries.isEmpty()) throw new IllegalArgumentException("At least one sky biome must be enabled");
         entries.add(Pair.of(Climate.parameters(Climate.Parameter.point((float) IcyLandformDensity.climate(
-                SkyLandformDensity.BIOMES.size(), SkyLandformDensity.ALL_BIOMES.size())), any, any, any, any, any, 0),
+                SkyLandformDensity.SCATTERED_INDEX, SkyLandformDensity.ALL_BIOMES.size())), any, any, any, any, any, 0),
+                lookup.getOrThrow(biome(SkyLandformDensity.SCATTERED_ISLETS))));
+        entries.add(Pair.of(Climate.parameters(Climate.Parameter.point((float) IcyLandformDensity.climate(
+                SkyLandformDensity.AIRSPACE_INDEX, SkyLandformDensity.ALL_BIOMES.size())), any, any, any, any, any, 0),
                 lookup.getOrThrow(biome(SkyLandformDensity.AIRSPACE))));
         return MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(entries));
     }

@@ -1,8 +1,8 @@
 package com.kltyton.eden_realm.common.block.shape;
 
-import com.kltyton.bonehitboxlib.api.block.shape.ModelShapeProvider;
+import com.kltyton.bedrockruntime.api.block.shape.ModelShapeProvider;
 
-import com.kltyton.bonehitboxlib.api.block.shape.ModelShapeCache;
+import com.kltyton.bedrockruntime.api.block.shape.ModelShapeCache;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;

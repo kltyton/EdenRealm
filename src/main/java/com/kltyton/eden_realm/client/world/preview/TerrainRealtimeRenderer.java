@@ -44,7 +44,7 @@ import org.lwjgl.system.MemoryUtil;
 /** Resolves current height and material fields on the GPU, then draws individual textured block surfaces. */
 public final class TerrainRealtimeRenderer implements AutoCloseable {
     public record Statistics(long revision, int width, long columns, boolean drawn, String digest) { }
-    private static final int FAMILIES = 12;
+    private static final int FAMILIES = 13;
     private static BindGroupLayout layout(String... samplers) {
         var builder = BindGroupLayout.builder().withUniform("TerrainLiveParams", UniformType.UNIFORM_BUFFER);
         for (String sampler : samplers) builder.withSampler(sampler);
@@ -167,10 +167,10 @@ public final class TerrainRealtimeRenderer implements AutoCloseable {
     private void captureMaterials() {
         BlockState grass = ERTerrainBlocks.EDEN_GRASS_BLOCK.get().defaultBlockState();
         BlockState[] states = {grass.setValue(SnowyBlock.SNOWY, false), grass.setValue(SnowyBlock.SNOWY, true),
-                ERTerrainBlocks.EDEN_DIRT.get().defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.STONE.defaultBlockState(),
+                ERTerrainBlocks.EDEN_DIRT.get().defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), ERTerrainBlocks.RAW_ROCK.get().defaultBlockState(),
                 Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(),
                 ERTerrainBlocks.ICE_CRYSTAL_ROCK.get().defaultBlockState(), Blocks.SNOW.defaultBlockState(),
-                Blocks.WATER.defaultBlockState(), Blocks.ICE.defaultBlockState()};
+                Blocks.WATER.defaultBlockState(), Blocks.ICE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState()};
         int count = states.length * base.biomes().size(), halo = BlockSurfaceRenderer.HALO;
         var snapshot = ChunkMapSnapshot.builder(0, 0, count + halo * 2, 1 + halo * 2, 1, 0, 2);
         for (int z = 0; z < 1 + halo * 2; z++) for (int x = 0; x < count + halo * 2; x++) {

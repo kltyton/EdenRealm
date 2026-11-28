@@ -12,6 +12,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +28,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 /** Places procedural pine geometry after checking the complete trunk and crown footprint. */
 public final class IcyPineFeature extends Feature<TreeConfiguration> {
+    private static final int SHORE_SEARCH_RADIUS = 12;
+    private static final int SHORE_SEARCH_STEP = 3;
+    private static final int SHORE_MAX_HEIGHT_DIFFERENCE = 12;
+    private static final int PLATFORM_SAMPLE_RADIUS = 6;
+    private static final int PLATFORM_MAX_HEIGHT_DIFFERENCE = 3;
+    private static final int MIN_PLATFORM_SAMPLES = 5;
     private final boolean large;
     private final boolean biomeRestricted;
 
@@ -46,8 +53,11 @@ public final class IcyPineFeature extends Feature<TreeConfiguration> {
             var biome = level.getBiome(origin);
             String id = biome.unwrapKey().orElseThrow().identifier().getPath();
             int elevation = origin.getY() - TerrainWorldProfiles.profile(level, biome).elevationOffset();
-            if (id.equals("ice_crystal_basin") && elevation < 82
-                    || id.equals("ice_ridge_valley") && elevation > 125) return false;
+            if ((id.equals("ice_crystal_basin") && elevation < 82)
+                    || (id.equals("ice_ridge_valley") && elevation > 125)) return false;
+            if ((id.equals("glacier_meander") || id.equals("crystal_lake_shore"))
+                    && !nearRealWaterShore(level, origin)) return false;
+            if (id.equals("blue_ice_plateau") && !onBroadLevelGround(level, origin)) return false;
         }
         var pine = ERBlocks.woodBlocks(ERWoodSet.ICE_CRYSTAL_PINE);
         var sapling = pine.sapling().get();
@@ -151,5 +161,65 @@ public final class IcyPineFeature extends Feature<TreeConfiguration> {
         var filled = TreeFeature.updateLeaves(level, bounds, logs, Set.of(), soil);
         StructureTemplate.updateShapeAtEdge(level, 3, filled, bounds.minX(), bounds.minY(), bounds.minZ());
         return true;
+    }
+
+    static boolean nearRealWaterShore(WorldGenLevel level, BlockPos origin) {
+        // Read the local water or ice surface instead of treating a fixed world Y as a coastline.
+        int groundY = origin.getY() - 1;
+        for (int dx = -SHORE_SEARCH_RADIUS; dx <= SHORE_SEARCH_RADIUS; dx += SHORE_SEARCH_STEP) {
+            for (int dz = -SHORE_SEARCH_RADIUS; dz <= SHORE_SEARCH_RADIUS; dz += SHORE_SEARCH_STEP) {
+                if ((dx == 0 && dz == 0) || dx * dx + dz * dz > SHORE_SEARCH_RADIUS * SHORE_SEARCH_RADIUS) continue;
+                int x = origin.getX() + dx;
+                int z = origin.getZ() + dz;
+                if (!hasChunk(level, x, z)) continue;
+                int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                if (Math.abs(surfaceY - groundY) > SHORE_MAX_HEIGHT_DIFFERENCE) continue;
+                BlockPos surfacePos = new BlockPos(x, surfaceY, z);
+                BlockState surface = level.getBlockState(surfacePos);
+                if (surface.getFluidState().is(FluidTags.WATER)
+                        || isFrozenWaterSurface(level, surfacePos, surface)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isFrozenWaterSurface(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (!state.is(Blocks.ICE) && !state.is(Blocks.PACKED_ICE) && !state.is(Blocks.BLUE_ICE)) return false;
+        if (isWaterAt(level, pos.below())) return true;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (isWaterAt(level, pos.relative(direction))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isWaterAt(WorldGenLevel level, BlockPos pos) {
+        return hasChunk(level, pos.getX(), pos.getZ())
+                && level.getBlockState(pos).getFluidState().is(FluidTags.WATER);
+    }
+
+    static boolean onBroadLevelGround(WorldGenLevel level, BlockPos origin) {
+        int centerY = origin.getY() - 1;
+        int groundSamples = 0;
+        boolean levelGround = true;
+        for (int dx = -PLATFORM_SAMPLE_RADIUS; dx <= PLATFORM_SAMPLE_RADIUS; dx += PLATFORM_SAMPLE_RADIUS) {
+            for (int dz = -PLATFORM_SAMPLE_RADIUS; dz <= PLATFORM_SAMPLE_RADIUS; dz += PLATFORM_SAMPLE_RADIUS) {
+                if (dx == 0 && dz == 0) continue;
+                int x = origin.getX() + dx;
+                int z = origin.getZ() + dz;
+                if (!hasChunk(level, x, z)) continue;
+                int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                BlockPos surfacePos = new BlockPos(x, surfaceY, z);
+                BlockState surface = level.getBlockState(surfacePos);
+                if (!surface.blocksMotion() || !surface.getFluidState().isEmpty()
+                        || surface.is(Blocks.ICE) || surface.is(Blocks.PACKED_ICE) || surface.is(Blocks.BLUE_ICE)) continue;
+                groundSamples++;
+                levelGround &= Math.abs(surfaceY - centerY) <= PLATFORM_MAX_HEIGHT_DIFFERENCE;
+            }
+        }
+        return groundSamples < MIN_PLATFORM_SAMPLES || levelGround;
+    }
+
+    private static boolean hasChunk(WorldGenLevel level, int blockX, int blockZ) {
+        return level.hasChunk(blockX >> 4, blockZ >> 4);
     }
 }

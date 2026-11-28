@@ -6,6 +6,10 @@ import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERTerrainBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMeadowBlocks;
+import com.kltyton.eden_realm.registry.content.block.EROceanBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERSucculentBlocks;
+import com.kltyton.eden_realm.registry.content.block.ERMineralBlocks;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -40,6 +44,10 @@ public final class ERContentModelGenerators {
         generateSky(blockModels);
         generatePlants(blockModels);
         generateCorals(blockModels);
+        generateMeadow(blockModels);
+        generateOcean(blockModels);
+        generateSucculents(blockModels);
+        ERMineralBlocks.entries().forEach(entry -> createCubeWithItem(blockModels, entry.block().get()));
     }
 
     private static void generateTerrain(BlockModelGenerators blockModels) {
@@ -64,8 +72,7 @@ public final class ERContentModelGenerators {
                         ERTerrainBlocks.PEAT_BLOCK,
                         ERTerrainBlocks.WET_SWAMP_SOIL,
                         ERTerrainBlocks.AMBER_CRYSTAL_BLOCK,
-                        ERTerrainBlocks.SUN_ROCK,
-                        ERTerrainBlocks.ERODED_SANDSTONE)
+                        ERTerrainBlocks.SUN_ROCK)
                 .forEach(holder -> createCubeWithItem(blockModels, holder.get()));
 
         for (var holder : List.of(ERTerrainBlocks.RAW_ROCK_COAL_ORE, ERTerrainBlocks.RAW_ROCK_IRON_ORE,
@@ -78,7 +85,10 @@ public final class ERContentModelGenerators {
         }
 
         List.of(ERTerrainBlocks.MOSSY_RAW_ROCK_PILLAR, ERTerrainBlocks.RAW_ROCK_PILLAR, ERTerrainBlocks.SEA_VALLEY_STONE_PILLAR,
-                ERTerrainBlocks.TEMPLE_STONE_PILLAR, ERTerrainBlocks.MOSSY_TEMPLE_STONE_PILLAR)
+                ERTerrainBlocks.TEMPLE_STONE_PILLAR, ERTerrainBlocks.MOSSY_TEMPLE_STONE_PILLAR,
+                ERTerrainBlocks.COAST_SANDSTONE_PILLAR, ERTerrainBlocks.AMBER_SANDSTONE_PILLAR,
+                ERTerrainBlocks.OASIS_SANDSTONE_PILLAR, ERTerrainBlocks.STAR_SANDSTONE_PILLAR,
+                ERTerrainBlocks.ERODED_SANDSTONE_PILLAR)
                 .forEach(holder -> ERConnectedPillarModelGenerator.generate(blockModels, holder.get()));
 
         ERGrassModelGenerator.generate(blockModels);
@@ -88,6 +98,8 @@ public final class ERContentModelGenerators {
         generateSandstoneSet(blockModels, "coast", ERTerrainBlocks.COAST);
         generateSandstoneSet(blockModels, "amber", ERTerrainBlocks.AMBER);
         generateSandstoneSet(blockModels, "oasis", ERTerrainBlocks.OASIS);
+        generateSandstoneSet(blockModels, "star", ERTerrainBlocks.STAR);
+        generateSandstoneSet(blockModels, "eroded", ERTerrainBlocks.ERODED);
         generateTopBottom(
                 blockModels,
                 ERTerrainBlocks.SPRING_STONE.get(),
@@ -114,11 +126,7 @@ public final class ERContentModelGenerators {
                         ERSkyBlocks.CLOUD_CROWN_FLOWER)
                 .forEach(holder -> blockModels.createCrossBlockWithDefaultItem(
                         holder.get(), BlockModelGenerators.PlantType.NOT_TINTED));
-        Identifier cloudVine = ModelTemplates.CROSS.create(ERSkyBlocks.CLOUD_FLEECE_VINE.get(),
-                TextureMapping.cross(material("cloud_fleece_vine")), blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(
-                ERSkyBlocks.CLOUD_FLEECE_VINE.get(), BlockModelGenerators.plainVariant(cloudVine)));
-        generateVineItem(blockModels, ERSkyBlocks.CLOUD_FLEECE_VINE.get(), "cloud_fleece_vine");
+        generateTreeVine(blockModels, ERSkyBlocks.CLOUD_FLEECE_VINE.get(), "cloud_fleece_vine");
         generateTallSkyWindGrass(blockModels);
     }
 
@@ -216,6 +224,7 @@ public final class ERContentModelGenerators {
     private static void generatePlants(BlockModelGenerators blockModels) {
         generateTreeVine(blockModels, ERPlantBlocks.ANCIENT_SPIRIT_VINE.get(), "ancient_spirit_vine");
         generateTreeVine(blockModels, ERPlantBlocks.MISTWOOD_VINE.get(), "mistwood_vine");
+        generateTreeVine(blockModels, ERPlantBlocks.FALLEN_BLOSSOM_VINE.get(), "fallen_blossom_vine");
         List.of(
                         ERPlantBlocks.FROST_CRYSTAL_GRASS,
                         ERPlantBlocks.FROST_DOWN_FLOWER,
@@ -256,13 +265,55 @@ public final class ERContentModelGenerators {
                 PropertyDispatch.initial(ERHangingPlantBlock.TIP)
                         .select(false, BlockModelGenerators.plainVariant(body))
                         .select(true, BlockModelGenerators.plainVariant(tip))));
-        generateVineItem(models, block, texture + "_tip");
+        generatePlantItem(models, block, texture + "_tip");
     }
 
-    private static void generateVineItem(BlockModelGenerators models, Block block, String texture) {
+    private static void generatePlantItem(BlockModelGenerators models, Block block, String texture) {
         Identifier itemModel = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(block.asItem()),
                 TextureMapping.layer0(material(texture)), models.modelOutput);
         models.registerSimpleItemModel(block, itemModel);
+    }
+
+    private static void generateMeadow(BlockModelGenerators models) {
+        for (var entry : ERMeadowBlocks.entries()) {
+            Block block = entry.block().get();
+            if (block instanceof net.minecraft.world.level.block.DoublePlantBlock) {
+                Identifier bottom = ModelTemplates.CROSS.create(ModelLocationUtils.getModelLocation(block, "_bottom"),
+                        TextureMapping.cross(material(entry.id() + "_bottom")), models.modelOutput);
+                Identifier top = ModelTemplates.CROSS.create(ModelLocationUtils.getModelLocation(block, "_top"),
+                        TextureMapping.cross(material(entry.id() + "_top")), models.modelOutput);
+                models.createDoubleBlock(block, BlockModelGenerators.plainVariant(top), BlockModelGenerators.plainVariant(bottom));
+                generatePlantItem(models, block, entry.id() + "_top");
+            } else {
+                models.createCrossBlockWithDefaultItem(block, BlockModelGenerators.PlantType.NOT_TINTED);
+            }
+        }
+    }
+
+    private static void generateSucculents(BlockModelGenerators models) {
+        for (var entry : ERSucculentBlocks.entries()) {
+            Block block = entry.block().get();
+            Identifier model = ModelLocationUtils.getModelLocation(block);
+            models.modelOutput.accept(model, () -> {
+                var json = new com.google.gson.JsonObject();
+                json.addProperty("parent", ERConstants.id("block/plant/succulent/succulent").toString());
+                var textures = new com.google.gson.JsonObject();
+                textures.addProperty("plant", ERConstants.id("block/plant/succulent/" + entry.id()).toString());
+                json.add("textures", textures);
+                return json;
+            });
+            models.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model)));
+            generatePlantItem(models, block, entry.id());
+        }
+    }
+
+    private static void generateOcean(BlockModelGenerators models) {
+        EROceanBlocks.stones().forEach(holder -> createCubeWithItem(models, holder.get()));
+        Block sand = EROceanBlocks.SEAWEED_SAND.get();
+        Identifier model = ModelLocationUtils.getModelLocation(sand);
+        models.modelOutput.accept(model, ERCustomBlockModels::seaweedSand);
+        models.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(sand, BlockModelGenerators.plainVariant(model)));
+        models.registerSimpleItemModel(sand, model);
     }
 
     private static void generateBlueCourtSeagrass(BlockModelGenerators blockModels) {

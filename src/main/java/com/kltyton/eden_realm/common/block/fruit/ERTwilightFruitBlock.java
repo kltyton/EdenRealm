@@ -29,7 +29,7 @@ public final class ERTwilightFruitBlock extends ERFruitBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return com.kltyton.bonehitboxlib.api.block.shape.ModelShapeProvider.shape(
+        return com.kltyton.bedrockruntime.api.block.shape.ModelShapeProvider.shape(
                 com.kltyton.eden_realm.ERConstants.id("block/fruit/twilight_pomegranate_shape_4"));
     }
 

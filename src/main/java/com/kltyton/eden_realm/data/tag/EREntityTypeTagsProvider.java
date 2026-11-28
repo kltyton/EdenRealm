@@ -18,6 +18,7 @@ public final class EREntityTypeTagsProvider extends EntityTypeTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
+        tag(EntityTypeTags.CAN_EQUIP_SADDLE).add(EREntityTypes.ICE_CRYSTAL_PEGASUS.getKey());
         for (ERWoodSet wood : ERWoodSet.values()) {
             tag(ERTags.EntityTypes.EDEN_REALM_BOATS)
                     .add(EREntityTypes.boat(wood).getKey());

@@ -78,6 +78,7 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         add("biome.eden_realm.silver_frost_basin", "Silver Frost Basin");
         add("biome.eden_realm.cloud_sea_flatlands", "Cloud Sea Flatlands");
         add("biome.eden_realm.sky_airspace", "Sky Airspace");
+        add("biome.eden_realm.scattered_islets", "Scattered Islets");
         add("biome.eden_realm.star_stream_plateau", "Star Stream Plateau");
         add("biome.eden_realm.sky_mirror_lake", "Sky Mirror Lake Plateau");
         add("biome.eden_realm.cloud_island_chain", "Cloud Island Chain");
@@ -94,10 +95,17 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         add("feature.eden_realm.crystal_lake_island", "Crystal Lake Island");
         add("entity.eden_realm.moss_stone_colossus", "Moss Stone Colossus");
         add("entity.eden_realm.plains_villager", "Plains Villager");
+        add("entity.eden_realm.ice_crystal_pegasus", "Ice Crystal Pegasus");
+        addItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG, "Ice Crystal Pegasus Spawn Egg");
+        addItem(ERItems.DOUBLE_SADDLE, "Double Saddle");
+        add("key.category.eden_realm.mounts", "Eden Realm Mounts");
+        add("key.eden_realm.mount_takeoff", "Mount Takeoff");
+        add("key.eden_realm.mount_descend", "Mount Descend");
         addItem(ERItems.PLAINS_VILLAGER_SPAWN_EGG, "Plains Villager Spawn Egg");
         add("dialogue.eden_realm.plains_villager.reunion", "We meet again. How has your journey been?");
         add("dialogue.eden_realm.plains_villager.relief", "Oh, it's you. I thought there was more work to do.");
         add("entity.eden_realm.falling_fruit", "Falling Fruit");
+        add("entity.eden_realm.tide_song_coconut_bomb", "Tide Song Coconut Bomb");
         addItem(ERItems.MOSS_STONE_COLOSSUS_SPAWN_EGG, "Moss Stone Colossus Spawn Egg");
         addItem(ERItems.TIDE_SONG_COCONUT, "Tide Song Coconut");
         addItem(ERItems.SACRED_LIGHT_FRUIT, "Sacred Light Fruit");
@@ -154,6 +162,12 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         addBlock(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES, "Orange Honey Maple Leaves");
         for (ERBlockEntry entry : ERBlocks.contentEntries()) {
             addBlock(entry.block(), entry.englishName());
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERMaterialItems.entries()) {
+            addItem(entry.item(), entry.english());
+        }
+        for (var entry : com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries()) {
+            addItem(entry.item(), entry.english());
         }
     }
 }
