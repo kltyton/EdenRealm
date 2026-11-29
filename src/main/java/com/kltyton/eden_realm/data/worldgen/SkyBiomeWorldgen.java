@@ -93,7 +93,8 @@ public final class SkyBiomeWorldgen {
                     .specialEffects(new BiomeSpecialEffects.Builder().waterColor(0x68A9DF).build())
                     .mobSpawnSettings(new MobSpawnSettings.Builder()
                             .addSpawn(MobCategory.CREATURE, 5,
-                                    new MobSpawnSettings.SpawnerData(EREntityTypes.ICE_CRYSTAL_PEGASUS.get(), 2, 6))
+                                    new MobSpawnSettings.SpawnerData(
+                                            EREntityTypes.unicorn(com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.BLUE_FEATHER).get(), 2, 6))
                             .build()).generationSettings(generation.build()).build());
         }
     }

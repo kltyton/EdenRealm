@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather",
+    "M": "minecraft:saddle",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LSL",
+    "IMI",
+    " S "
+  ],
+  "result": {
+    "id": "eden_realm:unicorn_saddle"
+  }
+}

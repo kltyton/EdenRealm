@@ -10,7 +10,8 @@ public final class SkyIslandRelief {
     private SkyIslandRelief() { }
 
     public static double elevation(long seed, TerrainProfile profile) {
-        return Math.clamp(220 + unit(mix(seed + 71)) * 112 + profile.elevationOffset(), 96, 460);
+        // Multi-tiered sky archipelago altitudes spanning Y = 162..396 (straddling the 192.33 cloud sea).
+        return Math.clamp(162 + unit(mix(seed + 71)) * 234 + profile.elevationOffset(), 96, 442);
     }
 
     public static double height(double altitude, double unscaledY, double scale) {
@@ -27,20 +28,20 @@ public final class SkyIslandRelief {
 
     public static double rockDepth(double altitude, double lowestTop, double scale, double radius,
                                    double shape, boolean mega, long seed) {
-        double growth = Math.clamp((radius - 96) / 96, 0, 1);
+        double growth = Math.clamp((radius - 96) / 112, 0, 1);
         growth = growth * growth * (3 - 2 * growth);
-        double original = (mega ? 84 : 54) + unit(mix(seed + 103)) * 22;
-        double broadDepth = (56 + 150 * -Math.expm1(-radius / 420.0))
-                * (.98 + unit(mix(seed + 107)) * .04);
+        double original = (mega ? 124 : 74) + unit(mix(seed + 103)) * 34;
+        double broadDepth = (76 + 245 * -Math.expm1(-radius / 480.0))
+                * (.97 + unit(mix(seed + 107)) * .06);
         double requested = (original * (1 - growth) + broadDepth * growth) * shape;
         double budget = (height(altitude, lowestTop, scale) - MIN_BOTTOM) / scale;
-        return Math.max(4, Math.min(Math.min(requested, radius * (.62 + .38 * growth)), budget));
+        return Math.max(4, Math.min(Math.min(requested, radius * (.72 + .34 * growth)), budget));
     }
 
     public static double shoulderDepth(double radius, double referenceDepth) {
         double growth = Math.clamp((radius - 48) / 144, 0, 1);
         growth = growth * growth * (3 - 2 * growth);
-        return 4 + (8 + 4 * referenceDepth) * growth;
+        return 5 + (14 + 10 * referenceDepth) * growth;
     }
 
     public static double ridgeProfile(double rootDistanceSquared, double toe, double amplitude,
@@ -104,18 +105,19 @@ public final class SkyIslandRelief {
     }
 
     public static double subsidiaryElevation(double parent, long seed) {
-        return Math.clamp(parent + (unit(mix(seed + 113)) - .5) * 116, 96, 460);
+        // Dramatic vertical staggering for cloud-chain islands and floating monoliths across Y = 72..468.
+        return Math.clamp(parent + (unit(mix(seed + 113)) - .5) * 184, 72, 468);
     }
 
     public static double hills(long seed, double x, double z) {
         double height = 0;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             long part = mix(seed + i * 17L + 137);
-            double cx = (unit(part) - .5) * 1.1;
-            double cz = (unit(mix(part)) - .5) * 1.1;
-            double width = .40 + unit(mix(part + 1)) * .28;
+            double cx = (unit(part) - .5) * 1.15;
+            double cz = (unit(mix(part)) - .5) * 1.15;
+            double width = .34 + unit(mix(part + 1)) * .30;
             double t = Math.clamp(1 - Math.hypot(x - cx, z - cz) / width, 0, 1);
-            height += t * t * (3 - 2 * t) * (3 + unit(mix(part + 2)) * 4);
+            height += t * t * (3 - 2 * t) * (7.5 + unit(mix(part + 2)) * 11.5);
         }
         return height;
     }

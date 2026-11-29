@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
-      "model": "eden_realm:block/plant/aquatic/blue_court_seagrass"
+    "segment=bottom": {
+      "model": "eden_realm:block/plant/aquatic/blue_court_seagrass_bottom"
+    },
+    "segment=middle": {
+      "model": "eden_realm:block/plant/aquatic/blue_court_seagrass_middle"
+    },
+    "segment=single": {
+      "model": "eden_realm:block/plant/aquatic/blue_court_seagrass_single"
+    },
+    "segment=top": {
+      "model": "eden_realm:block/plant/aquatic/blue_court_seagrass_top"
     }
   }
 }

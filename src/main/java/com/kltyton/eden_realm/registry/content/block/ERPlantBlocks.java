@@ -4,6 +4,7 @@ import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.plant.ERHangingPlantBlock;
 import com.kltyton.eden_realm.common.block.plant.ERColdTolerantBushBlock;
 import com.kltyton.eden_realm.common.block.plant.aquatic.ERSeagrassBlock;
+import com.kltyton.eden_realm.common.block.plant.aquatic.ERSeaweedBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedBushBlock;
 import com.kltyton.eden_realm.common.block.plant.ERShapedDryVegetationBlock;
 import com.kltyton.eden_realm.common.block.plant.aquatic.ERTallSeagrassBlock;
@@ -65,20 +66,30 @@ public final class ERPlantBlocks {
             "泡泡草",
             properties -> new ERSeagrassBlock(13.0, 5.0, properties),
             copyOf(Blocks.SEAGRASS));
-    public static final DeferredBlock<ERSeagrassBlock> BLUE_COURT_SEAGRASS = register(
+    public static final DeferredBlock<ERSeaweedBlock> STAR_DOT_SEAWEED = register(
+            "star_dot_seaweed",
+            "Star-Dot Seaweed",
+            "星点海藻",
+            ERSeaweedBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.KELP).lightLevel(state -> 8));
+    public static final DeferredBlock<ERSeaweedBlock> CRIMSON_SKIRT_SEAWEED = register(
+            "crimson_skirt_seaweed",
+            "Crimson Skirt Seaweed",
+            "绯裙海藻",
+            ERSeaweedBlock::new,
+            copyOf(Blocks.KELP));
+    public static final DeferredBlock<ERSeaweedBlock> BLUE_COURT_SEAGRASS = register(
             "blue_court_seagrass",
             "Blue Court Seagrass",
             "蓝庭海草",
-            properties -> new ERSeagrassBlock(
-                    16.0, 16.0, ERPlantBlocks::tallBlueCourtSeagrassState, properties),
-            copyOf(Blocks.SEAGRASS));
-    public static final DeferredBlock<ERTallSeagrassBlock> TALL_BLUE_COURT_SEAGRASS = registerWithoutItem(
-            "tall_blue_court_seagrass",
-            "Tall Blue Court Seagrass",
-            "高蓝庭海草",
-            properties -> new ERTallSeagrassBlock(
-                    16.0, 16.0, ERPlantBlocks::blueCourtSeagrassState, properties),
-            copyOf(Blocks.TALL_SEAGRASS));
+            ERSeaweedBlock::new,
+            copyOf(Blocks.KELP));
+    public static final DeferredBlock<ERSeaweedBlock> SILVER_THREAD_SEAWEED = register(
+            "silver_thread_seaweed",
+            "Silver Thread Seaweed",
+            "银丝海藻",
+            ERSeaweedBlock::new,
+            copyOf(Blocks.KELP));
     public static final DeferredBlock<CarpetBlock> ROTTING_WOOD_FUNGUS_MAT = register(
             "rotting_wood_fungus_mat",
             "Rotting Wood Fungus Mat",
@@ -279,13 +290,5 @@ public final class ERPlantBlocks {
             Supplier<BlockBehaviour.Properties> properties,
             boolean hasItem) {
         return CATALOG.register(id, englishName, chineseName, factory, properties, hasItem);
-    }
-
-    private static BlockState blueCourtSeagrassState() {
-        return BLUE_COURT_SEAGRASS.get().defaultBlockState();
-    }
-
-    private static BlockState tallBlueCourtSeagrassState() {
-        return TALL_BLUE_COURT_SEAGRASS.get().defaultBlockState();
     }
 }

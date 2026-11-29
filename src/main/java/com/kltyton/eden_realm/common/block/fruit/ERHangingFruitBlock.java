@@ -92,7 +92,9 @@ public final class ERHangingFruitBlock extends Block implements BonemealableBloc
     private boolean fallsWhenRipe() {
         return support.equals(ERConstants.id("tide_song_flowering_leaves"))
                 || support.equals(ERConstants.id("cloud_crown_flowering_leaves"))
-                || support.equals(ERConstants.id("twilight_pomegranate_flowering_leaves"));
+                || support.equals(ERConstants.id("twilight_pomegranate_flowering_leaves"))
+                || support.equals(ERConstants.id("moon_tide_flowering_leaves"))
+                || support.equals(ERConstants.id("wind_chime_pine_flowering_leaves"));
     }
 
     public boolean detachRipe(ServerLevel level, BlockPos pos) {

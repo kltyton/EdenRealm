@@ -14,7 +14,13 @@ public final class EREntityLootSubProvider implements LootTableSubProvider {
     @Override
     public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
         output.accept(EREntityTypes.PLAINS_VILLAGER.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
-        output.accept(EREntityTypes.ICE_CRYSTAL_PEGASUS.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            output.accept(EREntityTypes.unicorn(variant).get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
+        }
+        output.accept(EREntityTypes.HERCULES_BEETLE.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
+        output.accept(EREntityTypes.CAPYBARA.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
+        output.accept(EREntityTypes.SPIRIT_DEER.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
+        output.accept(EREntityTypes.KINGFISHER.get().getDefaultLootTable().orElseThrow(), LootTable.lootTable());
         output.accept(
                 EREntityTypes.MOSS_STONE_COLOSSUS.get().getDefaultLootTable().orElseThrow(),
                 LootTable.lootTable());

@@ -2,6 +2,7 @@ package com.kltyton.eden_realm.registry;
 
 import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.tree.ERWoodSet;
+import com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant;
 import com.kltyton.eden_realm.common.item.vehicle.ERBoatItem;
 import com.kltyton.eden_realm.registry.content.block.ERBlockEntry;
 import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
@@ -37,14 +38,22 @@ public final class ERItems {
     private static final EnumMap<ERWoodSet, WoodItems> WOOD_ITEMS = new EnumMap<>(ERWoodSet.class);
     private static final Map<String, DeferredItem<BlockItem>> CONTENT_ITEMS = new LinkedHashMap<>();
     private static final Map<String, DeferredItem<Item>> HARVEST_ITEMS = new LinkedHashMap<>();
+    private static final EnumMap<UnicornVariant, DeferredItem<SpawnEggItem>> UNICORN_SPAWN_EGGS =
+            new EnumMap<>(UnicornVariant.class);
+    private static final EnumMap<UnicornVariant, DeferredItem<Item>> UNICORN_SADDLES =
+            new EnumMap<>(UnicornVariant.class);
     public static final DeferredItem<BlockItem> HONEY_MAPLE_ORANGE_LEAVES =
             registerBlockItem("honey_maple_leaves_orange", ERBlocks.HONEY_MAPLE_ORANGE_LEAVES);
     public static final DeferredItem<BlockItem> HONEY_MAPLE_RED_LEAVES =
             registerBlockItem("honey_maple_leaves_red", ERBlocks.HONEY_MAPLE_RED_LEAVES);
+    public static final DeferredItem<BlockItem> GLOOMLIGHT_ROOTS =
+            registerBlockItem("gloomlight_roots", ERBlocks.GLOOMLIGHT_ROOTS);
     public static final DeferredItem<Item> TIDE_SONG_COCONUT = fruit("tide_song_coconut", ERHarvestBlocks.TIDE_SONG_COCONUT_GROUND);
     public static final DeferredItem<Item> SACRED_LIGHT_FRUIT = fruit("sacred_light_fruit", ERHarvestBlocks.SACRED_LIGHT_FRUIT_GROUND);
     public static final DeferredItem<Item> CLOUD_CROWN_FRUIT = fruit("cloud_crown_fruit", ERHarvestBlocks.CLOUD_CROWN_FRUIT_GROUND);
     public static final DeferredItem<Item> TWILIGHT_POMEGRANATE = fruit("twilight_pomegranate", ERHarvestBlocks.TWILIGHT_POMEGRANATE_GROUND);
+    public static final DeferredItem<Item> MOON_TIDE_FRUIT = fruit("moon_tide_fruit", ERHarvestBlocks.MOON_TIDE_FRUIT_GROUND);
+    public static final DeferredItem<Item> WIND_CHIME_FRUIT = fruit("wind_chime_fruit", ERHarvestBlocks.WIND_CHIME_FRUIT_GROUND);
     public static final DeferredItem<Item> DEWSPIKE_GRAIN = harvest("dewspike_grain");
     public static final DeferredItem<Item> STAR_PATTERN_YAM = fruit("star_pattern_yam", ERHarvestBlocks.STAR_PATTERN_YAM);
     public static final DeferredItem<Item> MOON_CLOVER = harvest("moon_clover");
@@ -65,17 +74,31 @@ public final class ERItems {
             "plains_villager_spawn_egg", SpawnEggItem::new,
             properties -> properties.spawnEgg(EREntityTypes.PLAINS_VILLAGER.get()));
 
-    public static final DeferredItem<SpawnEggItem> ICE_CRYSTAL_PEGASUS_SPAWN_EGG = ITEMS.registerItem(
-            "ice_crystal_pegasus_spawn_egg", SpawnEggItem::new,
-            properties -> properties.spawnEgg(EREntityTypes.ICE_CRYSTAL_PEGASUS.get()));
+    public static final DeferredItem<SpawnEggItem> HERCULES_BEETLE_SPAWN_EGG = ITEMS.registerItem(
+            "hercules_beetle_spawn_egg", SpawnEggItem::new,
+            properties -> properties.spawnEgg(EREntityTypes.HERCULES_BEETLE.get()));
 
-    public static final DeferredItem<Item> DOUBLE_SADDLE = ITEMS.registerItem("double_saddle", Item::new,
-            properties -> properties.stacksTo(1).component(DataComponents.EQUIPPABLE,
-                    Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(SoundEvents.HORSE_SADDLE)
-                            .setAllowedEntities(EREntityTypes.ICE_CRYSTAL_PEGASUS.get()).setEquipOnInteract(true)
-                            .setCanBeSheared(true).setShearingSound(SoundEvents.SADDLE_UNEQUIP).build()));
+    public static final DeferredItem<SpawnEggItem> CAPYBARA_SPAWN_EGG = ITEMS.registerItem(
+            "capybara_spawn_egg", SpawnEggItem::new,
+            properties -> properties.spawnEgg(EREntityTypes.CAPYBARA.get()));
+
+    public static final DeferredItem<SpawnEggItem> SPIRIT_DEER_SPAWN_EGG = ITEMS.registerItem(
+            "spirit_deer_spawn_egg", SpawnEggItem::new,
+            properties -> properties.spawnEgg(EREntityTypes.SPIRIT_DEER.get()));
+
+    public static final DeferredItem<SpawnEggItem> KINGFISHER_SPAWN_EGG = ITEMS.registerItem(
+            "kingfisher_spawn_egg", SpawnEggItem::new,
+            properties -> properties.spawnEgg(EREntityTypes.KINGFISHER.get()));
+
+    public static final DeferredItem<Item> UNICORN_SADDLE = registerUnicornSaddle("unicorn_saddle");
 
     static {
+        for (UnicornVariant variant : UnicornVariant.values()) {
+            UNICORN_SPAWN_EGGS.put(variant, ITEMS.registerItem(
+                    variant.spawnEggId(), SpawnEggItem::new,
+                    properties -> properties.spawnEgg(EREntityTypes.unicorn(variant).get())));
+            UNICORN_SADDLES.put(variant, registerUnicornSaddle(variant.saddleId()));
+        }
         for (ERWoodSet wood : ERWoodSet.values()) {
             WOOD_ITEMS.put(wood, registerWoodItems(wood));
         }
@@ -130,6 +153,35 @@ public final class ERItems {
 
     public static DeferredItem<Item> harvestItem(String id) {
         return java.util.Objects.requireNonNull(HARVEST_ITEMS.get(id), id);
+    }
+
+    public static DeferredItem<SpawnEggItem> unicornSpawnEgg(UnicornVariant variant) {
+        return UNICORN_SPAWN_EGGS.get(variant);
+    }
+
+    public static DeferredItem<Item> unicornSaddle(UnicornVariant variant) {
+        return UNICORN_SADDLES.get(variant);
+    }
+
+    public static boolean isUnicornSaddle(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(UNICORN_SADDLE.get()) || unicornSaddleVariant(stack) != null;
+    }
+
+    public static @org.jspecify.annotations.Nullable UnicornVariant unicornSaddleVariant(net.minecraft.world.item.ItemStack stack) {
+        for (var entry : UNICORN_SADDLES.entrySet()) {
+            if (stack.is(entry.getValue().get())) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    private static DeferredItem<Item> registerUnicornSaddle(String id) {
+        return ITEMS.registerItem(id, Item::new,
+                properties -> properties.stacksTo(1).component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(SoundEvents.HORSE_SADDLE)
+                                .setAllowedEntities(EREntityTypes.unicornTypes()).setEquipOnInteract(true)
+                                .setCanBeSheared(true).setShearingSound(SoundEvents.SADDLE_UNEQUIP).build()));
     }
 
     private static DeferredItem<Item> harvest(String id) {

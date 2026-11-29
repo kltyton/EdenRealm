@@ -25,24 +25,42 @@ import org.jspecify.annotations.Nullable;
 /** Clips moving pupils to an authored aperture without changing their texture or rest geometry. */
 public final class PupilApertureLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends GeoRenderLayer<T, O, R> {
     /** Bounds in the anchor bone's unrotated model coordinates, expressed in blocks. */
-    public record Aperture(float minY, float maxY, float minZ, float maxZ) {
+    public record Aperture(float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {
+        public Aperture(float minY, float maxY, float minZ, float maxZ) {
+            this(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, minY, maxY, minZ, maxZ);
+        }
+
         public static Aperture modelPixels(float minY, float maxY, float minZ, float maxZ) {
             return new Aperture(minY / 16, maxY / 16, minZ / 16, maxZ / 16);
         }
 
+        /** Converts Bedrock model-pixel X/Y bounds into GeckoLib vertex space (where X is negated). */
+        public static Aperture frontModelPixels(float minBedrockX, float maxBedrockX, float minY, float maxY) {
+            return new Aperture(-maxBedrockX / 16, -minBedrockX / 16, minY / 16, maxY / 16,
+                    Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY);
+        }
+
         private Aperture including(List<Face> faces, Matrix4fc toAnchor) {
-            float y0 = minY, y1 = maxY, z0 = minZ, z1 = maxZ;
+            float x0 = minX, x1 = maxX, y0 = minY, y1 = maxY, z0 = minZ, z1 = maxZ;
+            boolean clipX = Float.isFinite(minX) || Float.isFinite(maxX);
+            boolean clipZ = Float.isFinite(minZ) || Float.isFinite(maxZ);
             Vector3f point = new Vector3f();
             for (Face face : faces) {
                 for (GeoVertex vertex : face.quad.vertices()) {
                     toAnchor.transformPosition(vertex.posX(), vertex.posY(), vertex.posZ(), point);
+                    if (clipX) {
+                        x0 = Math.min(x0, point.x);
+                        x1 = Math.max(x1, point.x);
+                    }
                     y0 = Math.min(y0, point.y);
                     y1 = Math.max(y1, point.y);
-                    z0 = Math.min(z0, point.z);
-                    z1 = Math.max(z1, point.z);
+                    if (clipZ) {
+                        z0 = Math.min(z0, point.z);
+                        z1 = Math.max(z1, point.z);
+                    }
                 }
             }
-            return new Aperture(y0, y1, z0, z1);
+            return new Aperture(x0, x1, y0, y1, z0, z1);
         }
     }
 
@@ -55,22 +73,30 @@ public final class PupilApertureLayer<T extends GeoAnimatable, O, R extends GeoR
     }
 
     private final String anchorName;
-    private final Map<String, Aperture> apertures;
+    private final java.util.function.Function<R, Map<String, Aperture>> apertureResolver;
     private @Nullable BakedGeoModel cachedModel;
+    private @Nullable Map<String, Aperture> cachedApertures;
     private List<Eye> eyes = List.of();
 
     public PupilApertureLayer(GeoRenderer<T, O, R> renderer, String anchorName, Map<String, Aperture> apertures) {
+        this(renderer, anchorName, ignored -> Map.copyOf(apertures));
+    }
+
+    public PupilApertureLayer(GeoRenderer<T, O, R> renderer, String anchorName,
+                              java.util.function.Function<R, Map<String, Aperture>> apertureResolver) {
         super(renderer);
         this.anchorName = anchorName;
-        this.apertures = Map.copyOf(apertures);
+        this.apertureResolver = apertureResolver;
     }
 
     @Override
     public void preRender(RenderPassInfo<R> pass, SubmitNodeCollector tasks) {
         if (!pass.willRender()) return;
-        if (cachedModel != pass.model()) {
-            eyes = bakeEyes(pass.model());
+        Map<String, Aperture> resolved = apertureResolver.apply(pass.renderState());
+        if (cachedModel != pass.model() || !resolved.equals(cachedApertures)) {
+            eyes = bakeEyes(pass.model(), resolved);
             cachedModel = pass.model();
+            cachedApertures = Map.copyOf(resolved);
         }
         for (Eye eye : eyes) {
             boolean[] visible = {false};
@@ -87,7 +113,7 @@ public final class PupilApertureLayer<T extends GeoAnimatable, O, R extends GeoR
         }
     }
 
-    private List<Eye> bakeEyes(BakedGeoModel model) {
+    private List<Eye> bakeEyes(BakedGeoModel model, Map<String, Aperture> apertures) {
         GeoBone anchor = model.getBone(anchorName).orElseThrow();
         List<Eye> result = new ArrayList<>(apertures.size());
         apertures.forEach((name, aperture) -> {
@@ -181,12 +207,13 @@ public final class PupilApertureLayer<T extends GeoAnimatable, O, R extends GeoR
 
     /** Clips in the moving bone's coordinates against a fixed window in its anchor's coordinates. */
     public static List<GeoVertex> clip(GeoVertex[] vertices, Matrix4fc toAnchor, Aperture aperture) {
-        Plane[] planes = {
-                new Plane(toAnchor.m01(), toAnchor.m11(), toAnchor.m21(), toAnchor.m31() - aperture.minY),
-                new Plane(-toAnchor.m01(), -toAnchor.m11(), -toAnchor.m21(), aperture.maxY - toAnchor.m31()),
-                new Plane(toAnchor.m02(), toAnchor.m12(), toAnchor.m22(), toAnchor.m32() - aperture.minZ),
-                new Plane(-toAnchor.m02(), -toAnchor.m12(), -toAnchor.m22(), aperture.maxZ - toAnchor.m32())
-        };
+        List<Plane> planes = new ArrayList<>(6);
+        if (Float.isFinite(aperture.minX)) planes.add(new Plane(toAnchor.m00(), toAnchor.m10(), toAnchor.m20(), toAnchor.m30() - aperture.minX));
+        if (Float.isFinite(aperture.maxX)) planes.add(new Plane(-toAnchor.m00(), -toAnchor.m10(), -toAnchor.m20(), aperture.maxX - toAnchor.m30()));
+        if (Float.isFinite(aperture.minY)) planes.add(new Plane(toAnchor.m01(), toAnchor.m11(), toAnchor.m21(), toAnchor.m31() - aperture.minY));
+        if (Float.isFinite(aperture.maxY)) planes.add(new Plane(-toAnchor.m01(), -toAnchor.m11(), -toAnchor.m21(), aperture.maxY - toAnchor.m31()));
+        if (Float.isFinite(aperture.minZ)) planes.add(new Plane(toAnchor.m02(), toAnchor.m12(), toAnchor.m22(), toAnchor.m32() - aperture.minZ));
+        if (Float.isFinite(aperture.maxZ)) planes.add(new Plane(-toAnchor.m02(), -toAnchor.m12(), -toAnchor.m22(), aperture.maxZ - toAnchor.m32()));
         List<GeoVertex> polygon = List.of(vertices);
         for (Plane plane : planes) {
             if (polygon.isEmpty()) break;

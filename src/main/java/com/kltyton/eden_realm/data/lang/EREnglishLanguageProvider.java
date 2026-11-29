@@ -95,9 +95,20 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         add("feature.eden_realm.crystal_lake_island", "Crystal Lake Island");
         add("entity.eden_realm.moss_stone_colossus", "Moss Stone Colossus");
         add("entity.eden_realm.plains_villager", "Plains Villager");
-        add("entity.eden_realm.ice_crystal_pegasus", "Ice Crystal Pegasus");
-        addItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG, "Ice Crystal Pegasus Spawn Egg");
-        addItem(ERItems.DOUBLE_SADDLE, "Double Saddle");
+        add("entity.eden_realm.hercules_beetle", "Hercules Beetle");
+        add("entity.eden_realm.capybara", "Capybara");
+        add("entity.eden_realm.spirit_deer", "Spirit Deer");
+        add("entity.eden_realm.kingfisher", "Kingfisher");
+        addItem(ERItems.HERCULES_BEETLE_SPAWN_EGG, "Hercules Beetle Spawn Egg");
+        addItem(ERItems.CAPYBARA_SPAWN_EGG, "Capybara Spawn Egg");
+        addItem(ERItems.SPIRIT_DEER_SPAWN_EGG, "Spirit Deer Spawn Egg");
+        addItem(ERItems.KINGFISHER_SPAWN_EGG, "Kingfisher Spawn Egg");
+        addItem(ERItems.UNICORN_SADDLE, "Unicorn Saddle");
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            add("entity.eden_realm." + variant.entityId(), variant.englishName());
+            addItem(ERItems.unicornSpawnEgg(variant), variant.englishSpawnEggName());
+            addItem(ERItems.unicornSaddle(variant), variant.englishSaddleName());
+        }
         add("key.category.eden_realm.mounts", "Eden Realm Mounts");
         add("key.eden_realm.mount_takeoff", "Mount Takeoff");
         add("key.eden_realm.mount_descend", "Mount Descend");
@@ -111,6 +122,8 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         addItem(ERItems.SACRED_LIGHT_FRUIT, "Sacred Light Fruit");
         addItem(ERItems.CLOUD_CROWN_FRUIT, "Cloud Crown Fruit");
         addItem(ERItems.TWILIGHT_POMEGRANATE, "Twilight Pomegranate");
+        addItem(ERItems.MOON_TIDE_FRUIT, "Moon Tide Fruit");
+        addItem(ERItems.WIND_CHIME_FRUIT, "Wind Chime Fruit");
         addItem(ERItems.DEWSPIKE_GRAIN, "Dewspike Grain");
         addItem(ERItems.DEWSPIKE_GRAIN_SEEDS, "Dewspike Grain Seeds");
         addItem(ERItems.STAR_PATTERN_YAM, "Star Pattern Yam");
@@ -160,6 +173,7 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
 
         addBlock(ERBlocks.HONEY_MAPLE_RED_LEAVES, "Red Honey Maple Leaves");
         addBlock(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES, "Orange Honey Maple Leaves");
+        addBlock(ERBlocks.GLOOMLIGHT_ROOTS, "Gloomlight Roots");
         for (ERBlockEntry entry : ERBlocks.contentEntries()) {
             addBlock(entry.block(), entry.englishName());
         }
@@ -169,5 +183,6 @@ public final class EREnglishLanguageProvider extends LanguageProvider {
         for (var entry : com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries()) {
             addItem(entry.item(), entry.english());
         }
+        add("generator.eden_realm.epic_overworld", "Eden Epic Terrain");
     }
 }

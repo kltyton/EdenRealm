@@ -34,7 +34,10 @@ public final class ERItemTagsProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
-        tag(ERTags.Items.MOUNT_EQUIPMENT).add(ERItems.DOUBLE_SADDLE.getKey());
+        var mountEquipment = tag(ERTags.Items.MOUNT_EQUIPMENT).add(ERItems.UNICORN_SADDLE.getKey());
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            mountEquipment.add(ERItems.unicornSaddle(variant).getKey());
+        }
         tag(ItemTags.LEAVES).add(ERItems.HONEY_MAPLE_RED_LEAVES.getKey());
         tag(ERTags.Items.EDEN_REALM_LEAVES).add(ERItems.HONEY_MAPLE_RED_LEAVES.getKey());
         tag(ItemTags.LEAVES).add(ERItems.HONEY_MAPLE_ORANGE_LEAVES.getKey());
@@ -130,8 +133,13 @@ public final class ERItemTagsProvider extends ItemTagsProvider {
 
         var dirt = tag(ItemTags.DIRT)
                 .add(ERItems.contentItem("eden_dirt").getKey())
+                .add(ERItems.contentItem("eden_podzol").getKey())
+                .add(ERItems.contentItem("eden_mycelium").getKey())
                 .add(ERItems.contentItem("thin_cloud_soil").getKey())
-                .add(ERItems.contentItem("wet_swamp_soil").getKey());
+                .add(ERItems.contentItem("wet_swamp_soil").getKey())
+                .add(ERItems.contentItem("river_mud").getKey())
+                .add(ERItems.contentItem("cracked_soil").getKey())
+                .add(ERItems.contentItem("parched_soil").getKey());
         dirt.add(ERItems.contentItem("eden_grass_block").getKey())
                 .add(ERItems.contentItem("grass_covered_raw_rock").getKey())
                 .add(ERItems.contentItem("grass_covered_floating_island_rock").getKey());

@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.crop.ERDewspikeGrainBlock;
 import com.kltyton.eden_realm.common.block.crop.ERDoubleCropBlock;
-import net.minecraft.world.level.block.CropBlock;
 import com.kltyton.eden_realm.common.block.fruit.ERFruitBlock;
 import com.kltyton.eden_realm.common.block.fruit.ERHangingFruitBlock;
 import com.kltyton.eden_realm.registry.ERItems;
@@ -24,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -66,12 +66,13 @@ public final class ERHarvestModelGenerator {
             blocks.modelOutput.accept(model("twilight_pomegranate_shape_" + stage), () -> twilightBody(stage));
         }
         for (var holder : ERHarvestBlocks.groundFruits()) {
-            Block block = holder.get();
+            ERFruitBlock block = holder.get();
             MultiVariantGenerator definition;
-            if (block.defaultBlockState().hasProperty(ERFruitBlock.COUNT)) {
-                definition = MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(ERFruitBlock.COUNT)
+            var countProperty = block.countProperty();
+            if (countProperty != null) {
+                definition = MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(countProperty)
                         .generate(count -> BlockModelGenerators.plainVariant(model(
-                                ERFruitBlock.modelName(block.defaultBlockState().setValue(ERFruitBlock.COUNT, count))))));
+                                ERFruitBlock.modelName(block.defaultBlockState().setValue(countProperty, count))))));
             } else {
                 definition = MultiVariantGenerator.dispatch(block,
                         BlockModelGenerators.plainVariant(model(ERFruitBlock.modelName(block.defaultBlockState()))));

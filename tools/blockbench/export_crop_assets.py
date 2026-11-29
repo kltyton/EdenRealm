@@ -78,18 +78,41 @@ FRUITS: Final = (
             "4成熟的果实，也是果实方块",
         ),
     ),
+    (
+        "月潮果",
+        "moon_tide_fruit",
+        (
+            "0花苞bud",
+            "1开花bloom",
+            "2结果bear_fruit",
+            "3待成熟的果实unripe_fruit",
+            "成熟的果实",
+        ),
+    ),
+    (
+        "风铃松果",
+        "wind_chime_fruit",
+        (
+            "0花苞",
+            "1开花",
+            "2结果",
+            "3待成熟",
+            "4成熟",
+        ),
+    ),
+)
+GROUND_FRUITS: Final = (
+    ("潮歌椰", "tide_song_coconut", ("1果实方块fruit", "2果实方块fruit", "3果实方块fruit", "4果实方块fruit")),
+    ("圣辉果", "sacred_light_fruit", ("1果实方块fruit", "2果实方块fruit", "3果实方块fruit", "4果实方块fruit")),
+    ("云冠果", "cloud_crown_fruit", ("果实方块fruit", "2果实方块fruit", "3果实方块fruit", "4果实方块fruit")),
+    ("月潮果", "moon_tide_fruit", ("果实方块fruit", "2果实方块fruit", "3果实方块fruit")),
+    ("风铃松果", "wind_chime_fruit", ("1果实", "2果实", "3果实", "4果实", "5果实")),
 )
 MODELS: Final = (
     *(
-        CropModel(
-            source,
-            f"{name}_ground_{count}",
-            "果实方块fruit"
-            if name == "cloud_crown_fruit" and count == 1
-            else f"{count}果实方块fruit",
-        )
-        for source, name, _ in FRUITS[:3]
-        for count in range(1, 5)
+        CropModel(source, f"{name}_ground_{count}", group)
+        for source, name, groups in GROUND_FRUITS
+        for count, group in enumerate(groups, start=1)
     ),
     *(
         CropModel(source, f"{name}_stage_{age}", group)
@@ -137,6 +160,8 @@ ICONS: Final = (
     ("作物/潮歌椰_fruit.png", "tide_song_coconut"),
     ("作物/fruit_云冠果.png", "cloud_crown_fruit"),
     ("作物/fruit_暮光榴果.png", "twilight_pomegranate"),
+    ("作物/月潮果.png", "moon_tide_fruit"),
+    ("作物/风铃松果.png", "wind_chime_fruit"),
     ("方块/植物/水葱物品.png", "water_scallion"),
     ("方块/植物/伞花水蓑衣物品_grass.png", "umbrella_hygrophila"),
 )
@@ -148,7 +173,14 @@ def asset_category(name: str) -> str:
         return "plant/wild_crop"
     if name in ("water_scallion", "umbrella_hygrophila"):
         return "plant/aquatic"
-    if name.startswith(("tide_song_coconut", "sacred_light_fruit", "cloud_crown_fruit", "twilight_pomegranate")):
+    if name.startswith((
+        "tide_song_coconut",
+        "sacred_light_fruit",
+        "cloud_crown_fruit",
+        "twilight_pomegranate",
+        "moon_tide_fruit",
+        "wind_chime_fruit",
+    )):
         return "fruit"
     return "crop"
 
@@ -193,17 +225,19 @@ def main() -> None:
         (ASSETS / "textures/item" / asset_category(name) / f"{name}.png", (REFERENCE / source).read_bytes())
         for source, name in ICONS
     )
-    for source, name in (
-        ("潮歌树", "tide_song"),
-        ("圣辉树", "sacred_light"),
-        ("云冠树", "cloud_crown"),
-        ("暮光树", "twilight_pomegranate"),
+    for source, name, filename in (
+        ("潮歌树", "tide_song", "leaf_flower.png"),
+        ("圣辉树", "sacred_light", "leaf_flower.png"),
+        ("云冠树", "cloud_crown", "leaf_flower.png"),
+        ("暮光树", "twilight_pomegranate", "leaf_flower.png"),
+        ("月潮树", "moon_tide", "flower_leaf.png"),
+        ("风铃松", "wind_chime_pine", "风铃松树挂果叶.png"),
     ):
         outputs.append(
             (
                 ASSETS / "textures/block/wood" / name / f"{name}_flowering_leaves.png",
                 (
-                    REFERENCE / "树木的基础方块,物品和实体" / source / "leaf_flower.png"
+                    REFERENCE / "树木的基础方块,物品和实体" / source / filename
                 ).read_bytes(),
             ),
         )

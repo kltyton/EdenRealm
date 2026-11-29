@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/mangrove_roots",
+  "textures": {
+    "particle": "eden_realm:block/wood/gloomlight/gloomlight_roots_side",
+    "side": "eden_realm:block/wood/gloomlight/gloomlight_roots_side",
+    "top": "eden_realm:block/wood/gloomlight/gloomlight_roots_top"
+  }
+}

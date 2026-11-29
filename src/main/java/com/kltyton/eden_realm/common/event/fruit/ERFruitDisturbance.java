@@ -5,55 +5,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.event.VanillaGameEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
+/** Detaches ripe hanging fruits only on actual piston disturbances; adjacent block placement does not detach them. */
 public final class ERFruitDisturbance {
     private ERFruitDisturbance() {
-    }
-
-    public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.isCanceled() || event.getEntity() == null || !(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
-        var snapshots = event instanceof BlockEvent.EntityMultiPlaceEvent multi
-                ? multi.getReplacedBlockSnapshots() : java.util.List.of(event.getBlockSnapshot());
-        for (var snapshot : snapshots) {
-            BlockPos pos = snapshot.getPos().immutable();
-            BlockState before = snapshot.getState();
-            BlockState placed = snapshot.getCurrentState();
-            if (placed.equals(before) || placed.isAir()) {
-                continue;
-            }
-            Map<BlockPos, BlockState> ripe = captureAround(level, pos, before, placed);
-            if (!ripe.isEmpty()) {
-                // BlockItem placement can still be canceled and rolled back after this listener returns.
-                level.getServer().schedule(new TickTask(level.getServer().getTickCount(), () -> {
-                    if (!event.isCanceled() && level.hasChunkAt(pos) && level.getBlockState(pos).equals(placed)) {
-                        detach(level, ripe);
-                    }
-                }));
-            }
-        }
-    }
-
-    public static void onGameEvent(VanillaGameEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && event.getVanillaEvent().equals(GameEvent.BLOCK_PLACE)
-                && event.getCause() != null && !(event.getCause() instanceof Player)) {
-            // Nonplayer vanilla placement reports its final position here, after the placement was accepted.
-            BlockPos pos = BlockPos.containing(event.getEventPosition());
-            BlockState placed = event.getContext().affectedState();
-            if (placed != null && !placed.isAir() && level.getBlockState(pos).equals(placed)) {
-                detach(level, captureAround(level, pos, placed));
-            }
-        }
     }
 
     public static void onPistonPost(PistonEvent.Post event) {

@@ -58,8 +58,18 @@ public final class ERClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EREntityTypes.PLAINS_VILLAGER.get(), PlainsVillagerRenderer::new);
-        event.registerEntityRenderer(EREntityTypes.ICE_CRYSTAL_PEGASUS.get(),
-                com.kltyton.eden_realm.client.renderer.entity.passive.pegasus.IceCrystalPegasusRenderer::new);
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            event.registerEntityRenderer(EREntityTypes.unicorn(variant).get(),
+                    com.kltyton.eden_realm.client.renderer.entity.passive.unicorn.UnicornRenderer::new);
+        }
+        event.registerEntityRenderer(EREntityTypes.HERCULES_BEETLE.get(),
+                com.kltyton.eden_realm.client.renderer.entity.passive.insect.HerculesBeetleRenderer::new);
+        event.registerEntityRenderer(EREntityTypes.CAPYBARA.get(),
+                com.kltyton.eden_realm.client.renderer.entity.passive.capybara.CapybaraRenderer::new);
+        event.registerEntityRenderer(EREntityTypes.SPIRIT_DEER.get(),
+                com.kltyton.eden_realm.client.renderer.entity.passive.deer.SpiritDeerRenderer::new);
+        event.registerEntityRenderer(EREntityTypes.KINGFISHER.get(),
+                com.kltyton.eden_realm.client.renderer.entity.passive.bird.KingfisherRenderer::new);
         event.registerEntityRenderer(EREntityTypes.FALLING_FRUIT.get(), FallingBlockRenderer::new);
         event.registerEntityRenderer(EREntityTypes.TIDE_SONG_COCONUT_BOMB.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(

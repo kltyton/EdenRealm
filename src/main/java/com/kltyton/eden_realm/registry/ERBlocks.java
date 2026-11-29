@@ -10,6 +10,7 @@ import com.kltyton.eden_realm.common.block.tree.ERMultiTreeSaplingBlock;
 import com.kltyton.eden_realm.world.tree.EdenTrees;
 import com.kltyton.eden_realm.world.tree.TreeSpecies;
 import com.kltyton.eden_realm.common.block.tree.ERParticleLeavesBlock;
+import com.kltyton.eden_realm.common.block.tree.ERWoodRootsBlock;
 import com.kltyton.eden_realm.registry.content.block.ERHarvestBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERBlockEntry;
 import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
@@ -63,6 +64,11 @@ public final class ERBlocks {
             properties -> new ERParticleLeavesBlock(0.01F, ERConstants.id("honey_maple_red_leaves"), properties),
             properties -> properties.mapColor(MapColor.PLANT).strength(0.2F).randomTicks()
                     .sound(SoundType.GRASS).noOcclusion().ignitedByLava());
+    public static final DeferredBlock<ERWoodRootsBlock> GLOOMLIGHT_ROOTS = BLOCKS.registerBlock(
+            "gloomlight_roots",
+            ERWoodRootsBlock::new,
+            properties -> net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS));
 
     static {
         for (ERWoodSet wood : ERWoodSet.values()) {

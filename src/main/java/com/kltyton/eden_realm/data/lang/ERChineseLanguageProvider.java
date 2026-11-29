@@ -95,9 +95,20 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         add("feature.eden_realm.crystal_lake_island", "晶湖小岛");
         add("entity.eden_realm.moss_stone_colossus", "苔石巨像");
         add("entity.eden_realm.plains_villager", "平原村民");
-        add("entity.eden_realm.ice_crystal_pegasus", "冰晶独角天马");
-        addItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG, "冰晶独角天马刷怪蛋");
-        addItem(ERItems.DOUBLE_SADDLE, "双骑马鞍");
+        add("entity.eden_realm.hercules_beetle", "长戟大兜虫");
+        add("entity.eden_realm.capybara", "水豚");
+        add("entity.eden_realm.spirit_deer", "灵殇之鹿");
+        add("entity.eden_realm.kingfisher", "翠鸟");
+        addItem(ERItems.HERCULES_BEETLE_SPAWN_EGG, "长戟大兜虫刷怪蛋");
+        addItem(ERItems.CAPYBARA_SPAWN_EGG, "水豚刷怪蛋");
+        addItem(ERItems.SPIRIT_DEER_SPAWN_EGG, "灵殇之鹿刷怪蛋");
+        addItem(ERItems.KINGFISHER_SPAWN_EGG, "翠鸟刷怪蛋");
+        addItem(ERItems.UNICORN_SADDLE, "独角兽鞍");
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            add("entity.eden_realm." + variant.entityId(), variant.chineseName());
+            addItem(ERItems.unicornSpawnEgg(variant), variant.chineseSpawnEggName());
+            addItem(ERItems.unicornSaddle(variant), variant.chineseSaddleName());
+        }
         add("key.category.eden_realm.mounts", "伊甸之境坐骑");
         add("key.eden_realm.mount_takeoff", "坐骑起飞");
         add("key.eden_realm.mount_descend", "坐骑下降");
@@ -111,6 +122,8 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         addItem(ERItems.SACRED_LIGHT_FRUIT, "圣辉果");
         addItem(ERItems.CLOUD_CROWN_FRUIT, "云冠果");
         addItem(ERItems.TWILIGHT_POMEGRANATE, "暮光榴果");
+        addItem(ERItems.MOON_TIDE_FRUIT, "月潮果");
+        addItem(ERItems.WIND_CHIME_FRUIT, "风铃果");
         addItem(ERItems.DEWSPIKE_GRAIN, "露穗谷");
         addItem(ERItems.DEWSPIKE_GRAIN_SEEDS, "露穗谷种子");
         addItem(ERItems.STAR_PATTERN_YAM, "星纹薯");
@@ -163,6 +176,7 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
 
         addBlock(ERBlocks.HONEY_MAPLE_RED_LEAVES, "红色蜜枫树叶");
         addBlock(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES, "橙色蜜枫树叶");
+        addBlock(ERBlocks.GLOOMLIGHT_ROOTS, "幽灯树根");
         for (ERBlockEntry entry : ERBlocks.contentEntries()) {
             addBlock(entry.block(), entry.chineseName());
         }
@@ -172,6 +186,7 @@ public final class ERChineseLanguageProvider extends LanguageProvider {
         for (var entry : com.kltyton.eden_realm.registry.content.item.ERCoconutItems.entries()) {
             addItem(entry.item(), entry.chinese());
         }
+        add("generator.eden_realm.epic_overworld", "伊甸史诗地形");
     }
 
     private static String woodMaterialName(String name) {

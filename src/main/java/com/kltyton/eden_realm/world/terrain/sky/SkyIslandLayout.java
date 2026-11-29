@@ -11,9 +11,10 @@ import net.minecraft.world.level.levelgen.DensityFunction.NoiseHolder;
 
 /** Seeded island placement and conservative bounds shared by generation and previews. */
 public final class SkyIslandLayout {
-    private static final double JITTER = .03;
-    private static final double GAP = 24;
+    private static final double JITTER = .04;
+    private static final double GAP = 32;
     private static final double MARGIN = 3;
+    private static final double MAX_BASE_DIAMETER = 1420.0;
     private final NoiseHolder noise;
     private final List<TerrainProfile> profiles;
     private final double maxScale;
@@ -43,11 +44,11 @@ public final class SkyIslandLayout {
         this.profiles = List.copyOf(profiles);
         this.maxScale = maxScale;
         totalWeight = profiles.stream().mapToInt(TerrainProfile::generationChancePercent).sum();
-        double defaultReach = SkyIslandShape.maximumReach(1066 * maxScale) + MARGIN;
+        double defaultReach = SkyIslandShape.maximumReach(MAX_BASE_DIAMETER * maxScale) + MARGIN;
         cellSize = Math.ceil((defaultReach * 2 + GAP) / (1 - JITTER * 2));
         double profileScale = profiles.stream().mapToDouble(p -> Math.sqrt(p.biomeSizePercent() / 100.0)
                 * p.spacingPercent() / 100.0).max().orElseThrow();
-        maxReach = SkyIslandShape.maximumReach(1066 * maxScale * profileScale) + MARGIN;
+        maxReach = SkyIslandShape.maximumReach(MAX_BASE_DIAMETER * maxScale * profileScale) + MARGIN;
     }
 
     public double cellSize() { return cellSize; }
@@ -94,10 +95,10 @@ public final class SkyIslandLayout {
         }
         double angle = SkyIslandRelief.unit(SkyIslandRelief.mix(seed + 1)) * Math.PI * 2;
         double variation = SkyIslandRelief.unit(SkyIslandRelief.mix(seed + 3));
-        boolean mega = allowMega && biome != 3 && SkyIslandRelief.unit(SkyIslandRelief.mix(seed + 31)) < 1.0 / 12;
+        boolean mega = allowMega && biome != 3 && SkyIslandRelief.unit(SkyIslandRelief.mix(seed + 31)) < 1.0 / 8;
         double scale = scale(seed);
         TerrainProfile profile = profiles.get(biome);
-        double diameter = (mega ? 1000 + variation * 66 : 500 + variation * 100) * scale
+        double diameter = (mega ? 1260 + variation * 160 : 660 + variation * 200) * scale
                 * Math.sqrt(profile.biomeSizePercent() / 100.0) * profile.spacingPercent() / 100.0;
         SkyIslandShape shape = new SkyIslandShape(Double.doubleToLongBits(variation), angle);
         double radius = diameter / shape.diameter();
@@ -108,7 +109,7 @@ public final class SkyIslandLayout {
     private Optional<Island> infillCandidate(int gx, int gz) {
         return infillCandidates.get().computeIfAbsent(key(gx, gz), ignored -> {
             long seed = SkyIslandRelief.mix(rawCell(gx, gz).seed() + 401);
-            if (SkyIslandRelief.unit(seed) >= .36) return Optional.empty();
+            if (SkyIslandRelief.unit(seed) >= .44) return Optional.empty();
             Island first = cell(gx, gz);
             boolean horizontal = (SkyIslandRelief.mix(seed + 1) & 1) == 0;
             Island second = cell(gx + (horizontal ? 1 : 0), gz + (horizontal ? 0 : 1));

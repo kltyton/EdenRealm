@@ -2,6 +2,7 @@ package com.kltyton.eden_realm.data.model.block;
 
 import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.common.block.plant.ERHangingPlantBlock;
+import com.kltyton.eden_realm.common.block.plant.aquatic.ERSeaweedBlock;
 import com.kltyton.eden_realm.registry.content.block.ERCoralBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERPlantBlocks;
 import com.kltyton.eden_realm.registry.content.block.ERSkyBlocks;
@@ -63,6 +64,7 @@ public final class ERContentModelGenerators {
                         ERTerrainBlocks.MOSSY_RAW_ROCK_BRICKS,
                         ERTerrainBlocks.RAW_ROCK_BRICKS,
                         ERTerrainBlocks.EDEN_DIRT,
+                        ERTerrainBlocks.WHITE_CLIFF_ROCK,
                         ERTerrainBlocks.THIN_CLOUD_SOIL,
                         ERTerrainBlocks.FLOATING_ISLAND_ROCK,
                         ERTerrainBlocks.SKY_PLATFORM_STONE,
@@ -71,9 +73,14 @@ public final class ERContentModelGenerators {
                         ERTerrainBlocks.SEDIMENTARY_SILT,
                         ERTerrainBlocks.PEAT_BLOCK,
                         ERTerrainBlocks.WET_SWAMP_SOIL,
+                        ERTerrainBlocks.RIVER_MUD,
+                        ERTerrainBlocks.CRACKED_SOIL,
+                        ERTerrainBlocks.PARCHED_SOIL,
                         ERTerrainBlocks.AMBER_CRYSTAL_BLOCK,
                         ERTerrainBlocks.SUN_ROCK)
                 .forEach(holder -> createCubeWithItem(blockModels, holder.get()));
+        generateSnowySoil(blockModels, ERTerrainBlocks.EDEN_PODZOL.get(), "eden_podzol_side", "eden_podzol_top");
+        generateSnowySoil(blockModels, ERTerrainBlocks.EDEN_MYCELIUM.get(), "eden_mycelium_side", "eden_mycelium_top");
 
         for (var holder : List.of(ERTerrainBlocks.RAW_ROCK_COAL_ORE, ERTerrainBlocks.RAW_ROCK_IRON_ORE,
                 ERTerrainBlocks.PRIMAL_RADIANCE_ORE, ERTerrainBlocks.ROCK_STEEL_ORE, ERTerrainBlocks.SINKING_STAR_ORE)) {
@@ -204,6 +211,28 @@ public final class ERContentModelGenerators {
                 endTexture);
     }
 
+    private static void generateSnowySoil(
+            BlockModelGenerators blockModels, Block block, String sideTexture, String topTexture) {
+        TextureMapping normalTextures = new TextureMapping()
+                .put(TextureSlot.PARTICLE, material("eden_dirt"))
+                .put(TextureSlot.BOTTOM, material("eden_dirt"))
+                .put(TextureSlot.TOP, material(topTexture))
+                .put(TextureSlot.SIDE, material(sideTexture));
+        Identifier normalModel = ModelTemplates.CUBE_BOTTOM_TOP.create(block, normalTextures, blockModels.modelOutput);
+        TextureMapping snowyTextures = new TextureMapping()
+                .put(TextureSlot.PARTICLE, material("eden_dirt"))
+                .put(TextureSlot.BOTTOM, material("eden_dirt"))
+                .put(TextureSlot.TOP, material("eden_grass_block_snow_top"))
+                .put(TextureSlot.SIDE, material("eden_grass_block_snow"));
+        Identifier snowyModel = ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(
+                block, "_snow", snowyTextures, blockModels.modelOutput);
+        blockModels.createGrassLikeBlock(
+                block,
+                BlockModelGenerators.plainVariant(normalModel),
+                BlockModelGenerators.plainVariant(snowyModel));
+        blockModels.registerSimpleItemModel(block, normalModel);
+    }
+
     private static void generateTopBottom(
             BlockModelGenerators blockModels,
             Block block,
@@ -245,16 +274,38 @@ public final class ERContentModelGenerators {
         generateDuckweed(blockModels);
         blockModels.createTrivialBlock(ERPlantBlocks.BUBBLE_GRASS.get(), TexturedModel.SEAGRASS);
         blockModels.registerSimpleFlatItemModel(ERPlantBlocks.BUBBLE_GRASS.get());
-        blockModels.createTrivialBlock(ERPlantBlocks.BLUE_COURT_SEAGRASS.get(), TexturedModel.SEAGRASS);
-        blockModels.registerSimpleFlatItemModel(ERPlantBlocks.BLUE_COURT_SEAGRASS.get());
         blockModels.createTrivialBlock(ERPlantBlocks.WATER_FERN.get(), TexturedModel.SEAGRASS);
         blockModels.registerSimpleFlatItemModel(ERPlantBlocks.WATER_FERN.get());
-        generateBlueCourtSeagrass(blockModels);
+        generateSeaweed(blockModels, ERPlantBlocks.STAR_DOT_SEAWEED.get(), "star_dot_seaweed", true);
+        generateSeaweed(blockModels, ERPlantBlocks.CRIMSON_SKIRT_SEAWEED.get(), "crimson_skirt_seaweed", false);
+        generateSeaweed(blockModels, ERPlantBlocks.BLUE_COURT_SEAGRASS.get(), "blue_court_seagrass", false);
+        generateSeaweed(blockModels, ERPlantBlocks.SILVER_THREAD_SEAWEED.get(), "silver_thread_seaweed", false);
         blockModels.createTrivialBlock(ERPlantBlocks.ROTTING_WOOD_FUNGUS_MAT.get(), TexturedModel.CARPET);
         blockModels.registerSimpleItemModel(
                 ERPlantBlocks.ROTTING_WOOD_FUNGUS_MAT.get(),
                 ModelLocationUtils.getModelLocation(ERPlantBlocks.ROTTING_WOOD_FUNGUS_MAT.get()));
         ERPlantModelGenerator.generate(blockModels);
+    }
+
+    private static void generateSeaweed(
+            BlockModelGenerators models, ERSeaweedBlock block, String id, boolean emissive) {
+        var dispatch = PropertyDispatch.initial(ERSeaweedBlock.SEGMENT);
+        for (ERSeaweedBlock.Segment segment : ERSeaweedBlock.Segment.values()) {
+            String suffix = "_" + segment.getSerializedName();
+            String texName = id + suffix;
+            Identifier modelId = ModelLocationUtils.getModelLocation(block, suffix);
+            if (emissive) {
+                models.modelOutput.accept(modelId, () -> ERCustomBlockModels.emissiveSeagrass(texName, texName + "_glow"));
+            } else {
+                ModelTemplates.SEAGRASS.create(
+                        modelId,
+                        new TextureMapping().put(TextureSlot.TEXTURE, material(texName)),
+                        models.modelOutput);
+            }
+            dispatch = dispatch.select(segment, BlockModelGenerators.plainVariant(modelId));
+        }
+        models.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(dispatch));
+        models.registerSimpleFlatItemModel(block.asItem());
     }
 
     private static void generateTreeVine(BlockModelGenerators models, ERHangingPlantBlock block, String texture) {
@@ -314,26 +365,6 @@ public final class ERContentModelGenerators {
         models.modelOutput.accept(model, ERCustomBlockModels::seaweedSand);
         models.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(sand, BlockModelGenerators.plainVariant(model)));
         models.registerSimpleItemModel(sand, model);
-    }
-
-    private static void generateBlueCourtSeagrass(BlockModelGenerators blockModels) {
-        Block tallBlock = ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.get();
-        TextureMapping bottomTextures = new TextureMapping()
-                .put(TextureSlot.TEXTURE, material("tall_blue_court_seagrass_bottom"));
-        TextureMapping topTextures = new TextureMapping()
-                .put(TextureSlot.TEXTURE, material("tall_blue_court_seagrass_top"));
-        Identifier bottomModel = ModelTemplates.SEAGRASS.create(
-                ModelLocationUtils.getModelLocation(tallBlock, "_bottom"),
-                bottomTextures,
-                blockModels.modelOutput);
-        Identifier topModel = ModelTemplates.SEAGRASS.create(
-                ModelLocationUtils.getModelLocation(tallBlock, "_top"),
-                topTextures,
-                blockModels.modelOutput);
-        blockModels.createDoubleBlock(
-                tallBlock,
-                BlockModelGenerators.plainVariant(topModel),
-                BlockModelGenerators.plainVariant(bottomModel));
     }
 
     private static void generateDuckweed(BlockModelGenerators blockModels) {

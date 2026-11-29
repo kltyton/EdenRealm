@@ -25,9 +25,9 @@ final class FruitWhitelistGameTests {
         for (int species = 0; species < 4; species++) {
             BlockPos pos = helper.absolutePos(new BlockPos(2 + species * 3, 5, 3));
             FruitEventGameTests.plant(helper, pos, species, 4);
-            Block ground = ERHarvestBlocks.groundFruits().get(species).get();
+            var ground = ERHarvestBlocks.groundFruits().get(species).get();
             place(helper, player, pos.east(), ground);
-            if (ground.defaultBlockState().hasProperty(ERFruitBlock.COUNT)) {
+            if (ground.countProperty() != null) {
                 use(player, pos.east(), ground);
                 helper.assertTrue(ERFruitBlock.count(level.getBlockState(pos.east())) == 2, "same fruit stacking uses real item placement");
             }

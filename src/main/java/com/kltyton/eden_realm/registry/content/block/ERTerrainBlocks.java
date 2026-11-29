@@ -5,6 +5,7 @@ import com.kltyton.eden_realm.common.block.building.ERConnectedPillarBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERDirtPathBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERFarmlandBlock;
 import com.kltyton.eden_realm.common.block.terrain.ERGrassBlock;
+import com.kltyton.eden_realm.common.block.terrain.ERMyceliumBlock;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -12,6 +13,7 @@ import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -65,6 +67,13 @@ public final class ERTerrainBlocks {
     public static final DeferredBlock<Block> EDEN_DIRT = simple("eden_dirt", "Eden Dirt", "伊甸泥土", Blocks.DIRT);
     public static final DeferredBlock<ERGrassBlock> EDEN_GRASS_BLOCK = grass(
             "eden_grass_block", "Eden Grass Block", "伊甸草方块");
+    public static final DeferredBlock<SnowyBlock> EDEN_PODZOL = register(
+            "eden_podzol", "Eden Podzol", "伊甸灰化土", SnowyBlock::new, copyOf(Blocks.PODZOL));
+    public static final DeferredBlock<ERMyceliumBlock> EDEN_MYCELIUM = register(
+            "eden_mycelium", "Eden Mycelium", "菌丝土",
+            properties -> new ERMyceliumBlock(properties, ERConstants.blockKey("eden_dirt")), copyOf(Blocks.MYCELIUM));
+    public static final DeferredBlock<Block> WHITE_CLIFF_ROCK = simple(
+            "white_cliff_rock", "White Cliff Rock", "白崖岩", Blocks.STONE);
     public static final DeferredBlock<ERGrassBlock> GRASS_COVERED_RAW_ROCK = grass(
             "grass_covered_raw_rock", "Grass-Covered Raw Rock", "覆草原岩", "raw_rock");
     public static final DeferredBlock<ERGrassBlock> GRASS_COVERED_FLOATING_ISLAND_ROCK = grass(
@@ -91,6 +100,9 @@ public final class ERTerrainBlocks {
     public static final DeferredBlock<Block> PEAT_BLOCK = simple("peat_block", "Peat Block", "泥炭块", Blocks.MUD);
     public static final DeferredBlock<Block> WET_SWAMP_SOIL = simple(
             "wet_swamp_soil", "Wet Swamp Soil", "湿沼泥土", Blocks.MUD);
+    public static final DeferredBlock<Block> RIVER_MUD = simple("river_mud", "River Mud", "河泥", Blocks.MUD);
+    public static final DeferredBlock<Block> CRACKED_SOIL = simple("cracked_soil", "Cracked Soil", "龟裂土", Blocks.DIRT);
+    public static final DeferredBlock<Block> PARCHED_SOIL = simple("parched_soil", "Parched Soil", "干涸土", Blocks.COARSE_DIRT);
 
     public static final SandstoneSet COAST = sandstoneSet("coast", "Coast", "海岸", 0xFFE3D19A);
     public static final DeferredBlock<Block> AMBER_CRYSTAL_BLOCK = simple(
