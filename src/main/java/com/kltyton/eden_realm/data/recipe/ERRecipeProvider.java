@@ -44,12 +44,12 @@ public final class ERRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ERCoconutItems.TIDE_SONG_COCONUT_SHELL.get()),
                         has(ERCoconutItems.TIDE_SONG_COCONUT_SHELL.get()))
                 .save(output, ERConstants.recipeKey("tide_song_coconut_bomb"));
-        shaped(RecipeCategory.MISC, ERItems.DOUBLE_SADDLE.get())
+        shaped(RecipeCategory.MISC, ERItems.UNICORN_SADDLE.get())
                 .pattern("LSL").pattern("IMI").pattern(" S ")
                 .define('L', Items.LEATHER).define('S', Items.STRING)
                 .define('I', Items.IRON_INGOT).define('M', Items.SADDLE)
                 .unlockedBy(getHasName(Items.SADDLE), has(Items.SADDLE))
-                .save(output, ERConstants.recipeKey("double_saddle"));
+                .save(output, ERConstants.recipeKey("unicorn_saddle"));
         buildMineralRecipes("primal_radiance", ERMaterialItems.RAW_PRIMAL_RADIANCE.get(), ERMaterialItems.PRIMAL_RADIANCE_INGOT.get(),
                 ERMineralBlocks.PRIMAL_RADIANCE_BLOCK.get(), ERMineralBlocks.RAW_PRIMAL_RADIANCE_BLOCK.get(), ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get());
         buildMineralRecipes("rock_steel", ERMaterialItems.RAW_ROCK_STEEL.get(), ERMaterialItems.ROCK_STEEL_INGOT.get(),

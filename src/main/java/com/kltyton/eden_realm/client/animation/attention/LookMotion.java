@@ -34,6 +34,26 @@ public final class LookMotion {
         }
     }
 
+    /**
+     * Calibrated on the head-local XY plane for front-facing eyes looking forward along (0, 0, -1).
+     * Positive eyeYaw (looking toward the entity's right, -X) translates pupils along -X; Z stays 0.
+     */
+    public record FrontEyeProjection(float horizontalTravel, float verticalTravel,
+                                     float yawReferenceDegrees, float pitchReferenceDegrees) {
+        /** Offset in model pixels: horizontal is head-local X, vertical is head-local Y. */
+        public EyeOffset project(Pose pose) {
+            double yaw = Math.toRadians(pose.eyeYaw());
+            double pitch = Math.toRadians(pose.eyePitch());
+            double yawReference = Math.toRadians(yawReferenceDegrees);
+            double pitchReference = Math.toRadians(pitchReferenceDegrees);
+            double horizontal = -horizontalTravel
+                    * Math.clamp(Math.sin(yaw) / Math.sin(yawReference), -1, 1);
+            double vertical = -verticalTravel
+                    * Math.clamp(Math.sin(pitch) / Math.sin(pitchReference), -1, 1);
+            return new EyeOffset((float) horizontal, (float) vertical);
+        }
+    }
+
     /** Eye translation in model pixels: horizontal is head-local Z, vertical is head-local Y. */
     public record EyeOffset(float horizontal, float vertical) { }
 

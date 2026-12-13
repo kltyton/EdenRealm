@@ -35,7 +35,7 @@ final class FruitEventGameTests {
         var level = helper.getLevel();
         var player = player(helper);
         BlockPos pos = helper.absolutePos(new BlockPos(3, 4, 3));
-        for (int species = 0; species < 4; species++) {
+        for (int species = 0; species < ERHarvestBlocks.fruits().size(); species++) {
             for (int age = 0; age <= 4; age++) {
                 BlockState state = plant(helper, pos, species, age);
                 strike(player, pos.above());
@@ -85,10 +85,10 @@ final class FruitEventGameTests {
         BlockPos canceled = helper.absolutePos(new BlockPos(6, 5, 2));
         BlockPos lateRipe = helper.absolutePos(new BlockPos(2, 5, 6));
         BlockPos nonplayer = helper.absolutePos(new BlockPos(6, 5, 6));
-        plant(helper, allowed, 0, 4);
+        BlockState allowedRipe = plant(helper, allowed, 0, 4);
         BlockState canceledRipe = plant(helper, canceled, 2, 4);
         BlockState late = plant(helper, lateRipe, 0, 3);
-        plant(helper, nonplayer, 1, 4);
+        BlockState nonplayerRipe = plant(helper, nonplayer, 4, 4);
         place(helper, player, allowed.east());
         Consumer<BlockEvent.EntityPlaceEvent> cancel = event -> {
             if (event.getPos().equals(canceled.east())) event.setCanceled(true);
@@ -103,12 +103,12 @@ final class FruitEventGameTests {
         level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.BLOCK_PLACE, nonplayer.east(),
                 net.minecraft.world.level.gameevent.GameEvent.Context.of(mob, Blocks.STONE.defaultBlockState()));
         helper.runAfterDelay(2, () -> {
-            helper.assertTrue(level.getBlockState(allowed).isAir(), "committed adjacent player placement detaches ripe fruit");
-            count(helper, allowed, 1);
+            helper.assertTrue(level.getBlockState(allowed).equals(allowedRipe), "adjacent player placement must preserve ripe fruit");
+            count(helper, allowed, 0);
             helper.assertTrue(level.getBlockState(canceled).equals(canceledRipe), "canceled placement preserves ripe fruit");
             helper.assertTrue(level.getBlockState(lateRipe).equals(late.setValue(ERHangingFruitBlock.AGE, 4)),
                     "fruit immature at placement cannot detach after ripening before callback");
-            helper.assertTrue(level.getBlockState(nonplayer).isAir(), "sourced nonplayer placement detaches fruit");
+            helper.assertTrue(level.getBlockState(nonplayer).equals(nonplayerRipe), "adjacent nonplayer placement must preserve ripe fruit");
             level.removeBlock(canceled.above(), false);
             level.removeBlock(lateRipe.above(), false);
             level.setBlockAndUpdate(lateRipe.above(), ERHarvestBlocks.TIDE_SONG_FLOWERING_LEAVES.get()

@@ -30,7 +30,7 @@ final class MainlandRiverPath {
             lowX = Math.min(lowX, xs[i]); highX = Math.max(highX, xs[i]);
             lowZ = Math.min(lowZ, zs[i]); highZ = Math.max(highZ, zs[i]);
         }
-        double padding = 28 * widthScale + 24;
+        double padding = 42 * widthScale + 32;
         minX = lowX - padding; maxX = highX + padding;
         minZ = lowZ - padding; maxZ = highZ + padding;
     }
@@ -46,9 +46,9 @@ final class MainlandRiverPath {
             if (distance < best) { best = distance; progress = (i + t) / SEGMENTS; }
         }
         double phase = variation * Math.PI * 2;
-        double width = 12 * widthScale * (0.75 + progress * 0.45
-                + Math.sin(progress * Math.PI * 2 + phase) * 0.13
-                + Math.sin(progress * Math.PI * 6 - phase) * 0.05);
-        return new Hit(Math.sqrt(best), Math.max(6, width), biome);
+        double width = 18 * widthScale * (0.78 + progress * 0.52
+                + Math.sin(progress * Math.PI * 2 + phase) * 0.16
+                + Math.sin(progress * Math.PI * 6 - phase) * 0.06);
+        return new Hit(Math.sqrt(best), Math.max(9, width), biome);
     }
 }

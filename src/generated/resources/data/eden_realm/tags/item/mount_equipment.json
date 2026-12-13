@@ -1,5 +1,12 @@
 {
   "values": [
-    "eden_realm:double_saddle"
+    "eden_realm:unicorn_saddle",
+    "eden_realm:blue_feather_unicorn_saddle",
+    "eden_realm:ice_crystal_unicorn_saddle",
+    "eden_realm:rainbow_unicorn_saddle",
+    "eden_realm:dawn_unicorn_saddle",
+    "eden_realm:rosy_cloud_unicorn_saddle",
+    "eden_realm:forest_feather_unicorn_saddle",
+    "eden_realm:starry_sky_unicorn_saddle"
   ]
 }

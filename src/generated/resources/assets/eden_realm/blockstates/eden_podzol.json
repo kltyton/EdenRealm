@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "snowy=false": {
+      "model": "eden_realm:block/terrain/eden_podzol"
+    },
+    "snowy=true": {
+      "model": "eden_realm:block/terrain/eden_podzol_snow"
+    }
+  }
+}

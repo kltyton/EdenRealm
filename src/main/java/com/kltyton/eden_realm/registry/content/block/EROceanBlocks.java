@@ -26,6 +26,8 @@ public final class EROceanBlocks {
             "sea_valley_reef_rock", "Sea Valley Reef Rock", "海谷礁石");
     public static final DeferredBlock<Block> CHISELED_SEA_VALLEY_STONE_BRICKS = stone(
             "chiseled_sea_valley_stone_bricks", "Chiseled Sea Valley Stone Bricks", "雕纹海谷石砖");
+    public static final DeferredBlock<Block> REEF_ROCK = stone(
+            "reef_rock", "Reef Rock", "礁石");
     public static final DeferredBlock<ColoredFallingBlock> SEAWEED_SAND = sand();
 
     private EROceanBlocks() { }
@@ -41,7 +43,7 @@ public final class EROceanBlocks {
     public static List<DeferredBlock<Block>> stones() {
         return List.of(STAR_PATTERN_SEA_ROCK, SHALLOW_REEF_ROCK, ABYSSAL_BLACK_ROCK,
                 SEA_VALLEY_STONE, SEA_VALLEY_STONE_BRICKS, SEA_VALLEY_REEF_ROCK,
-                CHISELED_SEA_VALLEY_STONE_BRICKS);
+                CHISELED_SEA_VALLEY_STONE_BRICKS, REEF_ROCK);
     }
 
     private static DeferredBlock<Block> stone(String id, String english, String chinese) {

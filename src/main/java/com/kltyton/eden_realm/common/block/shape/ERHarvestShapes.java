@@ -17,7 +17,11 @@ public final class ERHarvestShapes {
             "cloud_crown_flowering_leaves", new VoxelShape[]{column(2.2, 13, 16), column(7.4, 14, 16),
                     column(3, 8, 16), column(4, 7, 17), column(4, 0, 16)},
             "twilight_pomegranate_flowering_leaves", new VoxelShape[]{column(6, 9.25, 16), column(11.09, 10, 16),
-                    column(8, 6, 16)});
+                    column(8, 6, 16)},
+            "moon_tide_flowering_leaves", new VoxelShape[]{column(6.364, 0, 16), column(7.778, 0, 16),
+                    column(7.248, 1.5, 16), column(8.985, 0, 16), column(8.985, 0, 16)},
+            "wind_chime_pine_flowering_leaves", new VoxelShape[]{column(1, 12, 16), column(7.391, 11.5, 16),
+                    column(2, 10, 16), column(3, 8, 16), column(4, 6, 16)});
     private static final int[] GRAIN_HEIGHTS = {2, 5, 8, 13, 19, 22, 25, 27, 29};
     private static final VoxelShape[] GRAIN_LOWER = new VoxelShape[GRAIN_HEIGHTS.length];
     private static final VoxelShape[] GRAIN_UPPER = new VoxelShape[GRAIN_HEIGHTS.length];

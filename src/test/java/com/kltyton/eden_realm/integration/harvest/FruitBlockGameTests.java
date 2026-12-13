@@ -59,14 +59,14 @@ final class FruitBlockGameTests {
             player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, groundHit));
             HarvestGameTests.require(level.getBlockState(pos).is(block), "fruit item must place its matching block");
             HarvestGameTests.require(player.getMainHandItem().getCount() == 7, "survival placement consumes one fruit");
-            int maximum = block.defaultBlockState().hasProperty(ERFruitBlock.COUNT) ? 4 : 1;
+            int maximum = block.maxCount();
             for (int count = 2; count <= maximum; count++) {
                 // When the same fruit is used on its stack, the native placement path increments it.
                 helper.useBlock(relative, player);
                 HarvestGameTests.require(ERFruitBlock.count(level.getBlockState(pos)) == count, "stack count must increment by one");
                 HarvestGameTests.require(player.getMainHandItem().getCount() == 8 - count, "each stacked fruit is consumed");
             }
-            HarvestGameTests.require(maximum == 4 || !block.defaultBlockState().hasProperty(ERFruitBlock.COUNT),
+            HarvestGameTests.require(maximum > 1 || block.countProperty() == null,
                     "twilight fruit must have no unsupported count states");
             var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
             var context = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND,
@@ -84,9 +84,10 @@ final class FruitBlockGameTests {
         for (var holder : ERHarvestBlocks.groundFruits()) {
             var block = holder.get();
             var state = block.defaultBlockState();
-            int maximum = state.hasProperty(ERFruitBlock.COUNT) ? 4 : 1;
-            if (maximum == 4) {
-                state = state.setValue(ERFruitBlock.COUNT, maximum);
+            var countProperty = block.countProperty();
+            int maximum = block.maxCount();
+            if (countProperty != null) {
+                state = state.setValue(countProperty, maximum);
             }
             level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(pos, state);
@@ -110,10 +111,11 @@ final class FruitBlockGameTests {
         BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
         for (var holder : ERHarvestBlocks.groundFruits()) {
             var block = holder.get();
-            int maximum = block.defaultBlockState().hasProperty(ERFruitBlock.COUNT) ? 4 : 1;
+            var countProperty = block.countProperty();
+            int maximum = block.maxCount();
             for (int count = 1; count <= maximum; count++) {
                 level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).forEach(ItemEntity::discard);
-                var state = maximum == 4 ? block.defaultBlockState().setValue(ERFruitBlock.COUNT, count) : block.defaultBlockState();
+                var state = countProperty != null ? block.defaultBlockState().setValue(countProperty, count) : block.defaultBlockState();
                 level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
                 level.setBlockAndUpdate(pos, state);
                 // When a survival-style destruction executes the generated loot table.

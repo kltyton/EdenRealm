@@ -1,6 +1,7 @@
 package com.kltyton.eden_realm.data.model;
 
 import com.kltyton.eden_realm.data.model.block.ERContentModelGenerators;
+import com.kltyton.eden_realm.data.model.block.ERCustomBlockModels;
 import com.kltyton.eden_realm.data.model.block.ERHarvestModelGenerator;
 
 import com.kltyton.eden_realm.ERConstants;
@@ -68,10 +69,23 @@ public final class ERModelProvider extends ModelProvider {
 
         createCubeWithItem(blockModels, ERBlocks.HONEY_MAPLE_RED_LEAVES.get(), TexturedModel.LEAVES);
         createCubeWithItem(blockModels, ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(), TexturedModel.LEAVES);
+        Block gloomlightRoots = ERBlocks.GLOOMLIGHT_ROOTS.get();
+        net.minecraft.resources.Identifier rootsModel = ModelLocationUtils.getModelLocation(gloomlightRoots);
+        blockModels.modelOutput.accept(rootsModel, () -> ERCustomBlockModels.mangroveRoots("gloomlight_roots_side", "gloomlight_roots_top"));
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(
+                gloomlightRoots, BlockModelGenerators.plainVariant(rootsModel)));
+        blockModels.registerSimpleItemModel(gloomlightRoots, rootsModel);
         itemModels.generateFlatItem(ERItems.MOSS_STONE_COLOSSUS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ERItems.PLAINS_VILLAGER_SPAWN_EGG.get(), net.minecraft.world.item.Items.VILLAGER_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ERItems.ICE_CRYSTAL_PEGASUS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ERItems.DOUBLE_SADDLE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.HERCULES_BEETLE_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.CAPYBARA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.SPIRIT_DEER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.KINGFISHER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ERItems.UNICORN_SADDLE.get(), ModelTemplates.FLAT_ITEM);
+        for (var variant : com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornVariant.values()) {
+            itemModels.generateFlatItem(ERItems.unicornSpawnEgg(variant).get(), ModelTemplates.FLAT_ITEM);
+            itemModels.generateFlatItem(ERItems.unicornSaddle(variant).get(), ModelTemplates.FLAT_ITEM);
+        }
 
         ERContentModelGenerators.generate(blockModels);
         ERHarvestModelGenerator.generate(blockModels, itemModels);

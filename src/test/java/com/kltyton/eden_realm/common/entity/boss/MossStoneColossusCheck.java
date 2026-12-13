@@ -67,8 +67,11 @@ public final class MossStoneColossusCheck {
                 || !animation.contains("\"4.45\": \"spawn_complete\"")) {
             failures.add("Spawn and death skill markers must remain registered");
         }
-        if (!animation.contains("\"particle_effects\"")) {
-            failures.add("Particle keyframe tracks must remain present");
+        if (animation.contains("\"particle_effects\"")) {
+            failures.add("Particle keyframe tracks must be removed from moss_stone_colossus");
+        }
+        if (Files.exists(Path.of("src/main/resources/assets/eden_realm/particle_definitions/moss_stone_colossus"))) {
+            failures.add("Moss stone colossus particle definitions directory must be removed");
         }
     }
 

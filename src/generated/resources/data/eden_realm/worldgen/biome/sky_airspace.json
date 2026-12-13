@@ -22,7 +22,7 @@
     "axolotls": [],
     "creature": [
       {
-        "type": "eden_realm:ice_crystal_pegasus",
+        "type": "eden_realm:blue_feather_unicorn",
         "maxCount": 6,
         "minCount": 2,
         "weight": 5

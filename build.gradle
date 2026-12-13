@@ -256,9 +256,9 @@ registerVerificationTask('verifyLeafParticles',
         'Checks per-species falling leaf particle registration, descriptions, and 184 source-matched textures.',
         'com.kltyton.eden_realm.client.particle.LeafParticleAssetsCheck')
 
-registerVerificationTask('verifyPegasusAuroraTrail',
-        'Checks TW pegasus aurora trail effect, material_6 T_EV_BlankWhite_01 binding, shaders, encoded textures, and vector field.',
-        'com.kltyton.eden_realm.client.particle.PegasusAuroraTrailAssetsCheck')
+registerVerificationTask('verifyUnicornVfx',
+        'Checks all 21 elemental unicorn LumenFX effect definitions and procedural fragment shaders.',
+        'com.kltyton.eden_realm.client.particle.UnicornVfxAssetsCheck')
 
 // Opt-in server-side crop regressions; test classes never enter the distributable jar.
 if (providers.gradleProperty('harvestTests').isPresent()) {
@@ -307,18 +307,23 @@ if (providers.gradleProperty('villagerTests').isPresent()) {
     tasks.named('runGameTestServer') { dependsOn testClasses }
 }
 
-registerVerificationTask('verifyPegasusAnimations',
-        'Bakes pegasus animations with the native GeckoLib parser to reject invalid Molang.',
-        'com.kltyton.eden_realm.common.entity.passive.pegasus.PegasusAnimationCheck')
+registerVerificationTask('verifyUnicornAnimations',
+        'Bakes adult and baby unicorn animations with the native GeckoLib parser and checks all 14 variant rigs.',
+        'com.kltyton.eden_realm.common.entity.passive.unicorn.UnicornAnimationCheck')
+
+registerVerificationTask('verifyEpicTerrain',
+        'Checks epic Overworld, Eden Mainland, and Sky Layer terrain bounds, hydrology, and DataGen contracts.',
+        'com.kltyton.eden_realm.world.terrain.EpicTerrainCheck')
 
 tasks.named('check') {
-    dependsOn tasks.named('verifyPegasusAnimations')
+    dependsOn tasks.named('verifyEpicTerrain')
+    dependsOn tasks.named('verifyUnicornAnimations')
     dependsOn tasks.named('verifyOreModels')
     dependsOn tasks.named('verifyAutomaticBlockShapes')
     dependsOn tasks.named('verifyPlantBehavior')
     dependsOn tasks.named('verifyMossStoneColossus')
     dependsOn tasks.named('verifyLeafParticles')
-    dependsOn tasks.named('verifyPegasusAuroraTrail')
+    dependsOn tasks.named('verifyUnicornVfx')
 }
 
 tasks.named('test', Test) {

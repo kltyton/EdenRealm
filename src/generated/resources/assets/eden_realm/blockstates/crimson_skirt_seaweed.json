@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "segment=bottom": {
+      "model": "eden_realm:block/plant/aquatic/crimson_skirt_seaweed_bottom"
+    },
+    "segment=middle": {
+      "model": "eden_realm:block/plant/aquatic/crimson_skirt_seaweed_middle"
+    },
+    "segment=single": {
+      "model": "eden_realm:block/plant/aquatic/crimson_skirt_seaweed_single"
+    },
+    "segment=top": {
+      "model": "eden_realm:block/plant/aquatic/crimson_skirt_seaweed_top"
+    }
+  }
+}

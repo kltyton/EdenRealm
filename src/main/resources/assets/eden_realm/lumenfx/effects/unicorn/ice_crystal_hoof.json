@@ -1,0 +1,1472 @@
+{
+  "format_version": 1,
+  "render": {
+    "hdr": true
+  },
+  "materials": {
+    "frost_silk": {
+      "fragment_shader": "eden_realm:vfx/unicorn_silk_ribbon",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm033.png",
+        "Sampler1": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm028.png",
+        "Sampler2": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm047.png"
+      },
+      "blend": "additive",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.52,
+        0.95,
+        0.0,
+        0.14
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "glacial_caustic": {
+      "fragment_shader": "eden_realm:vfx/unicorn_caustic_ribbon",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm037.png",
+        "Sampler1": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm038.png",
+        "Sampler2": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm040.png"
+      },
+      "blend": "additive",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.62,
+        1.18,
+        0.0,
+        1.05
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "crystal_core": {
+      "fragment_shader": "eden_realm:vfx/unicorn_caustic_ribbon",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm028.png",
+        "Sampler1": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm038.png",
+        "Sampler2": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm047.png"
+      },
+      "blend": "additive",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.68,
+        1.32,
+        0.0,
+        1.35
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "snowflake": {
+      "fragment_shader": "eden_realm:vfx/unicorn_motif_sprite",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/vfx_snowflake.png"
+      },
+      "blend": "alpha",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.34,
+        1.1,
+        0.0,
+        0.75
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "ice_shard": {
+      "fragment_shader": "eden_realm:vfx/unicorn_motif_sprite",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/vfx_ice_shard.png"
+      },
+      "blend": "alpha",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.38,
+        1.25,
+        0.0,
+        0.85
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "frost_mist": {
+      "fragment_shader": "eden_realm:vfx/unicorn_cloud_wisp",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/vfx_cloud_wisp.png"
+      },
+      "blend": "alpha",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.06,
+        0.38,
+        0.05,
+        0.92
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "diamond_glint": {
+      "fragment_shader": "eden_realm:vfx/unicorn_flare_sprite",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/t_fx_jmm006.png"
+      },
+      "blend": "additive",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.66,
+        1.4,
+        0.0,
+        1.0
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    },
+    "frost_dust": {
+      "fragment_shader": "eden_realm:vfx/unicorn_flare_sprite",
+      "textures": {
+        "Sampler0": "eden_realm:textures/lumenfx/unicorn/t_fx_shine_005.png"
+      },
+      "blend": "additive",
+      "depth_test": true,
+      "depth_write": false,
+      "cull": false,
+      "translucency_pass": "after_dof",
+      "parameters": [
+        1.44,
+        1.35,
+        0.0,
+        0.2
+      ],
+      "render": {
+        "hdr": true
+      },
+      "fog": {
+        "enabled": false,
+        "per_pixel": false
+      }
+    }
+  },
+  "emitters": [
+    {
+      "name": "ribbon_frost_aurora",
+      "renderer": "ribbon",
+      "material": "frost_silk",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 96,
+      "rate": 40.0,
+      "distance_spacing": 0.08,
+      "movement_threshold": 2.8,
+      "lifetime": 0.9,
+      "width": 0.34,
+      "height": 0.34,
+      "start_speed": 0.04,
+      "uv_mode": "stretch",
+      "subdivisions": 5,
+      "width_segments": 2,
+      "attach_head": true,
+      "shape": {
+        "type": "point"
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.42,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.14,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.7,
+            "value": 0.76,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.04,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.26,
+          0.18,
+          0.26
+        ],
+        "frequency": 0.54,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 18,
+        "seed_y": 36,
+        "seed_z": 58,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.22,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.26,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.58,
+              "value": 0.7,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.94,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.78,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.84,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.58,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.99,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.92,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.58,
+              "value": 0.8,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ribbon_glacial_caustic",
+      "renderer": "ribbon",
+      "material": "glacial_caustic",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 96,
+      "rate": 38.0,
+      "distance_spacing": 0.08,
+      "movement_threshold": 2.8,
+      "lifetime": 0.72,
+      "width": 0.26,
+      "height": 0.26,
+      "start_speed": 0.04,
+      "uv_mode": "stretch",
+      "subdivisions": 5,
+      "width_segments": 2,
+      "attach_head": true,
+      "shape": {
+        "type": "point"
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.42,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.14,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.7,
+            "value": 0.76,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.04,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.32,
+          0.22,
+          0.32
+        ],
+        "frequency": 0.75,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 34,
+        "seed_y": 52,
+        "seed_z": 74,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.68,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.76,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.24,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.98,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.74,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.9,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ribbon_crystal_core",
+      "renderer": "ribbon",
+      "material": "crystal_core",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 96,
+      "rate": 40.0,
+      "distance_spacing": 0.08,
+      "movement_threshold": 2.8,
+      "lifetime": 0.52,
+      "width": 0.12,
+      "height": 0.12,
+      "start_speed": 0.04,
+      "uv_mode": "stretch",
+      "subdivisions": 5,
+      "width_segments": 2,
+      "attach_head": true,
+      "shape": {
+        "type": "point"
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.42,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.14,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.7,
+            "value": 0.76,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.04,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.12,
+          0.1,
+          0.12
+        ],
+        "frequency": 0.55,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 46,
+        "seed_y": 64,
+        "seed_z": 86,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.95,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.1,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.48,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 1.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.1,
+              "value": 1.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.92,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.1,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sprite_snowflakes",
+      "renderer": "sprite",
+      "material": "snowflake",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 52,
+      "rate": 16.0,
+      "lifetime": {
+        "min": 1.1,
+        "max": 2.05
+      },
+      "width": {
+        "min": 0.22,
+        "max": 0.44
+      },
+      "height": {
+        "min": 0.22,
+        "max": 0.44
+      },
+      "rotation": {
+        "min": 0.0,
+        "max": 6.2832
+      },
+      "angular_velocity": {
+        "min": -2.0,
+        "max": 2.0
+      },
+      "velocity_min": [
+        -0.44,
+        0.2,
+        -0.44
+      ],
+      "velocity_max": [
+        0.44,
+        0.76,
+        0.44
+      ],
+      "acceleration": [
+        0.0,
+        -0.26,
+        0.0
+      ],
+      "drag": 1.18,
+      "shape": {
+        "type": "sphere",
+        "size": [
+          0.28,
+          0.18,
+          0.28
+        ],
+        "surface": false
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.18,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.16,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.8,
+            "value": 0.92,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.0,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.78,
+          0.38,
+          0.78
+        ],
+        "frequency": 0.72,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 62,
+        "seed_y": 80,
+        "seed_z": 102,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.86,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.88,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": 0.62,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.94,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.98,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.98,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": 0.92,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.99,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.14,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.72,
+              "value": 0.88,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sprite_ice_shards",
+      "renderer": "sprite",
+      "material": "ice_shard",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 42,
+      "rate": 14.0,
+      "lifetime": {
+        "min": 0.65,
+        "max": 1.35
+      },
+      "width": {
+        "min": 0.16,
+        "max": 0.34
+      },
+      "height": {
+        "min": 0.16,
+        "max": 0.34
+      },
+      "rotation": {
+        "min": 0.0,
+        "max": 6.2832
+      },
+      "angular_velocity": {
+        "min": -3.4,
+        "max": 3.4
+      },
+      "velocity_min": [
+        -0.56,
+        0.38,
+        -0.56
+      ],
+      "velocity_max": [
+        0.56,
+        1.05,
+        0.56
+      ],
+      "acceleration": [
+        0.0,
+        -0.88,
+        0.0
+      ],
+      "drag": 0.85,
+      "shape": {
+        "type": "sphere",
+        "size": [
+          0.22,
+          0.14,
+          0.22
+        ],
+        "surface": false
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.2,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.14,
+            "value": 1.08,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.76,
+            "value": 0.85,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.0,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.46,
+          0.24,
+          0.46
+        ],
+        "frequency": 0.78,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 76,
+        "seed_y": 94,
+        "seed_z": 116,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.74,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.12,
+              "value": 0.78,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.7,
+              "value": 0.46,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.92,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.12,
+              "value": 0.97,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.7,
+              "value": 0.88,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.99,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.12,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.7,
+              "value": 0.88,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cloud_frost_mist",
+      "renderer": "sprite",
+      "material": "frost_mist",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 24,
+      "rate": 8.5,
+      "lifetime": {
+        "min": 0.95,
+        "max": 1.65
+      },
+      "width": {
+        "min": 0.46,
+        "max": 0.86
+      },
+      "height": {
+        "min": 0.28,
+        "max": 0.54
+      },
+      "rotation": {
+        "min": -0.4,
+        "max": 0.4
+      },
+      "angular_velocity": {
+        "min": -0.25,
+        "max": 0.25
+      },
+      "velocity_min": [
+        -0.32,
+        0.02,
+        -0.32
+      ],
+      "velocity_max": [
+        0.32,
+        0.18,
+        0.32
+      ],
+      "acceleration": [
+        0.0,
+        -0.06,
+        0.0
+      ],
+      "drag": 1.15,
+      "shape": {
+        "type": "sphere",
+        "size": [
+          0.22,
+          0.14,
+          0.22
+        ],
+        "surface": false
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.5,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.35,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 1.42,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.32,
+          0.12,
+          0.32
+        ],
+        "frequency": 0.44,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 92,
+        "seed_y": 110,
+        "seed_z": 132,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.76,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.2,
+              "value": 0.78,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.42,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.2,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.84,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.2,
+              "value": 0.48,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sprite_diamond_glint",
+      "renderer": "sprite",
+      "material": "diamond_glint",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 32,
+      "rate": 12.0,
+      "lifetime": {
+        "min": 0.45,
+        "max": 0.95
+      },
+      "width": {
+        "min": 0.22,
+        "max": 0.46
+      },
+      "height": {
+        "min": 0.22,
+        "max": 0.46
+      },
+      "rotation": {
+        "min": 0.0,
+        "max": 6.2832
+      },
+      "angular_velocity": {
+        "min": -1.8,
+        "max": 1.8
+      },
+      "velocity_min": [
+        -0.36,
+        0.2,
+        -0.36
+      ],
+      "velocity_max": [
+        0.36,
+        0.78,
+        0.36
+      ],
+      "acceleration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drag": 0.78,
+      "shape": {
+        "type": "sphere",
+        "size": [
+          0.22,
+          0.14,
+          0.22
+        ],
+        "surface": false
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.18,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.18,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.72,
+            "value": 0.8,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.0,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.52,
+          0.32,
+          0.52
+        ],
+        "frequency": 0.8,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 104,
+        "seed_y": 122,
+        "seed_z": 144,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.92,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": 0.94,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.42,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.99,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": 0.99,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.9,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.18,
+              "value": 0.96,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sprite_frost_dust",
+      "renderer": "sprite",
+      "material": "frost_dust",
+      "local_space": false,
+      "duration": 10.0,
+      "loop": true,
+      "max_particles": 54,
+      "rate": 24.0,
+      "lifetime": {
+        "min": 0.55,
+        "max": 1.25
+      },
+      "width": {
+        "min": 0.07,
+        "max": 0.16
+      },
+      "height": {
+        "min": 0.07,
+        "max": 0.16
+      },
+      "rotation": {
+        "min": 0.0,
+        "max": 6.2832
+      },
+      "angular_velocity": {
+        "min": -1.8,
+        "max": 1.8
+      },
+      "velocity_min": [
+        -0.44,
+        0.1,
+        -0.44
+      ],
+      "velocity_max": [
+        0.44,
+        0.6,
+        0.44
+      ],
+      "acceleration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drag": 0.72,
+      "shape": {
+        "type": "sphere",
+        "size": [
+          0.22,
+          0.14,
+          0.22
+        ],
+        "surface": false
+      },
+      "size_over_life": {
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.18,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.18,
+            "value": 1.05,
+            "interpolation": "linear"
+          },
+          {
+            "time": 0.72,
+            "value": 0.8,
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.0,
+            "value": 0.0,
+            "interpolation": "linear"
+          }
+        ]
+      },
+      "noise": {
+        "strength": [
+          0.68,
+          0.4,
+          0.68
+        ],
+        "frequency": 0.92,
+        "scroll": [
+          0.0,
+          0.22,
+          0.0
+        ],
+        "mode": "vector_field",
+        "field": "eden_realm:unreal/tilingcurl32",
+        "field_offset_scale": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "seed_x": 120,
+        "seed_y": 138,
+        "seed_z": 160,
+        "tile_x": true,
+        "tile_y": true,
+        "tile_z": true
+      },
+      "color": [
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.92,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.16,
+              "value": 0.9,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.44,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.99,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.16,
+              "value": 0.98,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.9,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        1.0,
+        {
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            },
+            {
+              "time": 0.16,
+              "value": 0.94,
+              "interpolation": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 0.0,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

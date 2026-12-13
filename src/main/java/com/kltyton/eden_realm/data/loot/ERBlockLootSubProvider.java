@@ -68,6 +68,7 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
                 ERBlocks.woodBlocks(ERWoodSet.HONEY_MAPLE).sapling().get(), NORMAL_LEAVES_SAPLING_CHANCES));
         add(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(), createLeavesDrops(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.get(),
                 ERBlocks.woodBlocks(ERWoodSet.HONEY_MAPLE).sapling().get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        dropSelf(ERBlocks.GLOOMLIGHT_ROOTS.get());
         Set<Block> specialized = new HashSet<>();
         specialized.add(ERTerrainBlocks.PRIMAL_RADIANCE_ORE.get());
         specialized.add(ERTerrainBlocks.ROCK_STEEL_ORE.get());
@@ -83,11 +84,11 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
         specialized.add(ERTerrainBlocks.EDEN_DIRT_PATH.get());
         specialized.add(ERTerrainBlocks.EDEN_FARMLAND.get());
         specialized.add(ERTerrainBlocks.EDEN_GRASS_BLOCK.get());
+        specialized.add(ERTerrainBlocks.EDEN_PODZOL.get());
+        specialized.add(ERTerrainBlocks.EDEN_MYCELIUM.get());
         specialized.add(ERTerrainBlocks.GRASS_COVERED_RAW_ROCK.get());
         specialized.add(ERTerrainBlocks.GRASS_COVERED_FLOATING_ISLAND_ROCK.get());
         specialized.add(ERPlantBlocks.BUBBLE_GRASS.get());
-        specialized.add(ERPlantBlocks.BLUE_COURT_SEAGRASS.get());
-        specialized.add(ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.get());
         specialized.add(ERPlantBlocks.LONGLEAF_SEDGE.get());
         specialized.add(ERPlantBlocks.GREEN_SPIKE_GRASS.get());
         specialized.add(ERPlantBlocks.GOLDEN_SPIKE_GRASS.get());
@@ -129,6 +130,14 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
                 ERTerrainBlocks.EDEN_GRASS_BLOCK.get(),
                 createSingleItemTableWithSilkTouch(
                         ERTerrainBlocks.EDEN_GRASS_BLOCK.get(), ERTerrainBlocks.EDEN_DIRT.get()));
+        add(
+                ERTerrainBlocks.EDEN_PODZOL.get(),
+                createSingleItemTableWithSilkTouch(
+                        ERTerrainBlocks.EDEN_PODZOL.get(), ERTerrainBlocks.EDEN_DIRT.get()));
+        add(
+                ERTerrainBlocks.EDEN_MYCELIUM.get(),
+                createSingleItemTableWithSilkTouch(
+                        ERTerrainBlocks.EDEN_MYCELIUM.get(), ERTerrainBlocks.EDEN_DIRT.get()));
         add(ERTerrainBlocks.GRASS_COVERED_RAW_ROCK.get(), createSingleItemTableWithSilkTouch(
                 ERTerrainBlocks.GRASS_COVERED_RAW_ROCK.get(), ERTerrainBlocks.RAW_ROCK.get()));
         add(ERTerrainBlocks.GRASS_COVERED_FLOATING_ISLAND_ROCK.get(), createSingleItemTableWithSilkTouch(
@@ -136,12 +145,6 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
         dropOther(ERTerrainBlocks.EDEN_DIRT_PATH.get(), ERTerrainBlocks.EDEN_DIRT.get());
         dropOther(ERTerrainBlocks.EDEN_FARMLAND.get(), ERTerrainBlocks.EDEN_DIRT.get());
         add(ERPlantBlocks.BUBBLE_GRASS.get(), createShearsOnlyDrop(ERPlantBlocks.BUBBLE_GRASS.get()));
-        add(
-                ERPlantBlocks.BLUE_COURT_SEAGRASS.get(),
-                createShearsOnlyDrop(ERPlantBlocks.BLUE_COURT_SEAGRASS.get()));
-        add(
-                ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.get(),
-                createDoublePlantShearsDrop(ERPlantBlocks.BLUE_COURT_SEAGRASS.get()));
         add(ERPlantBlocks.LONGLEAF_SEDGE.get(), createGrassDrops(ERPlantBlocks.LONGLEAF_SEDGE.get()));
         add(ERPlantBlocks.GREEN_SPIKE_GRASS.get(), createGrassDrops(ERPlantBlocks.GREEN_SPIKE_GRASS.get()));
         add(
@@ -184,14 +187,15 @@ public final class ERBlockLootSubProvider extends BlockLootSubProvider {
 
     private void generateHarvestDrops() {
         for (var holder : ERHarvestBlocks.groundFruits()) {
-            Block fruit = holder.get();
+            ERFruitBlock fruit = holder.get();
             var drop = LootItem.lootTableItem(fruit);
-            if (fruit.defaultBlockState().hasProperty(ERFruitBlock.COUNT)) {
-                for (int count = 2; count <= 4; count++) {
+            var countProperty = fruit.countProperty();
+            if (countProperty != null) {
+                for (int count = 2; count <= fruit.maxCount(); count++) {
                     drop.apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction
                             .setCount(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(count))
                             .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(fruit)
-                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ERFruitBlock.COUNT, count))));
+                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(countProperty, count))));
                 }
             }
             add(fruit, LootTable.lootTable().withPool(LootPool.lootPool().add(applyExplosionDecay(fruit, drop))));

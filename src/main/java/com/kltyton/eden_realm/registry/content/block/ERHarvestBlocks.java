@@ -33,6 +33,10 @@ public final class ERHarvestBlocks {
             "cloud_crown_fruit", "Cloud Crown Fruit", "云冠果", ERFruitBlock.Stacked::new);
     public static final DeferredBlock<ERTwilightFruitBlock> TWILIGHT_POMEGRANATE_GROUND = ground(
             "twilight_pomegranate", "Twilight Pomegranate", "暮光榴果", ERTwilightFruitBlock::new);
+    public static final DeferredBlock<ERFruitBlock.Stacked3> MOON_TIDE_FRUIT_GROUND = ground(
+            "moon_tide_fruit", "Moon Tide Fruit", "月潮果", ERFruitBlock.Stacked3::new);
+    public static final DeferredBlock<ERFruitBlock.Stacked5> WIND_CHIME_FRUIT_GROUND = ground(
+            "wind_chime_fruit", "Wind Chime Fruit", "风铃果", ERFruitBlock.Stacked5::new);
 
     public static final DeferredBlock<ERHangingFruitBlock> TIDE_SONG_COCONUT = fruit(
             "tide_song_coconut", "Tide Song Coconut", "潮歌椰", "tide_song_flowering_leaves");
@@ -42,6 +46,10 @@ public final class ERHarvestBlocks {
             "cloud_crown_fruit", "Cloud Crown Fruit", "云冠果", "cloud_crown_flowering_leaves");
     public static final DeferredBlock<ERHangingFruitBlock> TWILIGHT_POMEGRANATE = fruit(
             "twilight_pomegranate", "Twilight Pomegranate", "暮光榴果", "twilight_pomegranate_flowering_leaves");
+    public static final DeferredBlock<ERHangingFruitBlock> MOON_TIDE_FRUIT = fruit(
+            "moon_tide_fruit", "Moon Tide Fruit", "月潮果", "moon_tide_flowering_leaves");
+    public static final DeferredBlock<ERHangingFruitBlock> WIND_CHIME_FRUIT = fruit(
+            "wind_chime_fruit", "Wind Chime Fruit", "风铃果", "wind_chime_pine_flowering_leaves");
     public static final DeferredBlock<ERFloweringLeavesBlock> TWILIGHT_POMEGRANATE_FLOWERING_LEAVES = leaves(
             ERWoodSet.TWILIGHT_POMEGRANATE, "twilight_pomegranate", "暮光开花树叶");
     public static final DeferredBlock<ERFloweringLeavesBlock> TIDE_SONG_FLOWERING_LEAVES = leaves(
@@ -50,6 +58,10 @@ public final class ERHarvestBlocks {
             ERWoodSet.SACRED_LIGHT, "sacred_light_fruit", "圣辉树开花树叶");
     public static final DeferredBlock<ERFloweringLeavesBlock> CLOUD_CROWN_FLOWERING_LEAVES = leaves(
             ERWoodSet.CLOUD_CROWN, "cloud_crown_fruit", "云冠树开花树叶");
+    public static final DeferredBlock<ERFloweringLeavesBlock> MOON_TIDE_FLOWERING_LEAVES = leaves(
+            ERWoodSet.MOON_TIDE, "moon_tide_fruit", "月潮树开花树叶");
+    public static final DeferredBlock<ERFloweringLeavesBlock> WIND_CHIME_PINE_FLOWERING_LEAVES = leaves(
+            ERWoodSet.WIND_CHIME_PINE, "wind_chime_fruit", "风铃松开花树叶");
     public static final DeferredBlock<ERDewspikeGrainBlock> DEWSPIKE_GRAIN = register(
             "dewspike_grain", "Dewspike Grain", "露穗谷", ERDewspikeGrainBlock::new,
             () -> plantProperties().randomTicks(), false);
@@ -101,16 +113,18 @@ public final class ERHarvestBlocks {
     }
 
     public static List<DeferredBlock<ERHangingFruitBlock>> fruits() {
-        return List.of(TIDE_SONG_COCONUT, SACRED_LIGHT_FRUIT, CLOUD_CROWN_FRUIT, TWILIGHT_POMEGRANATE);
+        return List.of(TIDE_SONG_COCONUT, SACRED_LIGHT_FRUIT, CLOUD_CROWN_FRUIT, TWILIGHT_POMEGRANATE,
+                MOON_TIDE_FRUIT, WIND_CHIME_FRUIT);
     }
 
     public static List<DeferredBlock<? extends ERFruitBlock>> groundFruits() {
-        return List.of(TIDE_SONG_COCONUT_GROUND, SACRED_LIGHT_FRUIT_GROUND, CLOUD_CROWN_FRUIT_GROUND, TWILIGHT_POMEGRANATE_GROUND);
+        return List.of(TIDE_SONG_COCONUT_GROUND, SACRED_LIGHT_FRUIT_GROUND, CLOUD_CROWN_FRUIT_GROUND,
+                TWILIGHT_POMEGRANATE_GROUND, MOON_TIDE_FRUIT_GROUND, WIND_CHIME_FRUIT_GROUND);
     }
 
     public static List<DeferredBlock<ERFloweringLeavesBlock>> floweringLeaves() {
         return List.of(TIDE_SONG_FLOWERING_LEAVES, SACRED_LIGHT_FLOWERING_LEAVES, CLOUD_CROWN_FLOWERING_LEAVES,
-                TWILIGHT_POMEGRANATE_FLOWERING_LEAVES);
+                TWILIGHT_POMEGRANATE_FLOWERING_LEAVES, MOON_TIDE_FLOWERING_LEAVES, WIND_CHIME_PINE_FLOWERING_LEAVES);
     }
 
     public static List<DeferredBlock<ERShapedDoublePlantBlock>> tallWildPlants() {

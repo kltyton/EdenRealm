@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "eden_realm:item/spawn_egg/blue_feather_unicorn_spawn_egg"
+  }
+}

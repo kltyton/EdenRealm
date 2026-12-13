@@ -32,10 +32,11 @@ final class FruitPhysicsGameTests {
         level.setBlockAndUpdate(landed.below(), Blocks.STONE.defaultBlockState());
         for (var holder : ERHarvestBlocks.groundFruits()) {
             var block = holder.get();
-            int maximum = block.defaultBlockState().hasProperty(ERFruitBlock.COUNT) ? 4 : 1;
+            var countProperty = block.countProperty();
+            int maximum = block.maxCount();
             for (int count = 1; count <= maximum; count++) {
                 level.removeBlock(landed, false);
-                var state = maximum == 4 ? block.defaultBlockState().setValue(ERFruitBlock.COUNT, count) : block.defaultBlockState();
+                var state = countProperty != null ? block.defaultBlockState().setValue(countProperty, count) : block.defaultBlockState();
                 level.setBlockAndUpdate(pos, state);
                 // Only the explicit natural-detachment transition creates a falling entity.
                 ERFallingFruitEntity.fall(level, pos, state);

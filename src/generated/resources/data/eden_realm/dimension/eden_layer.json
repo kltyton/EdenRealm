@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:overworld",
+  "type": "eden_realm:eden_layer",
   "generator": {
     "type": "minecraft:noise",
     "biome_source": {

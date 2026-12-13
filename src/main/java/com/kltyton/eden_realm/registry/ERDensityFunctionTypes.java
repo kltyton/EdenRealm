@@ -4,6 +4,7 @@ import com.kltyton.eden_realm.ERConstants;
 import com.kltyton.eden_realm.world.terrain.BasinCellDistanceDensity;
 import com.kltyton.eden_realm.world.terrain.WeightedBiomeRegion;
 import com.kltyton.eden_realm.world.terrain.IcyLandformDensity;
+import com.kltyton.eden_realm.world.terrain.epic.EpicOverworldDensity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -30,6 +31,10 @@ public final class ERDensityFunctionTypes {
     public static final DeferredHolder<MapCodec<? extends DensityFunction>,
             MapCodec<? extends DensityFunction>> SKY_LANDFORM =
             TYPES.register("sky_landform", () -> com.kltyton.eden_realm.world.terrain.SkyLandformDensity.CODEC.codec());
+
+    public static final DeferredHolder<MapCodec<? extends DensityFunction>,
+            MapCodec<? extends DensityFunction>> EPIC_OVERWORLD =
+            TYPES.register("epic_overworld", () -> EpicOverworldDensity.CODEC.codec());
 
     private ERDensityFunctionTypes() { }
 

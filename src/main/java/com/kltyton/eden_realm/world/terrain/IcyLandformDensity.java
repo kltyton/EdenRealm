@@ -1,23 +1,35 @@
 package com.kltyton.eden_realm.world.terrain;
 
+import com.kltyton.eden_realm.world.terrain.epic.EpicNoiseMath;
+import com.kltyton.eden_realm.world.terrain.epic.HydraulicErosionKernel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-/** Seeded, irregular biome regions with the landforms from the icy and silver-frost references. */
+/**
+ * Epic-scale seeded biome regions for Eden Realm's mainland (Y = -64..511),
+ * fusing tectonic domain warping, alpine ridged mountain ranges, multi-scale glacial/hydraulic
+ * slope erosion, grand icefall fjords, and continuous meandering rivers while preserving
+ * all 16 icy/silver-frost biomes and TerrainProfile workbench controls.
+ */
 public final class IcyLandformDensity implements DensityFunction.SimpleFunction {
+    public static final int MIN_Y = -64;
+    public static final int HEIGHT = 576;
+    public static final double MAX_SURFACE_Y = 446.0;
+
     public static final List<String> BIOMES = List.of("icy_rolling_hills", "glacier_meander",
             "crystal_lake_shore", "blue_ice_plateau", "ice_ridge_valley", "icefall_fjord",
             "frozen_fissure", "cold_spring_lowland", "crystal_stone_plain", "ice_crystal_basin",
             "silver_frost_hills", "frost_stream_valley", "silver_frost_lakeshore",
             "frost_rock_plateau", "snow_ridge_valley", "silver_frost_basin");
-    private static final double CELL_SIZE = 768.0;
+
+    private static final double CELL_SIZE = 1152.0;
     private static final int NEIGHBORS = 3;
     private static final MapCodec<IcyLandformDensity> DATA_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             NoiseHolder.CODEC.fieldOf("layout_noise").forGetter(IcyLandformDensity::layoutNoise),
@@ -36,6 +48,8 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
     private final boolean surface;
     private final boolean caves;
     private final int totalWeight;
+    private final long epicSeed;
+
     private final ThreadLocal<CavityColumns> cavityColumns = ThreadLocal.withInitial(CavityColumns::new);
     private static final class CavityColumns extends LinkedHashMap<Long, Sample> {
         CavityColumns() { super(128, 0.75f, true); }
@@ -82,12 +96,12 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
     }
 
     public IcyLandformDensity(NoiseHolder layoutNoise, NoiseHolder warpNoise, NoiseHolder detailNoise,
-                             List<TerrainProfile> profiles, boolean surface) {
+                              List<TerrainProfile> profiles, boolean surface) {
         this(layoutNoise, warpNoise, detailNoise, profiles, surface, false);
     }
 
     public IcyLandformDensity(NoiseHolder layoutNoise, NoiseHolder warpNoise, NoiseHolder detailNoise,
-                             List<TerrainProfile> profiles, boolean surface, boolean caves) {
+                              List<TerrainProfile> profiles, boolean surface, boolean caves) {
         this.layoutNoise = layoutNoise;
         this.warpNoise = warpNoise;
         this.detailNoise = detailNoise;
@@ -98,6 +112,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         this.caves = caves;
         totalWeight = profiles.stream().mapToInt(TerrainProfile::generationChancePercent).sum();
         if (totalWeight == 0) throw new IllegalArgumentException("At least one biome must be enabled");
+        this.epicSeed = EpicNoiseMath.seedFingerprint(layoutNoise, 0x4544454E5F4D4149L);
     }
 
     private NoiseHolder layoutNoise() { return layoutNoise; }
@@ -112,16 +127,34 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             Sample value = sample(context.blockX(), context.blockZ());
             return surface ? value.height : climate(value.biome, BIOMES.size());
         }
-        if (profiles.size() <= 14 || profiles.get(14).generationChancePercent() == 0) return 100.0;
-        long key = ((long) context.blockX() << 32) | (context.blockZ() & 0xffffffffL);
-        Sample value = cavityColumns.get().computeIfAbsent(key,
-                ignored -> sample(context.blockX(), context.blockZ()));
-        if (value.landform != 14) return 100.0;
-        double bend = Math.sin(value.u / 160.0) * 28.0 + Math.sin(value.u / 61.0) * 9.0;
-        double mouth = Math.max((-112.0 - value.u) / 8.0, (value.u + 22.0) / 8.0);
-        double section = Math.max(Math.abs(value.v + bend) / 7.0 - 1.0,
-                Math.abs(context.blockY() - 64.5 - profiles.get(14).elevationOffset()) / 3.5 - 1.0);
-        return Math.clamp(Math.max(mouth, section) * 8.0, -100.0, 100.0);
+        int bx = context.blockX(), by = context.blockY(), bz = context.blockZ();
+        double caveVal = 100.0;
+
+        // 1. Snow Ridge Valley glacial through-tunnel (preserved & widened for epic scale).
+        if (profiles.size() > 14 && profiles.get(14).generationChancePercent() > 0) {
+            long key = ((long) bx << 32) | (bz & 0xffffffffL);
+            Sample value = cavityColumns.get().computeIfAbsent(key, ignored -> sample(bx, bz));
+            if (value.landform == 14) {
+                double bend = Math.sin(value.u / 210.0) * 42.0 + Math.sin(value.u / 79.0) * 14.0;
+                double mouth = Math.max((-175.0 - value.u) / 12.0, (value.u + 28.0) / 12.0);
+                double section = Math.max(Math.abs(value.v + bend) / 11.0 - 1.0,
+                        Math.abs(by - 66.5 - profiles.get(14).elevationOffset()) / 5.5 - 1.0);
+                caveVal = Math.min(caveVal, Math.clamp(Math.max(mouth, section) * 8.0, -100.0, 100.0));
+            }
+        }
+
+        // 2. Tectonic-inspired grand glacial deep caverns & subterranean ice rivers (Y = -48..36).
+        if (by > -52 && by < 44) {
+            double cavernLine = Math.abs(EpicNoiseMath.fbm2(epicSeed ^ 0x51A2B3C4D5E6F701L, bx * 0.0024, bz * 0.0024, 2, 2.0, 0.5));
+            double cavernY = 4.0 + EpicNoiseMath.grad2(epicSeed ^ 0x62B3C4D5E6F70812L, bx * 0.0038, bz * 0.0038) * 26.0;
+            double cavernVert = Math.abs(by - cavernY) / 12.0;
+            double dist = Math.hypot(cavernLine / 0.034, cavernVert);
+            if (dist < 1.35) {
+                double rough = EpicNoiseMath.grad3(epicSeed ^ 0x73C4D5E6F7081923L, bx * 0.045, by * 0.06, bz * 0.045) * 0.28;
+                caveVal = Math.min(caveVal, Math.clamp((dist - 1.0 + rough) * 12.0, -100.0, 100.0));
+            }
+        }
+        return caveVal;
     }
 
     public Sample sample(int x, int z) {
@@ -133,9 +166,19 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         });
     }
 
+    private double warpCoordX(double x, double z) {
+        return x + warpNoise.getValue(x * 0.021, 0, z * 0.021) * 112.0
+                + EpicNoiseMath.grad2(epicSeed ^ 0x1122334455667788L, x * 0.0042, z * 0.0042) * 34.0;
+    }
+
+    private double warpCoordZ(double x, double z) {
+        return z + warpNoise.getValue(x * 0.021 + 317.0, 0, z * 0.021 - 193.0) * 112.0
+                + EpicNoiseMath.grad2(epicSeed ^ 0x8877665544332211L, x * 0.0042 - 23.1, z * 0.0042 + 41.7) * 34.0;
+    }
+
     private double evaluate(double x, double z, Sample result) {
-        double wx = x + warpNoise.getValue(x * 0.03, 0, z * 0.03) * 64.0;
-        double wz = z + warpNoise.getValue(x * 0.03 + 317.0, 0, z * 0.03 - 193.0) * 64.0;
+        double wx = warpCoordX(x, z);
+        double wz = warpCoordZ(x, z);
         Cell first = null;
         Cell second = null;
         double firstDistance = Double.POSITIVE_INFINITY;
@@ -165,10 +208,16 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         int biome = influence >= 0.65 ? first.biome() : background.biome();
         double height = composedHeight(first, background, wx, wz);
         double gap = Math.sqrt(secondDistance) - Math.sqrt(firstDistance);
-        if (gap < 56.0) {
-            double blend = 0.5 * (1.0 - smooth(gap, 0.0, 56.0));
+        if (gap < 96.0) {
+            double blend = 0.5 * (1.0 - smooth(gap, 0.0, 96.0));
             height += (composedHeight(second, background, wx, wz) - height) * blend;
         }
+
+        // Macroscopic tectonic continental swell + alpine range uplift (unifies neighboring cells into grand panoramas).
+        double tectonicSwell = EpicNoiseMath.fbm2(epicSeed ^ 0x3141592653589793L, wx * 0.00055, wz * 0.00055, 3, 2.02, 0.5);
+        double dryLandMask = smooth(height, 66.0, 108.0);
+        height += tectonicSwell * 24.0 * dryLandMask;
+
         double fjordInfluence = 0, fjordHeight = height;
         boolean elevatedCatchment = false;
         for (Cell cell : nearby) {
@@ -188,6 +237,17 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             }
         }
         height += (fjordHeight - height) * fjordInfluence;
+
+        // Multi-scale glacial/hydraulic gully erosion on tall slopes (EpicTerrain / NeoTerraForged spirit).
+        double highSlopeHint = smooth(height, 95.0, 265.0) * (1.0 - fjordInfluence * 0.65);
+        if (highSlopeHint > 0.01) {
+            double erosionDelta = HydraulicErosionKernel.lightSurfaceErosion(
+                    epicSeed ^ 0x2718281828459045L, wx, wz, highSlopeHint, 18.0 + 16.0 * smooth(height, 180.0, 360.0));
+            double weatherRibs = (EpicNoiseMath.weathering(epicSeed ^ 0x1618033988749895L, wx, wz, 0.017) - 0.45)
+                    * 11.0 * smooth(height, 165.0, 340.0);
+            height += erosionDelta + weatherRibs;
+        }
+
         double strongestRiver = 0;
         int riverBiome = -1;
         double riverBed = height;
@@ -197,27 +257,27 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             for (MainlandRiverPath path : connection(cell).paths) {
                 MainlandRiverPath.Hit hit = path.at(wx, wz);
                 if (hit == null) continue;
-                double bank = 10 + 3 * Math.sin(cell.variation * 6.28);
-                double river = 1 - smooth(hit.distance(), hit.halfWidth(), hit.halfWidth() + bank);
+                double bank = 18.0 + 6.0 * Math.sin(cell.variation * 6.28);
+                double river = 1.0 - smooth(hit.distance(), hit.halfWidth(), hit.halfWidth() + bank);
                 if (river > strongestRiver) {
                     strongestRiver = river;
                     riverBiome = hit.biome();
-                    riverBed = 55 + detailNoise.getValue(wx * 0.45, 0, wz * 0.45) * 1.5;
+                    riverBed = 51.0 + detailNoise.getValue(wx * 0.35, 0, wz * 0.35) * 2.5;
                 }
             }
         }
         height += (Math.min(riverBed, height) - height) * strongestRiver;
         boolean lakeShore = (first.biome == 2 || first.biome == 12) && influence >= 0.65;
-        if (!lakeShore && strongestRiver > 0.25 && height <= 67 && riverBiome >= 0 && result.waterLevel <= 63)
+        if (!lakeShore && strongestRiver > 0.25 && height <= 68 && riverBiome >= 0 && result.waterLevel <= 63)
             biome = riverBiome;
         if ((first.biome() == 1 || first.biome() == 11) && strongestRiver == 0 && connection(first).paths.isEmpty()) {
-            double bend = Math.sin(result.u / 160) * 28 + Math.sin(result.u / 61) * 9;
-            if (Math.abs(result.v + bend) > 30 || height > 67) biome = background.biome();
+            double bend = Math.sin(result.u / 210.0) * 42.0 + Math.sin(result.u / 79.0) * 14.0;
+            if (Math.abs(result.v + bend) > 46.0 || height > 68.0) biome = background.biome();
         } else if ((first.biome() == 1 || first.biome() == 11) && strongestRiver == 0) {
             biome = background.biome();
         }
         result.biome = biome;
-        return Math.clamp(height, -63.0, 300.0);
+        return Math.clamp(height, -63.0, MAX_SURFACE_Y);
     }
 
     private boolean enabled(int biome) {
@@ -234,7 +294,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         for (Cell cell : nearby) {
             if (!areaBiome(cell.biome)) continue;
             double distance = (Math.pow(x - cell.x, 2) + Math.pow(z - cell.z, 2))
-                    * 100 / profiles.get(cell.biome).biomeSizePercent();
+                    * 100.0 / profiles.get(cell.biome).biomeSizePercent();
             if (distance < closest) { closest = distance; best = cell; }
         }
         return best;
@@ -242,7 +302,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
 
     private double composedHeight(Cell cell, Cell background, double x, double z) {
         if (cell.biome == 5 || ((cell.biome == 1 || cell.biome == 11) && !connection(cell).paths.isEmpty())) {
-            return areaBiome(background.biome) ? height(background, x, z) : 80 + detailNoise.getValue(x * 0.2, 0, z * 0.2) * 8;
+            return areaBiome(background.biome) ? height(background, x, z) : 88.0 + detailNoise.getValue(x * 0.14, 0, z * 0.14) * 14.0;
         }
         double height = height(cell, x, z), influence = influence(cell, x, z);
         if (cell != background && influence < 1) height = height(background, x, z)
@@ -256,21 +316,21 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         double spacing = 100.0 / profile.spacingPercent();
         double dx = (x - cell.x) * spacing, dz = (z - cell.z) * spacing;
         double u = dx * cell.cosine + dz * cell.sine, v = dz * cell.cosine - dx * cell.sine;
-        double bend = Math.sin(u / 160) * 28 + Math.sin(u / 61) * 9;
+        double bend = Math.sin(u / 210.0) * 42.0 + Math.sin(u / 79.0) * 14.0;
         double distance = Math.abs(v + bend);
-        double rough = detailNoise.getValue(x * spacing * 0.65, 0, z * spacing * 0.65);
-        double broad = detailNoise.getValue(x * spacing * 0.18, 0, z * spacing * 0.18);
+        double rough = detailNoise.getValue(x * spacing * 0.48, 0, z * spacing * 0.48);
+        double broad = detailNoise.getValue(x * spacing * 0.13, 0, z * spacing * 0.13);
         return switch (cell.biome) {
-            case 1, 11 -> connection(cell).paths.isEmpty() ? 1 - smooth(distance, 24, 54) : 0;
-            case 2 -> 1 - smooth(Math.hypot(u * 0.92, v * 1.08) + rough * 24,
-                    155 + cell.variation * 70 + 45, 155 + cell.variation * 70 + 90);
-            case 4, 14 -> (1 - smooth(distance, 180, 240)) * (1 - smooth(Math.abs(u), 300, 390));
-            case 5 -> 0;
-            case 6 -> 1 - smooth(distance, 15, 28);
-            case 9, 15 -> 1 - smooth(Math.hypot(u * (0.85 + cell.variation * 0.25), v)
-                    + broad * 32 + rough * 10, 225, 280);
-            case 12 -> 1 - smooth(Math.hypot(u * 0.88, v * 1.12) + broad * 35 + rough * 14,
-                    205 + cell.variation * 55 + 50, 205 + cell.variation * 55 + 110);
+            case 1, 11 -> connection(cell).paths.isEmpty() ? 1.0 - smooth(distance, 38.0, 84.0) : 0.0;
+            case 2 -> 1.0 - smooth(Math.hypot(u * 0.90, v * 1.10) + rough * 38.0,
+                    225.0 + cell.variation * 105.0 + 65.0, 225.0 + cell.variation * 105.0 + 135.0);
+            case 4, 14 -> (1.0 - smooth(distance, 270.0, 365.0)) * (1.0 - smooth(Math.abs(u), 445.0, 575.0));
+            case 5 -> 0.0;
+            case 6 -> 1.0 - smooth(distance, 26.0, 52.0);
+            case 9, 15 -> 1.0 - smooth(Math.hypot(u * (0.85 + cell.variation * 0.25), v)
+                    + broad * 52.0 + rough * 16.0, 335.0, 425.0);
+            case 12 -> 1.0 - smooth(Math.hypot(u * 0.88, v * 1.12) + broad * 54.0 + rough * 22.0,
+                    290.0 + cell.variation * 85.0 + 75.0, 290.0 + cell.variation * 85.0 + 165.0);
             default -> throw new IllegalStateException("Unknown localized mainland biome: " + cell.biome);
         };
     }
@@ -284,9 +344,9 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             for (Cell cell : nearby) {
                 if (cell.key == source.key) continue;
                 clearance = Math.min(clearance, Math.hypot(source.x - cell.x, source.z - cell.z)
-                        * size / (size + Math.sqrt(profiles.get(cell.biome).biomeSizePercent())) - 20);
+                        * size / (size + Math.sqrt(profiles.get(cell.biome).biomeSizePercent())) - 30.0);
             }
-            double scale = Math.min(1 / spacing, clearance / 320);
+            double scale = Math.min(1.0 / spacing, clearance / 460.0);
             var paths = new java.util.ArrayList<MainlandRiverPath>();
             Cell target = null;
             double cosine = source.cosine, sine = source.sine;
@@ -296,7 +356,7 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
                 if (first == null) first = nearest(nearby, source, preferred == 2 ? 12 : 2);
                 if (first != null) {
                     paths.add(new MainlandRiverPath(source.x, source.z, cosine, sine, first.x, first.z, 0, 0,
-                            source.biome, source.variation, 1 / spacing));
+                            source.biome, source.variation, 1.0 / spacing));
                     Cell opposite = null;
                     double best = Double.POSITIVE_INFINITY;
                     double ax = first.x - source.x, az = first.z - source.z;
@@ -304,11 +364,11 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
                         if ((cell.biome != 2 && cell.biome != 12) || cell.key == first.key) continue;
                         double bx = cell.x - source.x, bz = cell.z - source.z;
                         double distance = Math.hypot(bx, bz);
-                        double score = distance * (ax * bx + az * bz < 0 ? 1 : 3);
+                        double score = distance * (ax * bx + az * bz < 0 ? 1.0 : 3.0);
                         if (score < best) { best = score; opposite = cell; }
                     }
                     if (opposite != null) paths.add(new MainlandRiverPath(source.x, source.z, cosine, sine,
-                            opposite.x, opposite.z, 0, 0, source.biome, 1 - source.variation, 1 / spacing));
+                            opposite.x, opposite.z, 0, 0, source.biome, 1.0 - source.variation, 1.0 / spacing));
                 }
             } else if (source.biome == 5 || source.biome == 14) {
                 int preferred = source.biome == 5 || !enabled(11) ? 1 : 11;
@@ -320,8 +380,8 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
                         cosine = (source.x - target.x) / distance;
                         sine = (source.z - target.z) / distance;
                     }
-                    double offset = Math.min((source.biome == 5 ? 110 * scale : 180 / spacing), distance * 0.35);
-                    double sign = source.biome == 5 ? -1 : 1;
+                    double offset = Math.min((source.biome == 5 ? 165.0 * scale : 265.0 / spacing), distance * 0.35);
+                    double sign = source.biome == 5 ? -1.0 : 1.0;
                     double x = source.x + cosine * offset * sign, z = source.z + sine * offset * sign;
                     paths.add(new MainlandRiverPath(x, z, cosine, sine, target.x, target.z,
                             target.cosine, target.sine, target.biome, source.variation,
@@ -343,32 +403,41 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         return result;
     }
 
+    /**
+     * Grand epic icefall fjord: wide organic glacial reservoir high above the main fjord (~Y 155..205),
+     * flanked by 280..365 sheer glacier cliffs and cascading frozen falls.
+     */
     private FjordPoint fjord(Cell cell, double x, double z, double worldX, double worldZ) {
         Connection frame = connection(cell);
         double dx = x - cell.x, dz = z - cell.z;
         double u = (dx * frame.cosine + dz * frame.sine) / frame.scale;
         double v = (dz * frame.cosine - dx * frame.sine) / frame.scale;
-        double bend = Math.sin(u / 160) * 28 + Math.sin(u / 61) * 9;
+        double bend = Math.sin(u / 210.0) * 44.0 + Math.sin(u / 82.0) * 16.0
+                + EpicNoiseMath.grad2(epicSeed ^ 0x9E370001L, u * 0.008, v * 0.008) * 18.0;
         double stream = Math.abs(v + bend);
-        double influence = (1 - smooth(Math.abs(u), 180, 240)) * (1 - smooth(stream, 100, 160));
+        double influence = (1.0 - smooth(Math.abs(u), 270.0, 360.0)) * (1.0 - smooth(stream, 155.0, 245.0));
         TerrainProfile profile = profiles.get(5);
         double shape = profile.shapePercent() / 100.0, relief = profile.reliefPercent() / 100.0;
-        int head = (int) Math.clamp(Math.round(63 + Math.max(12, 52 * shape) + profile.elevationOffset()), 63, 289);
-        double width = Math.max(12, 6 / frame.scale);
-        double side = smooth(stream, width + 5, width + 68);
-        double rough = detailNoise.getValue(x * 0.4, 0, z * 0.4) * 2 * relief;
-        double lower = 54 + side * 72 * shape;
-        double upper = head + 5 + side * 38 * shape;
-        double height = lower + (upper - lower) * smooth(u, -8, 8) + rough;
-        double channel = smooth(u, 0, 8) * (1 - smooth(u, 155, 205))
-                * (1 - smooth(stream, width, width + 12));
-        height += (head - 6 - height) * channel;
-        double lakeBend = Math.sin(80.0 / 160) * 28 + Math.sin(80.0 / 61) * 9;
-        double lake = Math.hypot((u - 80) / 65, (v + lakeBend) / 50);
-        double lakeWeight = 1 - smooth(lake, 1.2, 1.55);
-        double lakeHeight = head - 7 + smooth(lake, 0.85, 1.25) * 17 + rough * 0.35;
+        int head = (int) Math.clamp(Math.round(63.0 + Math.max(24.0, 96.0 * shape) + profile.elevationOffset()), 63, 390);
+        // Wider, more natural glacial channel & waterfall width (fixes legacy overly narrow/rigid fjord).
+        double width = Math.max(22.0, 12.0 / frame.scale)
+                + EpicNoiseMath.grad2(epicSeed ^ 0x8F4C0002L, u * 0.015, v * 0.015) * 6.0;
+        double side = smooth(stream, width + 8.0, width + 115.0);
+        double ridgeCrest = EpicNoiseMath.ridged2(epicSeed ^ 0x7A5D0003L, x * 0.0032, z * 0.0032, 4, 2.05, 0.5);
+        double rough = detailNoise.getValue(x * 0.32, 0, z * 0.32) * 3.5 * relief;
+        double lower = 48.0 + side * (145.0 + ridgeCrest * 58.0) * shape;
+        double upper = head + 10.0 + side * (95.0 + ridgeCrest * 52.0) * shape;
+        double height = lower + (upper - lower) * smooth(u, -12.0, 12.0) + rough;
+        double channel = smooth(u, 0.0, 12.0) * (1.0 - smooth(u, 225.0, 295.0))
+                * (1.0 - smooth(stream, width, width + 18.0));
+        height += (head - 10.0 - height) * channel;
+        double lakeBend = Math.sin(115.0 / 210.0) * 44.0 + Math.sin(115.0 / 82.0) * 16.0;
+        double lake = Math.hypot((u - 115.0) / 96.0, (v + lakeBend) / 76.0)
+                + EpicNoiseMath.grad2(epicSeed ^ 0x6B4E0004L, u * 0.012, v * 0.012) * 0.14;
+        double lakeWeight = 1.0 - smooth(lake, 1.15, 1.55);
+        double lakeHeight = head - 11.0 + smooth(lake, 0.80, 1.25) * 28.0 + rough * 0.4;
         height += (lakeHeight - height) * lakeWeight;
-        boolean fall = influence > 0.95 && Math.abs(u) < 9 && stream < width;
+        boolean fall = influence > 0.94 && Math.abs(u) < 13.0 && stream < width;
         boolean reservoir = lake < 1.2;
         int directionX = Math.abs(frame.cosine) >= Math.abs(frame.sine) ? (frame.cosine >= 0 ? 1 : -1) : 0;
         int directionZ = directionX == 0 ? (frame.sine >= 0 ? 1 : -1) : 0;
@@ -378,14 +447,14 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
                 int px = i == 0 ? -1 : i == 1 ? 1 : 0;
                 int pz = i == 2 ? -1 : i == 3 ? 1 : 0;
                 double nx = worldX + px, nz = worldZ + pz;
-                double warpedX = nx + warpNoise.getValue(nx * 0.03, 0, nz * 0.03) * 64;
-                double warpedZ = nz + warpNoise.getValue(nx * 0.03 + 317, 0, nz * 0.03 - 193) * 64;
+                double warpedX = warpCoordX(nx, nz);
+                double warpedZ = warpCoordZ(nx, nz);
                 double nextU = ((warpedX - cell.x) * frame.cosine + (warpedZ - cell.z) * frame.sine) / frame.scale;
                 if (nextU > highestU) { highestU = nextU; directionX = px; directionZ = pz; }
             }
             if (highestU == u) fall = false;
         }
-        int water = influence > 0.95 && ((u > 4 && height < head && (reservoir || channel > 0.5)) || fall) ? head : 0;
+        int water = influence > 0.94 && ((u > 4.0 && height < head && (reservoir || channel > 0.5)) || fall) ? head : 0;
         return new FjordPoint(influence, height, water, reservoir, fall, directionX, directionZ, u, v);
     }
 
@@ -447,23 +516,25 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
             double cosine = cell.cosine, sine = cell.sine, offset = 0;
             if (biome == 5) {
                 Connection frame = connection(cell);
-                cosine = frame.cosine; sine = frame.sine; offset = -16 * frame.scale;
+                cosine = frame.cosine; sine = frame.sine; offset = -24.0 * frame.scale;
             } else if (biome == 14) {
-                offset = -94.0 * profiles.get(14).spacingPercent() / 100.0;
+                offset = -135.0 * profiles.get(14).spacingPercent() / 100.0;
             }
             double wx = cell.x + offset * cosine, wz = cell.z + offset * sine;
             double x = wx, z = wz;
-            for (int i = 0; i < 8; i++) {
-                x = wx - warpNoise.getValue(x * 0.03, 0, z * 0.03) * 64.0;
-                z = wz - warpNoise.getValue(x * 0.03 + 317.0, 0, z * 0.03 - 193.0) * 64.0;
+            for (int i = 0; i < 10; i++) {
+                double curWx = warpCoordX(x, z);
+                double curWz = warpCoordZ(x, z);
+                x += (wx - curWx) * 0.75;
+                z += (wz - curWz) * 0.75;
             }
             int centerX = (int) Math.round(x), centerZ = (int) Math.round(z);
-            for (int radius = 0; radius <= 128; radius += 16) {
+            for (int radius = 0; radius <= 192; radius += 16) {
                 for (int direction = 0; direction < (radius == 0 ? 1 : 8); direction++) {
-                    double angle = direction * Math.PI / 4;
+                    double angle = direction * Math.PI / 4.0;
                     int px = centerX + (int) Math.round(Math.cos(angle) * radius);
                     int pz = centerZ + (int) Math.round(Math.sin(angle) * radius);
-                    if (sample(px, pz).biome == biome) return java.util.Optional.of(new BlockPos(px, 96, pz));
+                    if (sample(px, pz).biome == biome) return java.util.Optional.of(new BlockPos(px, 128, pz));
                 }
             }
         }
@@ -477,95 +548,115 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
         double dz = (z - cell.z()) * spacing;
         double u = dx * cell.cosine() + dz * cell.sine();
         double v = dz * cell.cosine() - dx * cell.sine();
-        double rough = detailNoise.getValue(x * spacing * 0.65, 0, z * spacing * 0.65);
-        double broad = detailNoise.getValue(x * spacing * 0.18, 0, z * spacing * 0.18);
+        double rough = detailNoise.getValue(x * spacing * 0.48, 0, z * spacing * 0.48);
+        double broad = detailNoise.getValue(x * spacing * 0.13, 0, z * spacing * 0.13);
+        double ridge = EpicNoiseMath.ridged2(epicSeed ^ 0x4E5F60718293A4B5L, x * spacing * 0.0024, z * spacing * 0.0024, 4, 2.05, 0.5);
         double relief = p.reliefPercent() / 100.0;
         double shape = p.shapePercent() / 100.0;
-        double bend = Math.sin(u / 160.0) * 28.0 + Math.sin(u / 61.0) * 9.0;
+        double bend = Math.sin(u / 210.0) * 42.0 + Math.sin(u / 79.0) * 14.0;
         double distance = Math.abs(v + bend);
+
         double height = switch (cell.biome()) {
-            case 0, 10 -> 82.0 + broad * 18.0 * shape + rough * 2.25 * relief;
-            case 1, 11 -> 72.0 + rough * 3.0 * relief
-                    - (1.0 - smooth(distance, 12.0, 34.0)) * 24.0 * shape;
+            // Sweeping epic rolling snow hills & foothills (Y ~86..168).
+            case 0, 10 -> 92.0 + broad * 34.0 * shape + Math.pow(ridge, 1.7) * 46.0 * shape + rough * 4.0 * relief;
+            // Broad meandering glacial rivers & terraced valleys.
+            case 1, 11 -> 78.0 + broad * 12.0 * shape + rough * 4.0 * relief
+                    - (1.0 - smooth(distance, 18.0, 56.0)) * 32.0 * shape;
+            // Vast crystal lakes & scenic glacial amphitheater shores.
             case 2 -> {
-                double radius = Math.hypot(u * 0.92, v * 1.08) + rough * 24.0;
-                double shore = 155.0 + cell.variation() * 70.0;
-                yield 54.0 + smooth(radius, shore, shore + 72.0) * 19.0 * shape + rough * 2.0 * relief;
+                double radius = Math.hypot(u * 0.90, v * 1.10) + rough * 36.0;
+                double shore = 225.0 + cell.variation() * 105.0;
+                yield 48.0 + smooth(radius, shore, shore + 115.0) * (36.0 + ridge * 26.0) * shape + rough * 3.0 * relief;
             }
+            // Grand stepped blue-ice glacial plateaus (Y ~115..252).
             case 3 -> {
-                double signal = detailNoise.getValue(x * spacing * 0.28, 0, z * spacing * 0.28) * 2.0;
+                double signal = (detailNoise.getValue(x * spacing * 0.21, 0, z * spacing * 0.21) * 2.2 + ridge * 1.6);
                 double level = Math.floor(signal);
-                double terrace = level + smooth(signal - level, 0.65, 1.0);
-                yield 84.0 + Math.max(-1.0, terrace) * 16.0 * shape + rough * relief;
+                double terrace = level + smooth(signal - level, 0.62, 0.98);
+                yield 112.0 + Math.max(-1.0, terrace) * 34.0 * shape + rough * 2.5 * relief;
             }
+            // Epic ice-ridge alpine canyon: soaring razor ridges up to Y ~295..395.
             case 4 -> {
-                double sides = smooth(distance, 28.0, 180.0);
-                yield 67.0 + sides * (105.0 + broad * 24.0) * shape + rough * (3.0 + sides * 5.0) * relief;
+                double sides = smooth(distance, 42.0, 275.0);
+                double alpine = (210.0 + ridge * 92.0 + broad * 36.0) * shape;
+                yield 72.0 + Math.pow(sides, 1.12) * alpine + rough * (4.0 + sides * 8.0) * relief;
             }
+            // Fallback fjord profile (primary geometry comes from fjord()).
             case 5 -> {
-                double sides = smooth(distance, 28.0, 105.0);
-                double upper = smooth(u, -10.0, 4.0);
-                yield 52.0 + upper * 62.0 * shape + sides * 82.0 * shape + rough * 3.0 * relief;
+                double sides = smooth(distance, 40.0, 165.0);
+                double upper = smooth(u, -14.0, 8.0);
+                yield 50.0 + upper * 98.0 * shape + sides * (145.0 + ridge * 54.0) * shape + rough * 4.0 * relief;
             }
-            case 6 -> 90.0 + rough * 4.0 * relief
-                    - (1.0 - smooth(distance, 4.0, 15.0)) * 34.0 * shape;
+            // Deep dramatic frozen tectonic fissure rift (rim ~Y 132..165, chasm plunging to Y ~42).
+            case 6 -> 124.0 + broad * 18.0 * shape + ridge * 24.0 * shape + rough * 5.0 * relief
+                    - (1.0 - smooth(distance, 7.0, 26.0)) * 78.0 * shape;
+            // Expansive cold-spring lowland punctuated by crisp geothermal spring pools.
             case 7 -> {
-                double pools = detailNoise.getValue(x * spacing * 2.1, 0, z * spacing * 2.1);
-                yield 66.0 + rough * 2.0 * relief - smooth(pools, 0.08, 0.26) * 10.0 * shape;
+                double pools = detailNoise.getValue(x * spacing * 1.7, 0, z * spacing * 1.7);
+                yield 69.0 + broad * 6.0 * shape + rough * 2.5 * relief - smooth(pools, 0.08, 0.26) * 14.0 * shape;
             }
-            case 8 -> 77.0 + broad * 7.0 * shape + rough * 2.5 * relief;
+            // Broad monumental crystal-stone plain with windswept rock swells.
+            case 8 -> 84.0 + broad * 16.0 * shape + Math.pow(ridge, 2.2) * 24.0 * shape + rough * 3.5 * relief;
+            // Grand mountain-ringed glacial amphitheater basin (rim towers to Y ~260..355).
             case 9, 15 -> {
                 double radius = Math.hypot(u * (0.85 + cell.variation() * 0.25), v)
-                        + broad * 32.0 + rough * 10.0;
-                double lake = cell.variation() < 0.55
-                        ? (1.0 - smooth(radius, 43.0, 76.0)) * 15.0 : 0.0;
-                yield 68.0 - lake + smooth(radius, 100.0, 220.0) * 86.0 * shape + rough * 3.0 * relief;
+                        + broad * 50.0 + rough * 16.0;
+                double lake = cell.variation() < 0.58
+                        ? (1.0 - smooth(radius, 64.0, 118.0)) * 20.0 : 0.0;
+                double rim = smooth(radius, 150.0, 340.0);
+                yield 70.0 - lake + rim * (185.0 + ridge * 82.0) * shape + rough * (3.5 + rim * 6.0) * relief;
             }
+            // Grand silver-frost lakeshore with stepped amphitheater terraces & towering rock islets.
             case 12 -> {
-                double radius = Math.hypot(u * 0.88, v * 1.12) + broad * 35.0 + rough * 14.0;
-                double shore = 205.0 + cell.variation() * 55.0;
-                double bank = smooth(radius, shore, shore + 105.0);
-                double steps = Math.floor(bank * 8.0) * 3.0;
-                double islands = smooth(detailNoise.getValue(x * spacing * 0.85 + 91, 0,
-                        z * spacing * 0.85 - 37), 0.20, 0.38) * 16.0 * (1.0 - bank);
-                yield 53.0 + steps * shape + islands + rough * 2.0 * relief;
+                double radius = Math.hypot(u * 0.88, v * 1.12) + broad * 52.0 + rough * 20.0;
+                double shore = 290.0 + cell.variation() * 85.0;
+                double bank = smooth(radius, shore, shore + 165.0);
+                double steps = Math.floor(bank * 9.0) * 6.5;
+                double islands = smooth(detailNoise.getValue(x * spacing * 0.65 + 91, 0,
+                        z * spacing * 0.65 - 37), 0.20, 0.38) * 32.0 * (1.0 - bank);
+                yield 48.0 + steps * shape + islands + rough * 3.0 * relief;
             }
+            // Towering frost-rock mesas & monolith pillars (Y ~135..258).
             case 13 -> {
-                int gx = (int) Math.floor(u / 142.0), gz = (int) Math.floor(v / 142.0);
+                double pitch = 205.0;
+                int gx = (int) Math.floor(u / pitch), gz = (int) Math.floor(v / pitch);
                 double plateau = 0;
                 for (int cellZ = gz - 1; cellZ <= gz + 1; cellZ++) {
                     for (int cellX = gx - 1; cellX <= gx + 1; cellX++) {
-                        double relativeX = u - (cellX + 0.5) * 142.0;
-                        double relativeZ = v - (cellZ + 0.5) * 142.0;
-                        double maxReach = 81.0 + Math.abs(rough) * 5.0;
+                        double relativeX = u - (cellX + 0.5) * pitch;
+                        double relativeZ = v - (cellZ + 0.5) * pitch;
+                        double maxReach = 118.0 + Math.abs(rough) * 8.0;
                         if (Math.abs(relativeX) > maxReach || Math.abs(relativeZ) > maxReach) continue;
                         long seed = mix(((long) cellX << 32) ^ cellZ ^ Double.doubleToLongBits(cell.variation()));
-                        double px = relativeX + (unit(seed) - 0.5) * 22.0;
-                        double pz = relativeZ + (unit(mix(seed)) - 0.5) * 22.0;
-                        double radius = 40.0 + unit(mix(seed + 1)) * 22.0;
-                        double edge = Math.hypot(px, pz) + rough * 5.0;
-                        double mesa = 1.0 - smooth(edge, radius - 9.0, radius + 8.0);
-                        plateau = Math.max(plateau, mesa * (39.0 + unit(mix(seed + 2)) * 37.0));
+                        double px = relativeX + (unit(seed) - 0.5) * 34.0;
+                        double pz = relativeZ + (unit(mix(seed)) - 0.5) * 34.0;
+                        double radius = 56.0 + unit(mix(seed + 1)) * 34.0;
+                        double edge = Math.hypot(px, pz) + rough * 8.0;
+                        double mesa = 1.0 - smooth(edge, radius - 14.0, radius + 12.0);
+                        plateau = Math.max(plateau, mesa * (74.0 + unit(mix(seed + 2)) * 84.0));
                     }
                 }
-                yield 58.0 + plateau * shape + rough * 1.5 * relief;
+                yield 66.0 + plateau * shape + ridge * 18.0 * shape + rough * 2.5 * relief;
             }
+            // Highest epic snow-ridge alpine massif (peaks up to Y ~330..432, piercing cloud height!).
             case 14 -> {
-                double side = smooth(distance, 30.0, 200.0);
-                double ridge = 118.0 + broad * 38.0 + Math.sin(u / 86.0) * 19.0;
-                double channel = (1.0 - smooth(distance, 5.0, 13.0)) * 12.0;
-                double caveHill = (1.0 - smooth(Math.abs(u + 94.0), 12.0, 44.0))
-                        * (1.0 - smooth(distance, 6.0, 32.0)) * 19.0;
-                yield 69.0 + side * ridge * shape - channel + caveHill + rough * (2.0 + side * 5.0) * relief;
+                double side = smooth(distance, 44.0, 300.0);
+                double alpineRidge = 225.0 + ridge * 115.0 + broad * 46.0 + Math.sin(u / 120.0) * 28.0;
+                double channel = (1.0 - smooth(distance, 8.0, 22.0)) * 16.0;
+                double caveHill = (1.0 - smooth(Math.abs(u + 135.0), 18.0, 68.0))
+                        * (1.0 - smooth(distance, 10.0, 48.0)) * 28.0;
+                yield 72.0 + Math.pow(side, 1.08) * alpineRidge * shape - channel + caveHill
+                        + rough * (3.0 + side * 9.0) * relief;
             }
             default -> throw new IllegalStateException("Unknown mainland biome index: " + cell.biome());
         };
         if (cell.biome() == 14 && profiles.get(11).generationChancePercent() > 0) {
             TerrainProfile river = profiles.get(11);
-            double continuation = 72.0 + rough * 3.0 * river.reliefPercent() / 100.0
-                    - (1.0 - smooth(distance, 12.0, 34.0)) * 24.0 * river.shapePercent() / 100.0
+            double continuation = 78.0 + broad * 12.0 * river.shapePercent() / 100.0
+                    + rough * 4.0 * river.reliefPercent() / 100.0
+                    - (1.0 - smooth(distance, 18.0, 56.0)) * 32.0 * river.shapePercent() / 100.0
                     + river.elevationOffset() - p.elevationOffset();
-            height += (continuation - height) * smooth(u, 100.0, 240.0);
+            height += (continuation - height) * smooth(u, 155.0, 360.0);
         }
         return height + p.elevationOffset();
     }
@@ -603,6 +694,6 @@ public final class IcyLandformDensity implements DensityFunction.SimpleFunction 
     }
 
     @Override public double minValue() { return caves ? -100.0 : surface ? -63.0 : -0.9; }
-    @Override public double maxValue() { return caves ? 100.0 : surface ? 300.0 : 0.9; }
+    @Override public double maxValue() { return caves ? 100.0 : surface ? MAX_SURFACE_Y : 0.9; }
     @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }
 }

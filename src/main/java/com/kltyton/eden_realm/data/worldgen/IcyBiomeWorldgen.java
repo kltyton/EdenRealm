@@ -12,6 +12,7 @@ import com.kltyton.eden_realm.world.tree.IceCrystalPineTrees;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -20,12 +21,22 @@ import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.SurfaceRuleData;
 import net.minecraft.data.worldgen.Carvers;
+import net.minecraft.data.worldgen.biome.OverworldBiomes;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TimelineTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.attribute.AmbientSounds;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -34,7 +45,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -86,6 +97,8 @@ public final class IcyBiomeWorldgen {
             new BiomeSpec("frost_rock_plateau", 0, 1, 0),
             new BiomeSpec("snow_ridge_valley", 0, 1, 0),
             new BiomeSpec("silver_frost_basin", 0, 1, 0));
+    public static final ResourceKey<DimensionType> DIMENSION_TYPE = ResourceKey.create(
+            Registries.DIMENSION_TYPE, ERConstants.id("eden_layer"));
     public static final ResourceKey<NoiseGeneratorSettings> TERRAIN = ResourceKey.create(
             Registries.NOISE_SETTINGS, ERConstants.id("icy_rolling_hills"));
     public static final ResourceKey<LevelStem> DIMENSION = ResourceKey.create(
@@ -330,7 +343,9 @@ public final class IcyBiomeWorldgen {
                                 dirt)))),
                 SurfaceRuleData.overworld(context.lookup(Registries.BIOME)));
         context.register(TERRAIN, new NoiseGeneratorSettings(
-                NoiseSettings.create(-64, 384, 1, 2), ERTerrainBlocks.RAW_ROCK.get().defaultBlockState(),
+                NoiseSettings.create(com.kltyton.eden_realm.world.terrain.IcyLandformDensity.MIN_Y,
+                        com.kltyton.eden_realm.world.terrain.IcyLandformDensity.HEIGHT, 1, 2),
+                ERTerrainBlocks.RAW_ROCK.get().defaultBlockState(),
                 Blocks.WATER.defaultBlockState(), router, surface,
                 new OverworldBiomeBuilder().spawnTarget(), 63, false, false, true, false));
     }
@@ -347,13 +362,15 @@ public final class IcyBiomeWorldgen {
     }
 
     private static NoiseRouter shapedRouter(NoiseRouter vanilla, IcyTerrainDensity.Terrain terrain) {
+        // Exact slope -1.0 across Y = -64..512 (height 576): at Y=-64 -> 150-86 = +64; at Y=512 -> -426-86 = -512.
         DensityFunction ground = DensityFunctions.interpolated(DensityFunctions.add(
-                DensityFunctions.yClampedGradient(-64, 320, 150.0, -234.0),
+                DensityFunctions.yClampedGradient(-64, 512, 150.0, -426.0),
                 DensityFunctions.add(terrain.surfaceY(), DensityFunctions.constant(-86.0))));
         return new NoiseRouter(
                 vanilla.barrierNoise(), vanilla.fluidLevelFloodednessNoise(), vanilla.fluidLevelSpreadNoise(),
                 vanilla.lavaNoise(), terrain.region(), vanilla.vegetation(), vanilla.continents(),
-                vanilla.erosion(), vanilla.depth(), vanilla.ridges(), terrain.surfaceY(), DensityFunctions.min(ground, DensityFunctions.interpolated(terrain.caves())),
+                vanilla.erosion(), vanilla.depth(), vanilla.ridges(), terrain.surfaceY(),
+                DensityFunctions.min(ground, DensityFunctions.interpolated(terrain.caves())),
                 vanilla.veinToggle(), vanilla.veinRidged(), vanilla.veinGap());
     }
 
@@ -368,16 +385,44 @@ public final class IcyBiomeWorldgen {
         }
     }
 
+    static void dimensionTypes(BootstrapContext<DimensionType> context) {
+        EnvironmentAttributeMap attributes = EnvironmentAttributeMap.builder()
+                .set(EnvironmentAttributes.FOG_COLOR, -4138753)
+                .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
+                .set(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, -16119286)
+                .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(0.8F))
+                .set(EnvironmentAttributes.CLOUD_HEIGHT, 304.33F)
+                .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
+                .set(EnvironmentAttributes.BED_RULE, BedRule.CAN_SLEEP_WHEN_DARK)
+                .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
+                .set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, true)
+                .set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
+                .build();
+        context.register(DIMENSION_TYPE, new DimensionType(
+                false, true, false, false, 1.0,
+                com.kltyton.eden_realm.world.terrain.IcyLandformDensity.MIN_Y,
+                com.kltyton.eden_realm.world.terrain.IcyLandformDensity.HEIGHT,
+                com.kltyton.eden_realm.world.terrain.IcyLandformDensity.HEIGHT,
+                context.lookup(Registries.BLOCK).getOrThrow(BlockTags.INFINIBURN_OVERWORLD),
+                0.0F,
+                new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
+                DimensionType.Skybox.OVERWORLD,
+                CardinalLighting.Type.DEFAULT,
+                attributes,
+                context.lookup(Registries.TIMELINE).getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(context.lookup(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD))));
+    }
+
     static void dimensions(BootstrapContext<LevelStem> context) {
         context.register(DIMENSION, new LevelStem(
-                context.lookup(Registries.DIMENSION_TYPE).getOrThrow(BuiltinDimensionTypes.OVERWORLD),
+                context.lookup(Registries.DIMENSION_TYPE).getOrThrow(DIMENSION_TYPE),
                 new NoiseBasedChunkGenerator(biomeSource(context.lookup(Registries.BIOME), null),
                         context.lookup(Registries.NOISE_SETTINGS).getOrThrow(TERRAIN))));
     }
 
     public static LevelStem tunedDimension(HolderGetter.Provider registries, TerrainPack pack) {
         return new LevelStem(
-                registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(BuiltinDimensionTypes.OVERWORLD),
+                registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(DIMENSION_TYPE),
                 new NoiseBasedChunkGenerator(biomeSource(registries.lookupOrThrow(Registries.BIOME), pack),
                         Holder.direct(tunedNoiseSettings(registries, pack))));
     }

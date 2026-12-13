@@ -23,7 +23,9 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "tide_song_coconut",
             "sacred_light_fruit",
             "cloud_crown_fruit",
-            "twilight_pomegranate");
+            "twilight_pomegranate",
+            "moon_tide_fruit",
+            "wind_chime_fruit");
     private static final List<String> CROPS = List.of(
             "dewspike_grain",
             "star_pattern_yam",
@@ -32,7 +34,9 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "crystal_dew_fruit");
     private static final List<String> AQUATIC = List.of(
             "blue_court_seagrass",
-            "tall_blue_court_seagrass",
+            "star_dot_seaweed",
+            "crimson_skirt_seaweed",
+            "silver_thread_seaweed",
             "purple_glow_cattail",
             "gray_spike_reed",
             "water_scallion",
@@ -55,6 +59,7 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "shelf",
             "leaves",
             "flowering_leaves",
+            "roots",
             "sapling",
             "door",
             "trapdoor",
@@ -76,6 +81,9 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "mossy_raw_rock",
             "eden_dirt",
             "eden_grass_block",
+            "eden_podzol",
+            "eden_mycelium",
+            "white_cliff_rock",
             "grass_covered_raw_rock",
             "grass_covered_floating_island_rock",
             "eden_farmland",
@@ -87,6 +95,9 @@ public final class ERCategorizedModelOutput implements CachedOutput {
             "sedimentary_silt",
             "peat_block",
             "wet_swamp_soil",
+            "river_mud",
+            "cracked_soil",
+            "parched_soil",
             "amber_crystal_block",
             "star_sand",
             "sun_rock",
@@ -191,8 +202,7 @@ public final class ERCategorizedModelOutput implements CachedOutput {
                 "sinking_star_block", "raw_sinking_star_block").contains(name)) return "ore/storage";
         if (name.endsWith("_ingot") || List.of("raw_primal_radiance", "raw_rock_steel", "raw_sinking_star").contains(name))
             return "material/mineral";
-        if (name.equals("double_saddle")) return "equipment";
-        if (name.equals("ice_crystal_pegasus_spawn_egg")) return "spawn_egg";
+        if (name.equals("unicorn_saddle") || name.endsWith("_unicorn_saddle")) return "equipment";
         if (name.endsWith("_spear") || name.endsWith("_spear_in_hand")) return "tool";
         if (name.contains("mushroom") || name.contains("fungus")) return "mushroom";
         if (name.contains("coral")) return "coral";
@@ -202,7 +212,7 @@ public final class ERCategorizedModelOutput implements CachedOutput {
                 "eroded_sandstone_pillar")))
             return "building/pillar";
         if (begins(name, List.of("star_pattern_sea_rock", "shallow_reef_rock", "abyssal_black_rock",
-                "sea_valley_stone", "sea_valley_reef_rock", "chiseled_sea_valley_stone_bricks", "seaweed_sand"))) return "ocean";
+                "sea_valley_stone", "sea_valley_reef_rock", "chiseled_sea_valley_stone_bricks", "reef_rock", "seaweed_sand"))) return "ocean";
         if (begins(name, TERRAIN) || name.contains("sandstone")) return "terrain";
         if (SKY.contains(name) || begins(name, List.of("cloud_court_stone", "sky_pool_stone", "cloud_fleece_vine"))) return "sky";
         if (name.endsWith("_spawn_egg")) return "spawn_egg";

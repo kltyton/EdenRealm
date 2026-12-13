@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.kltyton.eden_realm.ERConstants;
 
-final class ERCustomBlockModels {
+public final class ERCustomBlockModels {
     private ERCustomBlockModels() {
     }
 
@@ -70,6 +70,96 @@ final class ERCustomBlockModels {
                 face.getValue().getAsJsonObject().remove("tintindex");
             }
         }
+        return model;
+    }
+
+    public static JsonObject emissiveSeagrass(String baseTexture, String glowTexture) {
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:block/block");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", texture(baseTexture));
+        textures.addProperty("base", texture(baseTexture));
+        textures.addProperty("glow", texture(glowTexture));
+        model.add("textures", textures);
+        JsonArray elements = new JsonArray();
+        for (String layer : new String[]{"base", "glow"}) {
+            boolean isGlow = layer.equals("glow");
+            elements.add(seagrassPlane(0, 0, 4, 16, 16, 4, "north", "south", layer, isGlow));
+            elements.add(seagrassPlane(12, 0, 0, 12, 16, 16, "west", "east", layer, isGlow));
+            elements.add(seagrassPlane(4, 0, 0, 4, 16, 16, "west", "east", layer, isGlow));
+            elements.add(seagrassPlane(0, 0, 12, 16, 16, 12, "north", "south", layer, isGlow));
+        }
+        model.add("elements", elements);
+        return model;
+    }
+
+    private static JsonObject seagrassPlane(
+            int fx, int fy, int fz, int tx, int ty, int tz,
+            String faceA, String faceB, String layer, boolean isGlow) {
+        JsonObject plane = new JsonObject();
+        plane.add("from", coordinates(fx, fy, fz));
+        plane.add("to", coordinates(tx, ty, tz));
+        plane.addProperty("shade", false);
+        if (isGlow) {
+            plane.addProperty("light_emission", 15);
+            JsonObject faceData = new JsonObject();
+            faceData.addProperty("ambient_occlusion", false);
+            plane.add("neoforge_data", faceData);
+        }
+        JsonObject faces = new JsonObject();
+        faces.add(faceA, face("#" + layer, null, false));
+        faces.add(faceB, face("#" + layer, null, false));
+        plane.add("faces", faces);
+        return plane;
+    }
+
+    public static JsonObject emissiveCross(String baseTexture, String glowTexture) {
+        JsonObject model = new JsonObject();
+        model.addProperty("ambientocclusion", false);
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", texture(baseTexture));
+        textures.addProperty("base", texture(baseTexture));
+        textures.addProperty("glow", texture(glowTexture));
+        model.add("textures", textures);
+        JsonArray elements = new JsonArray();
+        for (String layer : new String[]{"base", "glow"}) {
+            boolean isGlow = layer.equals("glow");
+            for (double angle : new double[]{45.0, -45.0}) {
+                JsonObject plane = new JsonObject();
+                plane.add("from", coordinates(0.8, 0, 8));
+                plane.add("to", coordinates(15.2, 16, 8));
+                JsonObject rotation = new JsonObject();
+                rotation.add("origin", coordinates(8, 8, 8));
+                rotation.addProperty("axis", "y");
+                rotation.addProperty("angle", angle);
+                rotation.addProperty("rescale", true);
+                plane.add("rotation", rotation);
+                plane.addProperty("shade", false);
+                if (isGlow) {
+                    plane.addProperty("light_emission", 15);
+                    JsonObject faceData = new JsonObject();
+                    faceData.addProperty("ambient_occlusion", false);
+                    plane.add("neoforge_data", faceData);
+                }
+                JsonObject faces = new JsonObject();
+                faces.add("north", face("#" + layer, null, false));
+                faces.add("south", face("#" + layer, null, false));
+                plane.add("faces", faces);
+                elements.add(plane);
+            }
+        }
+        model.add("elements", elements);
+        return model;
+    }
+
+    public static JsonObject mangroveRoots(String sideTexture, String topTexture) {
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:block/mangrove_roots");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", texture(sideTexture));
+        textures.addProperty("side", texture(sideTexture));
+        textures.addProperty("top", texture(topTexture));
+        model.add("textures", textures);
         return model;
     }
 

@@ -34,6 +34,7 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.LEAVES).add(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.getKey());
         tag(ERTags.Blocks.EDEN_REALM_LEAVES).add(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.getKey());
         tag(BlockTags.MINEABLE_WITH_HOE).add(ERBlocks.HONEY_MAPLE_ORANGE_LEAVES.getKey());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ERBlocks.GLOOMLIGHT_ROOTS.getKey());
         for (var leaves : ERHarvestBlocks.floweringLeaves()) {
             tag(BlockTags.LEAVES).add(leaves.getKey());
             tag(ERTags.Blocks.EDEN_REALM_LEAVES).add(leaves.getKey());
@@ -186,6 +187,7 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
                         ERTerrainBlocks.ROCK_STEEL_ORE,
                         ERTerrainBlocks.SINKING_STAR_ORE,
                         ERTerrainBlocks.FLOATING_ISLAND_ROCK,
+                        ERTerrainBlocks.WHITE_CLIFF_ROCK,
                         ERTerrainBlocks.SKY_PLATFORM_STONE,
                         ERTerrainBlocks.ICE_CRYSTAL_ROCK,
                         ERTerrainBlocks.FROST_PATTERN_STONE,
@@ -216,6 +218,11 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
                 .add(ERTerrainBlocks.SEDIMENTARY_SILT.getKey())
                 .add(ERTerrainBlocks.PEAT_BLOCK.getKey())
                 .add(ERTerrainBlocks.WET_SWAMP_SOIL.getKey())
+                .add(ERTerrainBlocks.RIVER_MUD.getKey())
+                .add(ERTerrainBlocks.CRACKED_SOIL.getKey())
+                .add(ERTerrainBlocks.PARCHED_SOIL.getKey())
+                .add(ERTerrainBlocks.EDEN_PODZOL.getKey())
+                .add(ERTerrainBlocks.EDEN_MYCELIUM.getKey())
                 .add(ERTerrainBlocks.COAST.sand().getKey())
                 .add(ERTerrainBlocks.AMBER.sand().getKey())
                 .add(ERTerrainBlocks.OASIS.sand().getKey())
@@ -249,12 +256,22 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
 
         var dirt = tag(BlockTags.DIRT)
                 .add(ERTerrainBlocks.EDEN_DIRT.getKey())
-                .add(ERTerrainBlocks.THIN_CLOUD_SOIL.getKey())
-                .add(ERTerrainBlocks.WET_SWAMP_SOIL.getKey());
-        var vegetationSupport = tag(BlockTags.SUPPORTS_VEGETATION)
-                .add(ERTerrainBlocks.EDEN_DIRT.getKey())
+                .add(ERTerrainBlocks.EDEN_PODZOL.getKey())
+                .add(ERTerrainBlocks.EDEN_MYCELIUM.getKey())
                 .add(ERTerrainBlocks.THIN_CLOUD_SOIL.getKey())
                 .add(ERTerrainBlocks.WET_SWAMP_SOIL.getKey())
+                .add(ERTerrainBlocks.RIVER_MUD.getKey())
+                .add(ERTerrainBlocks.CRACKED_SOIL.getKey())
+                .add(ERTerrainBlocks.PARCHED_SOIL.getKey());
+        var vegetationSupport = tag(BlockTags.SUPPORTS_VEGETATION)
+                .add(ERTerrainBlocks.EDEN_DIRT.getKey())
+                .add(ERTerrainBlocks.EDEN_PODZOL.getKey())
+                .add(ERTerrainBlocks.EDEN_MYCELIUM.getKey())
+                .add(ERTerrainBlocks.THIN_CLOUD_SOIL.getKey())
+                .add(ERTerrainBlocks.WET_SWAMP_SOIL.getKey())
+                .add(ERTerrainBlocks.RIVER_MUD.getKey())
+                .add(ERTerrainBlocks.CRACKED_SOIL.getKey())
+                .add(ERTerrainBlocks.PARCHED_SOIL.getKey())
                 .add(ERTerrainBlocks.EDEN_FARMLAND.getKey());
         dirt.add(ERTerrainBlocks.EDEN_GRASS_BLOCK.getKey())
                 .add(ERTerrainBlocks.GRASS_COVERED_RAW_ROCK.getKey())
@@ -282,17 +299,17 @@ public final class ERBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.UNDERWATER_BONEMEALS)
                 .add(ERPlantBlocks.BUBBLE_GRASS.getKey())
                 .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey())
+                .add(ERPlantBlocks.STAR_DOT_SEAWEED.getKey())
+                .add(ERPlantBlocks.CRIMSON_SKIRT_SEAWEED.getKey())
+                .add(ERPlantBlocks.SILVER_THREAD_SEAWEED.getKey())
                 .add(ERPlantBlocks.WATER_FERN.getKey())
                 .add(ERPlantBlocks.UMBRELLA_HYGROPHILA.getKey());
         tag(BlockTags.REPLACEABLE)
-                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey())
-                .add(ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.getKey());
+                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey());
         tag(BlockTags.REPLACEABLE_BY_TREES)
-                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey())
-                .add(ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.getKey());
+                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey());
         tag(BlockTags.REPLACEABLE_BY_MUSHROOMS)
-                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey())
-                .add(ERPlantBlocks.TALL_BLUE_COURT_SEAGRASS.getKey());
+                .add(ERPlantBlocks.BLUE_COURT_SEAGRASS.getKey());
 
         var replaceable = tag(BlockTags.REPLACEABLE);
         var replaceableByTrees = tag(BlockTags.REPLACEABLE_BY_TREES);

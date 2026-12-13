@@ -200,9 +200,9 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         radius /= islandScale;
         radial /= islandScale;
         rimWidth /= islandScale;
-        double top = elevation + (broad * 2.2 + rough * 0.45 + hills * heightScale) * relief;
+        double top = elevation + (broad * 5.6 + rough * 1.15 + hills * heightScale) * relief;
         double rockOffset = 0;
-        double lowestTop = elevation - 12 - 9 * relief - 3 * shape;
+        double lowestTop = elevation - 18 - 14 * relief - 5 * shape;
         int water = 0;
         boolean waterfall = false;
         boolean lakeInterior = false;
@@ -211,16 +211,16 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         double bend = riverBend(u, radius);
         double stream = Math.abs(v + bend);
         switch (cell.biome()) {
-            case 0 -> top = elevation + (broad * 1.75 + rough * 0.20) * relief;
+            case 0 -> top = elevation + (broad * 4.6 + rough * 0.45 + hills * 0.35 * heightScale) * relief;
             case 1 -> {
                 int head = (int) elevation;
-                double channelWidth = 15 + broad * 3;
-                double wetWidth = 6 + broad * 0.8;
-                double entrance = smooth(u, -radius * 0.6, -radius * 0.35);
-                if (entrance > 0 && stream < channelWidth + 6) {
-                    riverBlend = entrance * (1 - smooth(stream, channelWidth, channelWidth + 6));
-                    double bed = head - 5 * (1 - smooth(stream, 2.5, wetWidth))
-                            + 2 * smooth(stream, wetWidth, channelWidth);
+                double channelWidth = 22 + broad * 4.5;
+                double wetWidth = 9 + broad * 1.4;
+                double entrance = smooth(u, -radius * 0.65, -radius * 0.32);
+                if (entrance > 0 && stream < channelWidth + 10) {
+                    riverBlend = entrance * (1 - smooth(stream, channelWidth, channelWidth + 10));
+                    double bed = head - 7 * (1 - smooth(stream, 3.5, wetWidth))
+                            + 3 * smooth(stream, wetWidth, channelWidth);
                     top += riverBlend * (bed - top);
                     if (stream < wetWidth) {
                         water = head;
@@ -229,42 +229,42 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                 }
             }
             case 2, 5 -> {
-                double lakeRadius = radius * (cell.biome() == 2 ? 0.52 : 0.61);
-                double lakeEdge = radial + broad * 16 + rough * 4;
-                double bankWidth = Math.min(90 * spacing, (radius - lakeRadius) * 0.75);
+                double lakeRadius = radius * (cell.biome() == 2 ? 0.54 : 0.62);
+                double lakeEdge = radial + broad * 24 + rough * 6;
+                double bankWidth = Math.min(128 * spacing, (radius - lakeRadius) * 0.78);
                 double bank = Math.max(smooth(lakeEdge, lakeRadius, lakeRadius + bankWidth),
                         1 - smooth(inset / islandScale, rimWidth, rimWidth * 2));
                 double firstIsland = 1 - smooth(Math.hypot((u / radius + 0.18) / 0.11,
                         (v / radius - 0.10) / 0.13), 0.15, 1.2);
                 double secondIsland = 1 - smooth(Math.hypot((u / radius - 0.23) / 0.09,
                         (v / radius + 0.18) / 0.11), 0.15, 1.2);
-                double lakeIsland = Math.max(smooth(detail.getValue(noiseX * 0.24 + 91, 0,
-                        noiseZ * 0.24 - 37), 0.05, 0.65) * 14,
-                        Math.max(firstIsland, secondIsland) * 13.5) * (1 - bank);
-                top = elevation - 10 + bank * (14 + 5 * shape + hills * heightScale * relief)
-                        + lakeIsland + rough * 0.35;
+                double lakeIsland = Math.max(smooth(detail.getValue(noiseX * 0.20 + 91, 0,
+                        noiseZ * 0.20 - 37), 0.05, 0.65) * 24,
+                        Math.max(firstIsland, secondIsland) * 22.0) * (1 - bank);
+                top = elevation - 15 + bank * (22 + 12 * shape + hills * heightScale * relief)
+                        + lakeIsland + rough * 0.65;
                 lakeInterior = cell.biome() == 2 && lakeEdge < lakeRadius && bank < 0.5;
                 if (lakeEdge < lakeRadius + bankWidth) water = (int) elevation;
             }
             case 3 -> {
-                if (radius > 32 && variation < 0.65) {
-                    double pond = Math.hypot(u, v) + rough * 2;
-                    double basin = 1 - smooth(pond, radius * 0.18, radius * 0.6);
-                    top += basin * (elevation - 4 - top);
-                    if (pond < radius * 0.6) water = (int) elevation;
+                if (radius > 32 && variation < 0.68) {
+                    double pond = Math.hypot(u, v) + rough * 2.5;
+                    double basin = 1 - smooth(pond, radius * 0.18, radius * 0.62);
+                    top += basin * (elevation - 6 - top);
+                    if (pond < radius * 0.62) water = (int) elevation;
                 }
             }
             case 4 -> {
-                double amplitude = (12 + 4 * shape) * heightScale;
+                double amplitude = (26 + 10 * shape) * heightScale;
                 var pattern = SkyTerracePattern.sample(u, v, radius, variation, amplitude, broad, rough);
                 double grade = pattern.grade();
                 terraceFlowerColor = pattern.flowerColor();
                 double terrace = grade / 3.0;
                 double level = Math.floor(terrace);
-                top = elevation + ((level + smooth(terrace - level, 0.68, 1)) * 3 + rough * 0.25) * relief;
+                top = elevation + ((level + smooth(terrace - level, 0.68, 1)) * 3 + rough * 0.3) * relief;
                 // The rock follows the continuous slope, without carrying the terrace steps into the underside.
                 rockOffset = grade * relief;
-                lowestTop = elevation - (amplitude * 1.35 + 3) * relief;
+                lowestTop = elevation - (amplitude * 1.35 + 4) * relief;
             }
             default -> { }
         }
@@ -312,13 +312,13 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
         int rockTop = 0, rockBottom = 0;
         double rockScaleFactor = 1.0;
         boolean rockRim = false;
-        int rockPitch = scaledDepth(144, MAX_ISLAND_SCALE);
+        int rockPitch = scaledDepth(136, MAX_ISLAND_SCALE);
         int rx = Math.floorDiv(x, rockPitch), rz = Math.floorDiv(z, rockPitch);
         long rockSeed = mix(Double.doubleToLongBits(layout.getValue(rx * 31, 0, rz * 29))
                 ^ rx * 0x9E3779B97F4A7C15L ^ rz * 0xC2B2AE3D27D4EB4FL);
-        if (unit(rockSeed) < 0.13) {
+        if (unit(rockSeed) < 0.24) {
             rockScaleFactor = islandScale(rockSeed);
-            double rockRadius = (8 + unit(mix(rockSeed)) * 10) * rockScaleFactor;
+            double rockRadius = (9 + unit(mix(rockSeed)) * 21) * rockScaleFactor;
             SkyIslandShape floatingRock = shape(rockSeed, 0);
             int rockCenterX = rx * rockPitch + rockPitch / 2, rockCenterZ = rz * rockPitch + rockPitch / 2;
             double rockX = (x - rockCenterX) / rockRadius;
@@ -331,9 +331,9 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
                 rockTop = (int) Math.ceil(rockElevationBase);
                 rockRim = floatingRock.diameterBound() * rockRadius + 2 <= SMALL_ISLAND_MAX_DIAMETER
                         && rockInset < SMALL_ISLAND_RIM_WIDTH;
-                rockBottom = Math.min(rockTop - scaledDepth(rockRim ? 2 : 4, rockScaleFactor),
+                rockBottom = Math.max(SkyIslandRelief.MIN_BOTTOM, Math.min(rockTop - scaledDepth(rockRim ? 2 : 4, rockScaleFactor),
                         (int) Math.floor(rockElevationBase
-                                - rockRadius * 1.8 * floatingRock.rockDepth(rockX, rockZ)));
+                                - rockRadius * 2.25 * floatingRock.rockDepth(rockX, rockZ))));
             }
         }
         List<SolidSpan> spans = land ? List.of(new SolidSpan(bottom, surface)) : List.of();
@@ -382,7 +382,7 @@ public final class SkyLandformDensity implements DensityFunction.SimpleFunction 
 
     private Optional<BlockPos> findDerivedCenter(String id, BlockPos near) {
         if (!isSkyBiome(id)) return Optional.empty();
-        int pitch = scaledDepth(144, MAX_ISLAND_SCALE);
+        int pitch = scaledDepth(136, MAX_ISLAND_SCALE);
         int rx = Math.floorDiv(near.getX(), pitch), rz = Math.floorDiv(near.getZ(), pitch);
         for (int ring = 0; ring <= 16; ring++) for (int dz = -ring; dz <= ring; dz++) {
             for (int dx = -ring; dx <= ring; dx++) {
